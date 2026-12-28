@@ -1,0 +1,116 @@
+.voyage .window {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+.voyage .window[tabindex] {
+  overflow: hidden;
+  scroll-snap-type: none;
+}
+.voyage .strip {
+  display: flex;
+  align-items: center;
+}
+.voyage .strip > div {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.voyage .strip .print {
+  touch-action: pan-y pinch-zoom;
+}
+.voyage video,
+.voyage [data-live] {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+}
+.voyage canvas,
+.voyage input {
+  display: block;
+  margin: auto;
+}
+.voyage .steps {
+  display: flex;
+  justify-content: center;
+}
+.voyage .steps button {
+  border: 0;
+  background: none;
+  padding: 14px 5px;
+  cursor: pointer;
+}
+.voyage .steps button::after {
+  content: '';
+  display: block;
+  background: currentColor;
+  opacity: 0.4;
+  width: 6px;
+  height: 6px;
+  border-radius: 6px;
+}
+.voyage .steps [aria-current='true']::after {
+  width: 18px;
+  opacity: 1;
+}
+.voyage[data-layout='Grid'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.voyage[data-layout='Grid'] .print {
+  aspect-ratio: 1;
+}
+.voyage {
+  margin-block: 1.4em 2em;
+}
+.voyage .steps button {
+  color: var(--ink);
+}
+.voyage .window {
+  border-radius: 6px;
+}
+.voyage .strip {
+  align-items: start;
+}
+.voyage small {
+  margin-top: 8px;
+}
+.voyage .print,
+.voyage video,
+.voyage [data-live] {
+  aspect-ratio: 1.94;
+  border-radius: 6px;
+  max-height: none;
+  object-fit: cover;
+}
+.voyage [data-live] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #193b47;
+  color: #faf6ea;
+  border: none;
+  font: inherit;
+}
+.voyage [data-live] strong {
+  font-size: 1.7em;
+}
+.voyage canvas {
+  width: min(80%, 620px);
+  margin: 0;
+}
+.voyage input {
+  margin: 0;
+  width: min(80%, 450px);
+  accent-color: #ff986b;
+}
+@container (max-width: 720px) {
+  .voyage .print,
+  .voyage video,
+  .voyage [data-live] {
+    aspect-ratio: 1.5;
+  }
+}

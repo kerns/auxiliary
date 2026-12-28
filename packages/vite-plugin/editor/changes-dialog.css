@@ -1,0 +1,172 @@
+.changes-dialog > .dialog-panel {
+  --pad: clamp(12px, 3vw, 22px);
+  --file-bar: 0px;
+  --aux-badge-top: 0px;
+  max-height: min(84dvh, 840px);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+.changes-dialog :is(.changes-title, .review-save) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px var(--pad);
+}
+.changes-dialog .changes-title {
+  border-bottom: 1px solid var(--border);
+  padding-right: 10px;
+}
+.changes-title > strong {
+  margin-right: auto;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  outline: none;
+}
+.changes-dialog .segments {
+  background: var(--muted);
+  border-radius: 999px;
+}
+.changes-dialog .file-heading {
+  display: flex;
+  align-items: center;
+  padding-inline-end: var(--pad);
+}
+.changes-dialog .file-bar {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding-inline: var(--pad);
+  justify-content: start;
+  border-radius: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.changes-dialog .review-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--pad) var(--pad);
+  scroll-padding-top: 48px;
+  scrollbar-width: thin;
+}
+.changes-dialog .review-scroll > small {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--muted-foreground);
+}
+.changes-dialog .review-save {
+  flex: none;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  justify-content: end;
+  max-height: 34dvh;
+  overflow: auto;
+}
+.changes-dialog .review-save > .ghost {
+  margin-inline-end: auto;
+}
+.changes-dialog .review-save .status-note {
+  flex-basis: 100%;
+  order: -1;
+  margin: 0;
+}
+.changes-dialog .draft-diff {
+  overflow: visible;
+  max-height: none;
+  margin: 0;
+  line-height: 1.55;
+}
+.changes-dialog .field-bar {
+  white-space: normal;
+  box-shadow: inset 0 -1px var(--border);
+}
+.changes-dialog .draft-diff .button {
+  display: inline-flex;
+  font-size: 13px;
+}
+.changes-dialog .field-bar [aria-expanded] {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--foreground);
+}
+.changes-dialog .draft-diff :is(ins, del) {
+  display: block;
+  position: relative;
+  padding: 10px 12px 10px 32px;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.changes-dialog .draft-diff ins {
+  --ink: var(--add);
+  background: var(--added);
+}
+.changes-dialog .draft-diff del {
+  --ink: var(--remove);
+  background: var(--removed);
+}
+.changes-dialog .draft-diff :is(del, ins)::before {
+  color: var(--ink);
+  left: 12px;
+  font-weight: 600;
+}
+.changes-dialog .draft-diff strong {
+  font-weight: 400;
+  background: color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: 3px;
+}
+.changes-dialog .folder-pair + .folder-pair {
+  border-top: 1px solid var(--border);
+}
+.changes-dialog .diff-context {
+  display: block;
+  padding-inline: 32px 12px;
+}
+.changes-dialog .patch {
+  white-space: normal;
+  padding-bottom: 0;
+  overflow: visible;
+}
+.changes-dialog .patch-line {
+  white-space: pre-wrap;
+}
+.changes-dialog .patch-line b {
+  text-align: center;
+}
+@media (max-width: 600px), (max-height: 640px) {
+  .aux-dialog.changes-dialog {
+    --dialog-limit: calc(100dvh - 16px);
+    max-width: calc(100% - 16px);
+  }
+  .changes-dialog > .dialog-panel {
+    max-height: var(--dialog-limit);
+  }
+  .changes-dialog .file-bar {
+    height: 42px;
+  }
+}
+@media (max-width: 420px) {
+  .changes-dialog .changes-title {
+    flex-wrap: wrap;
+    padding-block: 8px;
+    gap: 6px;
+  }
+  .changes-title .segments {
+    order: 1;
+    width: 100%;
+  }
+}
+@media (max-height: 300px) {
+  .changes-dialog > .dialog-panel {
+    overflow: auto;
+  }
+  .changes-dialog .review-scroll {
+    overflow: visible;
+  }
+  .changes-dialog .review-save {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: var(--background);
+  }
+}

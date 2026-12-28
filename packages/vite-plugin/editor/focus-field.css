@@ -1,0 +1,146 @@
+@import './touch-target.css';
+
+.focus-slot {
+  position: relative;
+  min-width: 0;
+}
+/* Until it opens, the dialog is an ordinary wrapper around the field. */
+.focus-field {
+  display: block;
+  position: static;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+}
+.focus-field[open] {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.focus-field::backdrop {
+  background: none;
+}
+.focus-slot:where(:not([data-panel])) .button.focus-expand {
+  position: absolute;
+  right: var(--control-inset);
+  bottom: var(--control-inset);
+  color: var(--muted-foreground);
+}
+.focus-slot:where(:not([data-panel])) textarea[data-slot='input'] {
+  /* Four lines plus the control's padding and border. Keep long drafts scrollable. */
+  min-height: calc(4lh + 20px);
+  max-height: clamp(8rem, 55dvh, 20lh + 20px);
+  overflow-y: auto;
+  padding-inline-end: var(--control-height);
+  field-sizing: content;
+  resize: none;
+}
+
+/* Let the selection menu flip inside the writing area, clear of the Done bar. */
+.focus-body {
+  position: relative;
+}
+.line-break {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6px;
+  font-size: 13px;
+}
+.focus-field[open] .line-break {
+  padding: 8px var(--gutter) max(8px, env(safe-area-inset-bottom));
+}
+
+.focus-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: max(10px, env(safe-area-inset-top)) 14px 10px var(--gutter);
+  border-bottom: 1px solid var(--border);
+}
+.focus-bar strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 550;
+}
+.focus-bar > .button:last-child {
+  margin-inline-start: 6px;
+}
+.focus-bar [aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+.focus-field[open] .focus-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+/* The text area itself scrolls, so its scrollbar and tap target reach the edges. */
+:where(.focus-slot:not([data-panel])) .focus-field[open] textarea[data-slot='input'] {
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  padding: 24px max(var(--gutter), (100% - 42rem) / 2) max(24px, env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  box-shadow: none;
+  background: none;
+  font-size: var(--focus-size);
+  line-height: 1.6;
+  field-sizing: fixed;
+  overscroll-behavior: contain;
+}
+@media (pointer: coarse) {
+  .focus-slot:where(:not([data-panel])) .button.focus-expand {
+    width: 44px;
+    height: 44px;
+    right: 0;
+    bottom: 0;
+  }
+  .focus-slot:where(:not([data-panel])) textarea[data-slot='input'] {
+    padding-inline-end: 44px;
+  }
+}
+
+.focus-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.focus-heading .focus-expand {
+  flex: none;
+  color: var(--muted-foreground);
+}
+.focus-slot[data-panel] .focus-field[open] .focus-body {
+  padding: var(--gutter) var(--gutter) max(var(--gutter), env(safe-area-inset-bottom));
+}
+.focus-slot[data-panel] .focus-field > [role='alert'] {
+  margin: 0;
+  padding: 8px var(--gutter);
+}

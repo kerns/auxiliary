@@ -1,0 +1,76 @@
+.link-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.link-field > .list-add {
+  justify-self: center;
+}
+.link-row {
+  flex: 1;
+}
+.link-edit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--action-gap);
+  padding-inline-end: var(--control-inset);
+  cursor: pointer;
+}
+.link-edit > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.link-edit > svg {
+  box-sizing: content-box;
+  flex: none;
+  padding: calc((var(--button-size) - 16px) / 2);
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+}
+.link-edit:is(:hover, :focus-visible) > svg {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.link-details {
+  display: grid;
+  gap: 12px;
+}
+.link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.link-actions > :last-child {
+  margin-inline-start: auto;
+}
+/* A short list must not move the search box when the bottom edge is pinned. */
+.link-search:has(.link-details) .dialog-panel {
+  display: flex;
+  flex-direction: column;
+}
+.link-search[data-above] .dialog-panel {
+  height: min(250px, var(--dialog-limit));
+}
+.link-search[data-above]:has(.link-details label) .dialog-panel {
+  height: min(370px, var(--dialog-limit));
+}
+.link-search .finder-search,
+.link-search .link-details {
+  flex: none;
+}
+.link-search .finder-results {
+  min-height: 60px;
+}
+.link-search[data-above] .finder-results {
+  margin-bottom: auto;
+}
+.link-search .finder-results:empty {
+  display: none;
+}
+.shell .link-search:has(.link-details) .finder-results {
+  max-height: min(250px, 30dvh);
+}

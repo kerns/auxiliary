@@ -1,0 +1,8 @@
+{
+  "title": "The journal",
+  "layout": "Grid",
+  "order": "Newest first",
+  "storyIds": ["Stone pier","Evening ferry","North Head","The inlet","The causeway","The paint tin"],
+  "intro": "All the stories from our autumn issue.",
+  "voyage": [{"key":"32c43348-cc8b-4f4f-b29a-48f7a173d9f4","ref":"crossing"},{"key":"outbound","ref":"Night crossing","caption":"The last boat from the mainland"},{"key":"tides","ref":"tide"},{"key":"arrival","ref":"Green cape","caption":"First light at Green Cape"}]
+}

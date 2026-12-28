@@ -1,0 +1,23 @@
+.trial-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.trial-actions small {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.fields:has(.trial-actions) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.trial-actions .button[aria-disabled='true'] {
+  opacity: 0.55;
+}
+.trial-reason,
+.trial-actions:has(.trial-reason):has([aria-disabled='true']:focus) small:first-child {
+  display: none;
+}
+.trial-actions:has([aria-disabled='true']:focus) .trial-reason {
+  display: block;
+}

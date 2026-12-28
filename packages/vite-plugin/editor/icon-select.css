@@ -1,0 +1,67 @@
+.icon-select[data-slot] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  padding-inline-end: calc(var(--control-end) - 8px);
+}
+.icon-select > svg:last-child {
+  margin-inline-start: auto;
+  color: var(--muted-foreground);
+}
+.icon-select-position {
+  z-index: 20;
+}
+.icon-select-popup {
+  min-width: 156px;
+  max-width: var(--available-width);
+  background: var(--background);
+  color: var(--foreground);
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 5px 18px #0002;
+  transform-origin: var(--transform-origin);
+}
+.icon-select-popup [role='listbox'] {
+  max-height: min(22rem, var(--available-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+}
+.icon-select-item {
+  display: grid;
+  grid-template-columns: 16px 1fr 16px;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 10px;
+  min-height: 34px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+}
+.icon-select-item svg {
+  display: block;
+}
+.icon-select-item[data-highlighted] {
+  background: var(--muted);
+}
+@media (pointer: coarse) {
+  .icon-select-item {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .icon-select-popup {
+    transition:
+      opacity 120ms,
+      transform 120ms ease-out;
+  }
+  .icon-select-popup:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}

@@ -1,0 +1,13 @@
+.sequence .settings {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sequence pre {
+  font:
+    12px/1.5 ui-monospace,
+    monospace;
+  overflow: auto;
+  max-height: 18rem;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--muted);
+}

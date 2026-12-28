@@ -1,0 +1,8 @@
+node_modules/
+dist/
+# Local CodeGraph index, SQLite sidecars, logs and caches
+.codegraph/
+*.tgz
+.env*
+!.env.example
+.DS_Store

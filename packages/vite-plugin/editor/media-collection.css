@@ -1,0 +1,91 @@
+.media-collection {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.media-collection .sortable:empty {
+  display: none;
+}
+.placement,
+.collection-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.placement {
+  padding-block: 4px;
+}
+.placement .media-thumb {
+  flex: none;
+  width: clamp(32px, 12cqi, 52px);
+  margin: 0 4px 0 0;
+  border-radius: 5px;
+}
+.placement [title]:is(span) {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* Search should not move as a library narrows to fewer rows. */
+.aux-dialog.collection-dialog {
+  margin-block: max(12px, 8dvh) auto;
+}
+.collection-dialog .dialog-panel {
+  max-height: min(var(--dialog-limit), 84dvh, 760px);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.collection-bar {
+  flex: none;
+  justify-content: space-between;
+  padding: 10px 14px;
+}
+.placement-dialog .collection-bar:first-child > :first-child {
+  margin-inline-end: auto;
+  min-width: 0;
+}
+.placement-dialog .collection-bar:last-child {
+  justify-content: flex-end;
+  gap: 8px;
+}
+.collection-body {
+  padding: 4px 14px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+/* Keep the space above search on the opaque toolbar as results scroll. */
+.collection-body:has(.media-browser) {
+  padding-top: 0;
+}
+.collection-body .folder-toolbar {
+  margin-top: 0;
+  padding-top: 4px;
+}
+.collection-body > .button {
+  margin-top: 12px;
+}
+.placement-label {
+  gap: 4px;
+  padding: 3px 0;
+}
+.placement-text {
+  display: grid;
+  gap: 14px;
+}
+.placement-text > .button {
+  margin: 0;
+  justify-self: start;
+}
+.placement-text > .toggle {
+  justify-content: space-between;
+}
+.placement-target {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted-foreground);
+  font-weight: 400;
+}

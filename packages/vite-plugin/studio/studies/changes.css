@@ -1,0 +1,218 @@
+@import '../../editor/change-review.css';
+
+.change-study {
+  --pad: clamp(14px, 3vw, 26px);
+  width: min(960px, calc(100% - 32px));
+  margin: 32px auto;
+  color: var(--foreground);
+  container-type: inline-size;
+}
+.change-study :is(.experiment, .examples, .stepper, .review-heading) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.change-study .experiment {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.change-study :is(.select, .stepper, .segments) {
+  background: var(--background);
+  border-radius: var(--radius);
+}
+.change-study .select select {
+  font: inherit;
+  font-size: 13px;
+  width: 140px;
+}
+.change-study .stepper {
+  border: 1px solid var(--border);
+  height: 36px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  gap: 0;
+}
+.change-study output {
+  min-width: 82px;
+  text-align: center;
+}
+.change-study .segments {
+  background: var(--muted);
+  border-radius: 999px;
+}
+.change-study .review {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 8px 30px #0001;
+}
+.change-study .review-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 18px var(--pad);
+  gap: 5px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.change-study h1 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.change-study .review-heading > span {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.change-study .review-file + .review-file {
+  border-top: 1px solid var(--border);
+}
+.change-study h2 {
+  position: sticky;
+  top: var(--aux-badge-top, 0px);
+  z-index: 2;
+  margin: 0;
+  background: var(--background);
+  border-radius: inherit;
+  font: inherit;
+}
+.change-study .review-file:last-child, .change-study .review-file:last-child h2 {
+  border-radius: 0 0 16px 16px;
+}
+.change-study .file-bar {
+  width: 100%;
+  height: var(--file-bar);
+  padding-inline: var(--pad);
+  justify-content: start;
+  border-radius: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.change-study .review-body {
+  display: flex;
+  gap: 16px;
+  padding: 0 var(--pad) var(--pad);
+  align-items: start;
+}
+.change-study .pair,
+.change-study .sides {
+  display: grid;
+  border-top: 1px solid var(--border);
+}
+.change-study :is(ins, del) {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  padding: 11px 14px 11px 0;
+  text-decoration: none;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.change-study .subject {
+  font-weight: 550;
+}
+.change-study .subject span {
+  color: var(--muted-foreground);
+  padding-inline: 2px;
+}
+.change-study mark {
+  background: color-mix(in srgb, var(--ink) 20%, transparent);
+  color: inherit;
+  border-radius: 3px;
+}
+.change-study [data-layout=Split] :is(.pair, .sides) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.change-study .missing {
+  background: repeating-linear-gradient(-45deg, var(--background) 0 5px, var(--muted) 5px 7px);
+}
+.change-study .sides {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 550;
+}
+.change-study .sides span {
+  padding: 8px 12px;
+}
+.change-study :is(.sides, .pair) > :nth-child(2) {
+  border-inline-start: 1px solid var(--border);
+}
+.change-study [data-layout=Unified] .pair > ins {
+  border: 0;
+}
+.change-study .field-list {
+  width: 200px;
+}
+.change-study .field-list .chip-row {
+  display: grid;
+  gap: 3px;
+  padding: 0;
+  width: 100%;
+}
+.change-study .field-list .button {
+  justify-content: space-between;
+  font-size: 13px;
+  text-align: left;
+  border-radius: var(--radius);
+  height: auto;
+  padding-block: 8px;
+}
+.change-study .field-list .button[aria-pressed=true] {
+  background: var(--muted);
+}
+.change-study .field-list span {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 740px) {
+  .change-study .review-body {
+    flex-direction: column;
+  }
+  .change-study .review-fields, .change-study .field-list {
+    width: 100%;
+  }
+  .change-study .field-list .chip-row {
+    display: flex;
+    width: max-content;
+  }
+}
+@container (max-width: 580px) {
+  .change-study .experiment > * {
+    width: 100%;
+  }
+  .change-study .select, .change-study .select select {
+    flex: 1;
+    min-width: 0;
+  }
+  .change-study .review-body {
+    padding: 0 12px 12px;
+    gap: 10px;
+  }
+  .change-study [data-layout=Split] .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .change-study :is(.sides, .missing) {
+    display: none;
+  }
+  .change-study [data-layout=Split] :is(ins, del)::before {
+    content: 'On disk';
+    grid-column: 2;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 550;
+    margin-bottom: 3px;
+  }
+  .change-study [data-layout=Split] ins::before {
+    content: 'Your changes';
+  }
+  .change-study :is(ins, del) {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .change-study {
+    width: calc(100% - 16px);
+    margin-block: 14px;
+  }
+}

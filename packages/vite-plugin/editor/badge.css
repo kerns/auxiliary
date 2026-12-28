@@ -1,0 +1,113 @@
+@import './controls.css';
+@import './disk.css';
+
+:host {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483645;
+}
+.rail {
+  position: absolute;
+  inset: max(var(--pad), calc(var(--aux-badge-top, env(safe-area-inset-top)) + 24px)) var(--pad)
+    calc(var(--pad) + env(safe-area-inset-bottom));
+}
+.disk,
+#options {
+  pointer-events: auto;
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  box-shadow:
+    0 2px 6px #0001,
+    0 10px 32px #0002;
+}
+.disk {
+  --clearance: calc((var(--launcher) + var(--disk)) / 2);
+}
+.disk:is(:active, [data-editor-open]):not([data-dragging]),
+.rail:has(+ #options:popover-open) .disk {
+  background: var(--muted);
+  box-shadow: inset 0 1px 3px #0002;
+
+  & > :is(img, svg) {
+    filter: grayscale(65%);
+    opacity: 0.8;
+  }
+}
+.disk .change-dot {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 0 2px var(--background);
+}
+.disk img {
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+}
+.disk img:not([data-ready]),
+.disk img[data-ready] + svg {
+  display: none;
+}
+#options {
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  border-radius: 18px;
+  width: min(244px, 100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  font: inherit;
+}
+#options > * + * {
+  margin-top: 4px;
+}
+#options > .button,
+.drafts .button {
+  width: 100%;
+  justify-content: start;
+  /* Keep the same menu inset even for buttons with an inline icon. */
+  padding-inline: 10px;
+  gap: 10px;
+  height: 38px;
+  border-radius: 12px;
+}
+.drafts {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.drafts > small {
+  margin-inline: 10px;
+  color: var(--muted-foreground);
+}
+.drafts .button small {
+  margin-left: auto;
+  flex: none;
+}
+.draft-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.settings {
+  border-block: 1px solid var(--border);
+  padding: 4px 10px;
+}
+.row,
+.settings .toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 42px;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 500;
+}
+@media (prefers-reduced-motion: reduce) {
+  .track > span {
+    transition: none;
+  }
+}

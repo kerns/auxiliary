@@ -1,0 +1,632 @@
+.entry-uses small {
+  display: block;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+.entry-uses p,
+.entry-uses ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.entry-uses li > span {
+  display: block;
+  padding-block: 8px;
+}
+.entry-uses li .button {
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  justify-content: space-between;
+  text-align: left;
+  white-space: normal;
+  padding: 8px 0;
+  border-radius: 6px;
+}
+.entry-uses li + li {
+  border-top: 1px solid var(--border);
+}
+.review-start {
+  flex-wrap: wrap;
+  gap: 12px;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+.review-start[data-empty] {
+  justify-content: center;
+}
+.review-start[data-empty] + [role='status'] {
+  text-align: center;
+}
+.trash-entry {
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.trash-entry small {
+  display: block;
+  color: var(--muted-foreground);
+}
+.button.admin-link {
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.admin-draft {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 18px;
+  border-radius: 4px;
+  padding: 0 calc(4px - 0.08em) 0 4px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Each nested card keeps its own trailing padding. Only the leading edge
+   of the fields compensates for the inset spent on the surrounding card. */
+.shell {
+  container: editor / inline-size;
+  --row-height: 46px;
+  --section-gap: 4px;
+  --card-inset: calc(var(--section-gap) + 1px);
+  --pinned-height: calc(var(--row-height) + var(--section-gap));
+  --row-pad: 14px;
+  --panel-pad: 14px;
+  --bar-fill: color-mix(in srgb, var(--foreground) 7%, var(--muted));
+  --bar-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --section-body: color-mix(in srgb, var(--muted) 40%, var(--background));
+  --section-paper: color-mix(in srgb, var(--foreground) 2.4%, var(--background));
+  --divider: color-mix(in srgb, var(--foreground) 17%, transparent);
+  --backing: var(--background);
+  --pin-gap: 0px;
+}
+@container editor (min-width: 560px) {
+  .shell main, .shell > .editor-actions {
+    --row-pad: 16px;
+    --panel-pad: 18px;
+  }
+}
+.shell main {
+  --section-pad: var(--row-pad);
+  /* A stronger starting tone gives light and dark similar contrast steps. */
+  --parent-band: light-dark(
+    color-mix(in srgb, var(--foreground) 32%, var(--background)),
+    color-mix(in srgb, var(--foreground) 22%, var(--background))
+  );
+}
+/* A dialog scrolls independently, even when opened from a nested field. */
+.shell, .aux-dialog {
+  --pin-top: 0px;
+}
+[data-admin-item], .settings-group, .field-section {
+  --section-radius: var(--radius);
+  --next-pin: calc(var(--pin-top) + var(--pinned-height));
+  --band: color-mix(in srgb, var(--parent-band) 66%, var(--background));
+}
+[data-admin-item] .document-body, .field-panel {
+  /* Keep controls in their panel's stacking context, beneath its sticky header. */
+  isolation: isolate;
+  --pin-top: var(--next-pin);
+  --parent-band: var(--band);
+}
+[data-admin-item] .document-body, .entry-fields {
+  --pin-gap: var(--section-gap);
+  --backing: var(--section-body);
+}
+.shell[data-admin] {
+  --list-width: 820px;
+  /* Footer border, top padding, button and bottom safe area. */
+  --bar-height: calc(1px + 12px + 32px + max(12px, env(safe-area-inset-bottom)));
+}
+.shell[data-admin] > .admin-nav {
+  padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, (100% - var(--list-width))/2);
+  gap: 6px;
+  border-bottom: 0;
+  box-shadow: inset 0 -1px var(--border);
+}
+.shell > .admin-nav > nav {
+  display: block;
+  min-width: 0;
+  margin-left: 0;
+}
+.admin-nav .chip-row {
+  gap: 0;
+  padding: 0;
+}
+.admin-nav .chip-row .button {
+  position: relative;
+  height: 54px;
+  border: 0;
+  padding-inline: 14px;
+  border-radius: 0;
+}
+.admin-nav .chip-row .button:is(:hover, [aria-current]) {
+  color: var(--foreground);
+  background: transparent;
+}
+.admin-nav [aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 14px 0;
+  height: 2px;
+  background: currentColor;
+}
+.admin-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 5px;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.admin-count[data-unsaved] {
+  background: var(--unsaved);
+  color: light-dark(white, black);
+  @supports (color: contrast-color(white)) {
+    color: contrast-color(var(--unsaved));
+  }
+}
+.admin-nav .find-button {
+  margin-left: auto;
+}
+.button.admin-return {
+  flex: none;
+  color: var(--muted-foreground);
+}
+.button.admin-return:is(:hover, :focus-visible) {
+  color: var(--foreground);
+}
+.aux-dialog.finder {
+  margin: clamp(12px, 16dvh, 156px) auto auto;
+}
+.shell:not([data-mode='full']) ~ .finder,
+.shell:not([data-mode='full']) .link-search {
+  margin-top: 12px;
+}
+.shell:not([data-mode='full']) ~ .finder .finder-results,
+.shell:not([data-mode='full']) .link-search .finder-results {
+  max-height: min(360px, 100dvh - 84px);
+}
+.finder .dialog-panel {
+  padding: 0;
+}
+.finder-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 18px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted-foreground);
+}
+.finder-search input[data-slot],
+.finder-search input[data-slot]:focus {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  padding: 0;
+  border: 0;
+  color: var(--foreground);
+  box-shadow: none;
+  outline: none;
+  font-size: 16px;
+}
+.finder-results {
+  max-height: min(52dvh, 360px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+}
+.finder-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.finder-item[data-highlighted] {
+  background: var(--muted);
+}
+.finder-item[data-disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+.finder-item .finder-name {
+  display: grid;
+  min-width: 0;
+}
+.finder-name small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.finder-item small {
+  color: var(--muted-foreground);
+  flex: none;
+}
+.finder .dialog-panel > :not(.finder-search, .finder-results):not(:empty) {
+  margin: 16px;
+}
+.admin-scroll {
+  flex: 1;
+  min-height: 0;
+  margin-top: var(--gutter);
+}
+.admin-scrollbar {
+  width: 10px;
+  padding: 2px 2px 2px 4px;
+  z-index: 6;
+}
+.admin-scrollbar > div {
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--foreground) 24%, transparent);
+}
+.admin-scrollbar:is(:hover, [data-scrolling]) > div {
+  background: color-mix(in srgb, var(--foreground) 42%, transparent);
+}
+.shell[data-admin] main {
+  height: 100%;
+  overscroll-behavior: contain;
+  padding-inline: max(8px, env(safe-area-inset-left), (100% - var(--list-width))/2)
+    max(8px, env(safe-area-inset-right), (100% - var(--list-width))/2);
+  overflow-anchor: none;
+  scroll-padding-block: 4px var(--bar-height);
+}
+.shell[data-admin] main:has(.editor-document > header) {
+  scroll-padding-top: var(--row-height);
+}
+.document-reveal,
+.document-body {
+  display: contents;
+}
+[data-admin-item] {
+  border-radius: var(--section-radius);
+}
+[data-admin-item] + [data-admin-item] {
+  margin-top: 8px;
+}
+[data-admin-item] > .document-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+[data-admin-item][data-expanded] > .document-reveal {
+  grid-template-rows: 1fr;
+}
+[data-admin-item] .document-body {
+  --section-pad: calc(var(--row-pad) - var(--card-inset));
+  display: block;
+  min-height: 0;
+  min-width: 0;
+  overflow: clip;
+}
+[data-admin-item].editor-document {
+  display: block;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+[data-admin-item] > header,
+.settings-group > header {
+  position: sticky;
+  top: var(--pin-top);
+  z-index: 5;
+  background: var(--backing);
+}
+/* Carry opaque paper in the space above a nested bar, including its corners. */
+.settings-group > header:has([aria-expanded='true']),
+.field-section > .section-bar:has(> [aria-expanded='true']) {
+  box-shadow: 0 calc(-1 * var(--pin-gap)) var(--backing);
+}
+.button.admin-row {
+  gap: 10px;
+  width: 100%;
+  height: var(--row-height);
+  border: 0;
+  border-radius: var(--section-radius);
+  background: var(--muted);
+  justify-content: start;
+  padding-inline: var(--row-pad);
+  font-weight: 600;
+  text-align: left;
+}
+.button.admin-row[aria-expanded='true'] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  background: var(--band);
+  box-shadow: inset 0 -1px var(--divider);
+}
+.admin-row[aria-expanded='true'] small {
+  color: light-dark(color-mix(in srgb, var(--foreground) 78%, var(--background)), var(--muted-foreground));
+}
+@media (hover: hover) {
+  .button.admin-row[aria-expanded='false']:enabled:hover {
+    background: var(--bar-fill);
+  }
+  .admin-row:enabled:hover svg {
+    color: var(--foreground);
+  }
+}
+.admin-nav .chip-row .button:focus-visible {
+  outline-offset: -3px;
+}
+.admin-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.admin-title,
+.admin-row small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-row small {
+  margin-inline-start: auto;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+  max-width: 42%;
+}
+.admin-row svg {
+  flex: none;
+  color: var(--muted-foreground);
+}
+.admin-row:has(+ .context-token) > svg {
+  margin-inline-start: 44px;
+}
+.front-page-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.front-page-label svg {
+  width: 1em;
+  height: 1em;
+}
+.admin-row[aria-expanded='true'] > svg {
+  transform: rotate(90deg);
+}
+.admin-row:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-admin-item] > .document-reveal {
+    transition: grid-template-rows 240ms var(--bar-ease);
+  }
+  .button.admin-row {
+    transition:
+      border-radius 220ms var(--bar-ease),
+      background-color 140ms,
+      opacity 140ms;
+  }
+  .admin-row svg {
+    transition:
+      transform 200ms var(--bar-ease),
+      color 140ms;
+  }
+}
+.shell[data-admin] .editor-document .fields {
+  max-width: none;
+  padding-block: 18px;
+  transition: none;
+}
+.shell[data-admin] [data-admin-item] .fields:not(:has(> .field-section)) {
+  padding-inline: var(--row-pad);
+}
+.shell[data-admin] [data-admin-item] .fields:has(> .field-section) {
+  --backing: var(--background);
+  padding: var(--section-gap) var(--card-inset);
+  gap: var(--section-gap);
+}
+/* Plain headings need the same clearance as controls inside a card. */
+[data-admin-item] .fields:has(> .field-section) > section[data-slot="field"],
+.editor-document .fields:has(> .settings-group) > section[data-slot="field"] {
+  padding-inline: var(--section-pad);
+}
+.shell[data-admin] .editor-document .fields:has(> .settings-group) {
+  padding: 0 0 12px;
+  gap: 8px;
+}
+.settings-group {
+  min-width: 0;
+  border-radius: var(--section-radius);
+}
+.settings-group:has(> .field-panel:not([hidden])) {
+  box-shadow: inset 0 0 0 1px var(--border);
+  background: var(--section-body);
+}
+[data-admin-item].editor-document:not(:has(.fields > .field-section)) {
+  background: var(--section-body);
+}
+[data-admin-item] .fields:not(:has(> .field-section)) [data-slot='input']:not([data-variant='plain']) {
+  background: var(--background);
+}
+.settings-group > .field-panel {
+  scroll-margin-bottom: 12px;
+  transition: height 240ms var(--bar-ease);
+}
+.settings-group > .field-panel > .layout-grid {
+  padding: var(--panel-pad) var(--row-pad);
+}
+.shell[data-admin] main:has(.settings-group) {
+  scroll-padding-top: var(--row-height);
+}
+.shell[data-admin] .fields:has(> .media-loading:only-child) + .editor-actions {
+  visibility: hidden;
+}
+.shell[data-admin] main:has(.media-library .media-browser) {
+  --list-width: 1300px;
+}
+.shell[data-admin] .editor-document .fields:has(.media-dock) {
+  padding-bottom: 96px;
+}
+.document-body > .editor-actions {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
+  background: var(--background);
+}
+[data-admin-item] .document-body > .editor-actions {
+  --bottom-radius: calc(var(--section-radius) - 1px);
+  margin-inline: 1px;
+  border-radius: 0 0 var(--bottom-radius) var(--bottom-radius);
+  background: color-mix(in srgb, var(--foreground) 11%, var(--background));
+  border-top-color: var(--divider);
+  box-shadow: inset 0 -1px var(--border);
+}
+/* The desktop entry commands follow Save inside the same card. */
+.document-body > .review-start {
+  margin: 0 1px;
+  padding: 12px var(--row-pad);
+}
+.document-body > .review-start:empty {
+  display: none;
+}
+.document-body > .editor-actions:has(+ .review-start:not(:empty)) {
+  --bottom-radius: 0;
+}
+.shell[data-mobile][data-admin] > .admin-nav {
+  gap: 4px;
+  padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
+}
+.shell[data-mobile][data-admin] .chip-row .button:where(:not(.block-strip *)) {
+  padding-inline: 10px;
+  height: 48px;
+}
+.shell[data-mobile][data-admin] .admin-nav [aria-current]::after {
+  inset-inline: 10px;
+}
+.shell[data-mobile][data-admin] .fields {
+  padding-inline: 10px;
+}
+.shell[data-mobile] .admin-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  gap: 0 10px;
+}
+.shell[data-mobile] .admin-row small {
+  max-width: 100%;
+  margin: 0;
+  font-size: 12px;
+}
+.shell[data-mobile] .admin-row small:empty {
+  display: none;
+}
+.shell[data-mobile] .admin-row > svg {
+  grid-area: 1 / 2 / span 2;
+}
+.shell[data-admin] main:has(.editor-document > header):has(.field-section) {
+  scroll-padding-top: calc(var(--pinned-height) + var(--row-height));
+}
+.shell[data-admin] main:has(.block-strip) {
+  scroll-padding-bottom: calc(var(--bar-height) + var(--section-gap) + 48px);
+}
+.shell[data-admin] main:has(.admin-inbox) .add-image::after {
+  display: none;
+}
+.admin-inbox .inbox-added {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 14px;
+}
+.inbox-added img {
+  width: 54px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+.inbox-added .button {
+  margin-left: auto;
+}
+.inbox-drop {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 48px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+}
+.admin-inbox .add-image small {
+  position: static;
+  margin-top: 12px;
+  visibility: visible;
+  background: none;
+  color: var(--muted-foreground);
+  box-shadow: none;
+  padding: 0;
+}
+.admin-inbox .add-image {
+  display: grid;
+  justify-items: center;
+}
+.shell[data-admin] main:has(dialog[data-inline]) .fields {
+  padding-top: clamp(20px, 6vh, 60px);
+}
+/* Show just the active placement without moving its input to another tree. */
+.shell[data-admin] main :has(dialog[data-inline]) > :not(dialog[data-inline], :has(dialog[data-inline])) {
+  display: none;
+}
+.shell[data-admin] dialog[data-inline] {
+  position: static;
+  width: 100% !important;
+  max-width: none;
+  height: auto !important;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.shell[data-admin] dialog[data-inline] .dialog-panel {
+  width: min(100%, 560px);
+  margin: auto;
+  max-height: none;
+}
+
+.admin-use {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.admin-use .media-thumb {
+  width: 56px;
+  flex: none;
+  border-radius: 6px;
+}
+.admin-use strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.admin-use small {
+  display: block;
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.entry-menu {
+  padding: 4px;
+  max-height: var(--available-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.entry-menu .icon-select-item {
+  display: flex;
+}
+.entry-menu [data-disabled] {
+  color: var(--muted-foreground);
+  cursor: default;
+}

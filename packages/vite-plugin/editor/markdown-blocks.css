@@ -1,0 +1,54 @@
+.article-blocks,
+.article-blocks .block-list {
+  min-width: 0;
+}
+.article-blocks .block-card:not([data-off]) {
+  background: color-mix(in srgb, var(--foreground) 3%, var(--background));
+  border-color: var(--border);
+}
+.article-blocks .block-list {
+  padding-inline: 8px;
+}
+.article-blocks .block-list:has(.block-empty) {
+  min-height: 96px;
+  align-content: center;
+}
+.article-blocks .block-empty {
+  width: 100%;
+  padding: 0;
+  text-align: center;
+  background: transparent;
+}
+.article-blocks .block-head {
+  min-height: 44px;
+}
+.article-blocks .block-head > button:first-child > svg + svg {
+  width: 16px;
+  height: 16px;
+}
+.article-blocks .block-body {
+  padding: 8px;
+}
+.article-blocks .focus-field:not([open]) textarea[data-slot='input'] {
+  font-weight: 400;
+  box-shadow: none;
+}
+.article-blocks .block-strip {
+  --chip-inset: 8px;
+  margin: 0;
+  background: var(--muted);
+}
+.article-blocks .block-strip .button {
+  background: var(--background);
+}
+.block-warning {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  padding-block: 4px;
+}
+
+.article-blocks summary {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}

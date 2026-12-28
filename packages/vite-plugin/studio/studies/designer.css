@@ -1,0 +1,67 @@
+@import '../../editor/touch-target.css';
+
+.study.designer {
+  max-width: 610px;
+}
+.designer-form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.designer-switch {
+  display: flex;
+  gap: 4px;
+}
+.designer .button[aria-pressed='true'] {
+  background: var(--muted);
+}
+.designer textarea[data-slot='input'] {
+  height: auto;
+}
+.designer-hidden-change {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.3;
+  min-width: 0;
+}
+.designer-hidden-change:empty {
+  margin-bottom: 0;
+}
+.designer-hidden-change > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.designer h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.designer-source {
+  min-width: 0;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.designer-source > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.designer-source h2 {
+  margin-inline-end: auto;
+}
+.designer-source pre {
+  margin: 8px 0 0;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--muted);
+  font:
+    11px/1.5 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

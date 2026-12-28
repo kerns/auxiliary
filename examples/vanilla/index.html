@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Field notes</title>
+  <style>
+    :root { color-scheme:light dark; color:light-dark(#203b55,#dce7ef); background:light-dark(#f8f6ee,#142331) }
+    body { margin:0; container-type:inline-size }
+    main { width:min(80%,670px); margin:auto; padding:7vh 0 }
+    header,footer { display:flex; justify-content:space-between; border-bottom:1px solid; padding-bottom:13px; font:11px/1.4 ui-monospace,monospace; text-transform:uppercase; letter-spacing:.12em }
+    footer { border:0; padding-top:14px; border-top:1px solid; margin-top:8vh }
+    h1 { font:normal clamp(38px,9cqw,82px)/1.07 Georgia,serif; margin:6vh 0 18px; letter-spacing:-.045em; overflow-wrap:anywhere }
+    p { font:clamp(20px,3cqw,27px)/1.45 Georgia,serif; max-width:33ch; margin:0 }
+    svg { display:block; width:100%; margin:4vh 0; fill:currentColor }
+    @media(max-width:680px){main{width:86%;padding-top:4vh} svg{max-height:17vh} h1{margin-top:3vh}}
+  </style>
+</head>
+<body data-aux-push>
+  <main>
+    <header><span>Natural history</span><span>May · 01</span></header>
+    <svg viewBox="0 0 660 220" role="img" aria-label="Three swifts in flight">
+      <defs>
+        <path id="swift" d="M0 0Q35 -14 65 -9Q81 -8 91 -4L111 -15 104 -3 116 6 95 3Q84 7 73 17Q48 43 2 54 34 39 48 20L43 22 51 15Q45 13 39 17L29 20 34 15Q35 10 43 9L55 7Q41 -3 0 0"/>
+      </defs>
+      <circle cx="439" cy="99" r="68" fill="#db5b35"/>
+      <use href="#swift" transform="translate(121 81) rotate(-17) scale(1.38)"/>
+      <use href="#swift" transform="translate(362 113) rotate(9) scale(.86)"/>
+      <use href="#swift" transform="translate(488 53) rotate(-8) scale(.52)"/>
+    </svg>
+    <h1></h1>
+    <p></p>
+    <footer><span>Common swift</span><span>Apus apus</span></footer>
+  </main>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

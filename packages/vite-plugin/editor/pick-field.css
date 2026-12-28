@@ -1,0 +1,171 @@
+.pick-field .sortable {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pick-field .placement-label small {
+  color: var(--muted-foreground);
+}
+.entry-control {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  font-weight: 400;
+  font-size: 14px;
+}
+.entry-trigger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: calc(var(--control-height) - 2px);
+  flex: 1;
+  min-width: 0;
+  padding: 5px 10px;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.entry-trigger:has(> .field-chip[data-empty]) {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0;
+}
+.entry-trigger > .field-chip[data-empty] {
+  grid-column: 2;
+}
+.entry-control > .button.icon {
+  margin-inline-end: calc(var(--control-inset) - 1px);
+}
+.entry-control > button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.entry-trigger > svg {
+  flex: none;
+  margin-inline: auto 3px;
+  color: var(--muted-foreground);
+}
+.entry-control:has([aria-expanded='true']) {
+  border-color: #888;
+}
+.entry-position {
+  z-index: 20;
+}
+.entry-popup {
+  width: min(var(--available-width), max(var(--anchor-width), 280px));
+  height: min(336px, var(--available-height));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--field-border), 0 5px 18px #0002;
+}
+.entry-popup .folder-toolbar {
+  position: sticky;
+  top: -10px;
+  padding-block: 10px;
+  margin-block: -10px;
+}
+.entry-popup .media-browser {
+  gap: 10px;
+}
+.entry-popup .entry-choices button {
+  min-height: 44px;
+}
+.entry-popup [role='status'] {
+  padding: 8px;
+  font-size: 14px;
+}
+@media (pointer: coarse) {
+  .entry-control {
+    font-size: 16px;
+  }
+}
+.entry-choices .entry-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.entry-choices .media-thumb {
+  width: 44px;
+  margin: 0;
+  border-radius: 5px;
+}
+.entry-choices button {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 22px;
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+  padding: 9px 8px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.entry-choices button[aria-pressed='true'] {
+  background: var(--muted);
+}
+@media (hover: hover) {
+  .entry-choices button:hover {
+    background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  }
+}
+.entry-choices button:not(:has(> small)) .entry-name {
+  grid-area: 1 / 2 / 3;
+}
+.entry-choices .media-thumb {
+  grid-area: 1 / 1 / 3;
+}
+.entry-choices small {
+  grid-area: 2 / 2;
+  overflow-wrap: anywhere;
+}
+.entry-choices button > :is(svg, .entry-index) {
+  grid-area: 1 / 3 / 3;
+  justify-self: center;
+}
+.entry-index {
+  font-size: 13px;
+  font-weight: 600;
+}
+[data-entry-view] .folder-toolbar .media-tools {
+  gap: 12px;
+}
+[data-entry-view] .segments {
+  flex: none;
+}
+[data-entry-view] .image-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(126px, 100%), 1fr));
+  align-items: start;
+}
+[data-entry-view] .media-name > span:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+[data-entry-view] svg.media-index {
+  width: 22px;
+  height: 22px;
+  padding: 4px;
+}
+.pick-letter {
+  display: grid;
+  place-items: center;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-weight: 600;
+}

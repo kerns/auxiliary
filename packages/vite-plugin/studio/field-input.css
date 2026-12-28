@@ -1,0 +1,62 @@
+.field-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.field-input input {
+  padding-inline-end: var(--control-height);
+}
+.field-input .button {
+  position: absolute;
+  inset-inline-end: calc(var(--control-end) - 16px);
+  color: var(--muted-foreground);
+}
+.field-input > svg {
+  display: none;
+}
+.field-input input[type='date'] {
+  position: relative;
+  min-inline-size: 0;
+  text-align: start;
+}
+.field-input input::-webkit-date-and-time-value {
+  text-align: start;
+  margin: 0;
+}
+.field-input input::-webkit-datetime-edit {
+  padding: 0;
+}
+@supports (-webkit-appearance: none) and (not (-moz-appearance: none)) {
+  .field-input input[type='date'] {
+    appearance: none;
+  }
+  .field-input > svg {
+    display: block;
+    position: absolute;
+    inset-inline-end: calc(var(--control-end) - 8px);
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  .field-input input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 0;
+    bottom: 0;
+    opacity: 0;
+    width: var(--control-height);
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+}
+@supports (-moz-appearance: none) {
+  .field-input input[type='date'] {
+    padding-inline-end: 8px;
+  }
+}
+
+.field-input input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
+}

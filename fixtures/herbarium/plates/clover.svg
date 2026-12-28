@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" fill="none" stroke="#293e30" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+<title>Red clover</title>
+<path fill="#f3eedc" stroke="none" d="M0 0H800V1000H0Z"/>
+<defs>
+<g id="leaf">
+<path fill="#809959" stroke="#293e30" stroke-width="1.55" d="M0 0C-50 -43 -93 -170 -21 -182Q-9 -185 0 -182Q11 -187 26 -181C91 -154 54 -51 0 0"/>
+<path fill="#d4d691" stroke="none" stroke-width="1.55" d="M-54 -117L-44 -110L-43 -115L-22 -100L-22 -103L-6 -90L-6 -93L1 -89L18 -102L15 -97L32 -108L35 -105L53 -121L51 -106L38 -92L41 -93L12 -73L15 -72L0 -60L-17 -72L-19 -72L-49 -96Z"/>
+<path fill="#dfd994" stroke="#293e30" stroke-width="0.8" d="M0 0L-3 -145L0 -184L2 -67Z"/>
+<g transform="scale(-1 1)">
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -8q17.54 -9 22.48 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -14.32q21.78 -9 27.93 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -20.64q25.48 -9 32.67 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -26.96q28.72 -9 36.83 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -33.28q31.55 -9 40.44 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -39.6q33.97 -9 43.55 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -45.92q36.01 -9 46.17 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -52.24q37.67 -9 48.3 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -58.56q38.96 -9 49.95 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -64.88q39.87 -9 51.11 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -71.2q40.4 -9 51.8 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -77.52q40.56 -9 52 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -83.84q40.34 -9 51.72 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -90.16q39.74 -9 50.95 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -96.48q38.77 -9 49.71 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -102.8q37.43 -9 47.98 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -109.12q35.7 -9 45.77 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -115.44q33.6 -9 43.08 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -121.76q31.11 -9 39.88 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -128.08q28.22 -9 36.18 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -134.4q24.91 -9 31.93 -42.6"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -140.72q21.13 -9 27.09 -36.28"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -147.04q16.77 -9 21.51 -29.96"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -153.36q11.62 -9 14.89 -23.64"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -159.68q4.76 -9 6.11 -17.32"/>
+</g>
+<g transform="scale(1 1)">
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -8q17.54 -9 22.48 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -14.32q21.78 -9 27.93 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -20.64q25.48 -9 32.67 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -26.96q28.72 -9 36.83 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -33.28q31.55 -9 40.44 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -39.6q33.97 -9 43.55 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -45.92q36.01 -9 46.17 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -52.24q37.67 -9 48.3 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -58.56q38.96 -9 49.95 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -64.88q39.87 -9 51.11 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -71.2q40.4 -9 51.8 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -77.52q40.56 -9 52 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -83.84q40.34 -9 51.72 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -90.16q39.74 -9 50.95 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -96.48q38.77 -9 49.71 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -102.8q37.43 -9 47.98 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -109.12q35.7 -9 45.77 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -115.44q33.6 -9 43.08 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -121.76q31.11 -9 39.88 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -128.08q28.22 -9 36.18 -43"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -134.4q24.91 -9 31.93 -42.6"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -140.72q21.13 -9 27.09 -36.28"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -147.04q16.77 -9 21.51 -29.96"/>
+<path fill="none" stroke="#293e30" stroke-width="0.66" d="M0 -153.36q11.62 -9 14.89 -23.64"/>
+<path fill="none" stroke="#293e30" stroke-width="1.3" d="M0 -159.68q4.76 -9 6.11 -17.32"/>
+</g>
+</g>
+<g id="sprig">
+<use href="#leaf" transform="translate(0 0) rotate(-66) scale(0.94 0.88)"/>
+<use href="#leaf" transform="translate(0 0) rotate(66) scale(-0.91 0.91)"/>
+<use href="#leaf" transform="translate(0 0) rotate(0) scale(1 1)"/>
+</g>
+<g id="berry">
+<path fill="#a03f62" stroke="#293e30" stroke-width="1.3" d="M0 0L-8 -23Q-18 -32 -12 -39Q-18 -54 -14 -72Q-9 -85 -1 -77Q10 -87 15 -71Q22 -55 8 -36Q19 -38 12 -23Z"/>
+<path fill="#f3b2b0" stroke="#293e30" stroke-width="0.8" d="M1 -76Q-6 -58 -4 -43L4 -57Q-5 -39 7 -40Q-3 -28 0 -17Q6 -27 13 -31Q5 -16 0 0Q-25 -53 1 -76"/>
+<path fill="none" stroke="#71243e" stroke-width="0.95" d="M11 -72L5 -48M15 -65L10 -48M-10 -69L-12 -45M-5 -68L-9 -49M-3 -15L-6 -26"/>
+</g>
+<g id="pink">
+<path fill="#d96583" stroke="#293e30" stroke-width="1.3" d="M0 0L-8 -23Q-18 -32 -12 -39Q-18 -54 -14 -72Q-9 -85 -1 -77Q10 -87 15 -71Q22 -55 8 -36Q19 -38 12 -23Z"/>
+<path fill="#f3b2b0" stroke="#293e30" stroke-width="0.8" d="M1 -76Q-6 -58 -4 -43L4 -57Q-5 -39 7 -40Q-3 -28 0 -17Q6 -27 13 -31Q5 -16 0 0Q-25 -53 1 -76"/>
+<path fill="none" stroke="#71243e" stroke-width="0.95" d="M11 -72L5 -48M15 -65L10 -48M-10 -69L-12 -45M-5 -68L-9 -49M-3 -15L-6 -26"/>
+</g>
+<g id="red">
+<path fill="#bc4767" stroke="#293e30" stroke-width="1.3" d="M0 0L-8 -23Q-18 -32 -12 -39Q-18 -54 -14 -72Q-9 -85 -1 -77Q10 -87 15 -71Q22 -55 8 -36Q19 -38 12 -23Z"/>
+<path fill="#f3b2b0" stroke="#293e30" stroke-width="0.8" d="M1 -76Q-6 -58 -4 -43L4 -57Q-5 -39 7 -40Q-3 -28 0 -17Q6 -27 13 -31Q5 -16 0 0Q-25 -53 1 -76"/>
+<path fill="none" stroke="#71243e" stroke-width="0.95" d="M11 -72L5 -48M15 -65L10 -48M-10 -69L-12 -45M-5 -68L-9 -49M-3 -15L-6 -26"/>
+</g>
+<g id="head">
+<use href="#sprig" transform="translate(0 85) rotate(0) scale(1.06 0.9)"/>
+<path fill="#863053" stroke="#293e30" stroke-width="1.55" d="M-112 -27C-90 -171 96 -152 111 -32Q127 58 0 87Q-126 56 -112 -27"/>
+<use href="#berry" transform="translate(-96.79 -9.34) rotate(-96.76) scale(0.96 0.92)"/>
+<use href="#pink" transform="translate(-97.42 -25.7) rotate(-87.6) scale(0.96 0.89)"/>
+<use href="#pink" transform="translate(-91.21 -41.59) rotate(-70.43) scale(0.96 0.82)"/>
+<use href="#red" transform="translate(-78.58 -55.89) rotate(-48.45) scale(0.96 0.78)"/>
+<use href="#berry" transform="translate(-60.44 -67.6) rotate(-31.58) scale(0.96 0.8)"/>
+<use href="#berry" transform="translate(-38.05 -75.9) rotate(-22.59) scale(0.96 0.87)"/>
+<use href="#pink" transform="translate(-12.99 -80.2) rotate(-13.24) scale(0.96 0.92)"/>
+<use href="#pink" transform="translate(12.99 -80.2) rotate(4.22) scale(0.96 0.9)"/>
+<use href="#red" transform="translate(38.05 -75.9) rotate(26.19) scale(0.96 0.84)"/>
+<use href="#berry" transform="translate(60.44 -67.6) rotate(42.76) scale(0.96 0.79)"/>
+<use href="#berry" transform="translate(78.58 -55.89) rotate(51.57) scale(0.96 0.79)"/>
+<use href="#pink" transform="translate(91.21 -41.59) rotate(61.13) scale(0.96 0.85)"/>
+<use href="#pink" transform="translate(97.42 -25.7) rotate(78.88) scale(0.96 0.91)"/>
+<use href="#red" transform="translate(96.79 -9.34) rotate(100.82) scale(0.96 0.91)"/>
+<use href="#red" transform="translate(-81.98 6.18) rotate(-101.84) scale(0.92 0.82)"/>
+<use href="#berry" transform="translate(-82.29 -8.83) rotate(-79.11) scale(0.92 0.85)"/>
+<use href="#berry" transform="translate(-75.82 -23.27) rotate(-58.51) scale(0.92 0.82)"/>
+<use href="#pink" transform="translate(-63.11 -35.96) rotate(-46.3) scale(0.92 0.75)"/>
+<use href="#pink" transform="translate(-45.21 -45.85) rotate(-37) scale(0.92 0.71)"/>
+<use href="#red" transform="translate(-23.57 -52.14) rotate(-21.06) scale(0.92 0.74)"/>
+<use href="#berry" transform="translate(0 -54.29) rotate(1.78) scale(0.92 0.8)"/>
+<use href="#berry" transform="translate(23.57 -52.14) rotate(22.13) scale(0.92 0.85)"/>
+<use href="#pink" transform="translate(45.21 -45.85) rotate(34.08) scale(0.92 0.83)"/>
+<use href="#pink" transform="translate(63.11 -35.96) rotate(43.48) scale(0.92 0.77)"/>
+<use href="#red" transform="translate(75.82 -23.27) rotate(59.73) scale(0.92 0.72)"/>
+<use href="#berry" transform="translate(82.29 -8.83) rotate(82.66) scale(0.92 0.72)"/>
+<use href="#berry" transform="translate(81.98 6.18) rotate(102.76) scale(0.92 0.78)"/>
+<use href="#pink" transform="translate(-67.16 21.7) rotate(-91.35) scale(0.88 0.68)"/>
+<use href="#pink" transform="translate(-67.16 8.3) rotate(-75.07) scale(0.88 0.75)"/>
+<use href="#red" transform="translate(-60.59 -4.45) rotate(-64.52) scale(0.88 0.78)"/>
+<use href="#berry" transform="translate(-48.08 -15.29) rotate(-49.85) scale(0.88 0.75)"/>
+<use href="#berry" transform="translate(-30.87 -23.17) rotate(-26.97) scale(0.88 0.68)"/>
+<use href="#pink" transform="translate(-10.64 -27.31) rotate(-3.28) scale(0.88 0.64)"/>
+<use href="#pink" transform="translate(10.64 -27.31) rotate(12.7) scale(0.88 0.67)"/>
+<use href="#red" transform="translate(30.87 -23.17) rotate(23.22) scale(0.88 0.73)"/>
+<use href="#berry" transform="translate(48.08 -15.29) rotate(38.17) scale(0.88 0.78)"/>
+<use href="#berry" transform="translate(60.59 -4.45) rotate(61.26) scale(0.88 0.76)"/>
+<use href="#pink" transform="translate(67.16 8.3) rotate(84.79) scale(0.88 0.7)"/>
+<use href="#pink" transform="translate(67.16 21.7) rotate(100.46) scale(0.88 0.65)"/>
+<use href="#berry" transform="translate(-52.35 37.22) rotate(-97.45) scale(0.84 0.57)"/>
+<use href="#berry" transform="translate(-52.06 25.74) rotate(-83.3) scale(0.84 0.61)"/>
+<use href="#pink" transform="translate(-45.62 15) rotate(-60.91) scale(0.84 0.68)"/>
+<use href="#pink" transform="translate(-33.78 6.27) rotate(-34.53) scale(0.84 0.71)"/>
+<use href="#red" transform="translate(-17.95 0.58) rotate(-13.99) scale(0.84 0.67)"/>
+<use href="#berry" transform="translate(0 -1.39) rotate(-0.95) scale(0.84 0.61)"/>
+<use href="#berry" transform="translate(17.95 0.58) rotate(13.42) scale(0.84 0.57)"/>
+<use href="#pink" transform="translate(33.78 6.27) rotate(36.09) scale(0.84 0.6)"/>
+<use href="#pink" transform="translate(45.62 15) rotate(62.42) scale(0.84 0.66)"/>
+<use href="#red" transform="translate(52.06 25.74) rotate(82.65) scale(0.84 0.71)"/>
+<use href="#berry" transform="translate(52.35 37.22) rotate(95.55) scale(0.84 0.69)"/>
+<use href="#pink" transform="translate(-37.53 52.75) rotate(-101.44) scale(0.8 0.52)"/>
+<use href="#red" transform="translate(-37.03 43.61) rotate(-73.08) scale(0.8 0.5)"/>
+<use href="#berry" transform="translate(-31.13 35.27) rotate(-47.77) scale(0.8 0.55)"/>
+<use href="#berry" transform="translate(-20.7 28.92) rotate(-30.83) scale(0.8 0.61)"/>
+<use href="#pink" transform="translate(-7.25 25.5) rotate(-15.88) scale(0.8 0.64)"/>
+<use href="#pink" transform="translate(7.25 25.5) rotate(6.25) scale(0.8 0.6)"/>
+<use href="#red" transform="translate(20.7 28.92) rotate(34.68) scale(0.8 0.54)"/>
+<use href="#berry" transform="translate(31.13 35.27) rotate(59.72) scale(0.8 0.5)"/>
+<use href="#berry" transform="translate(37.03 43.61) rotate(76.42) scale(0.8 0.53)"/>
+<use href="#pink" transform="translate(37.53 52.75) rotate(91.5) scale(0.8 0.59)"/>
+<use href="#berry" transform="translate(-22.72 68.27) rotate(-91.09) scale(0.76 0.51)"/>
+<use href="#pink" transform="translate(-22.14 62.07) rotate(-69) scale(0.76 0.45)"/>
+<use href="#pink" transform="translate(-17.49 56.59) rotate(-51.91) scale(0.76 0.43)"/>
+<use href="#red" transform="translate(-9.63 52.84) rotate(-29.88) scale(0.76 0.48)"/>
+<use href="#berry" transform="translate(0 51.51) rotate(0.11) scale(0.76 0.54)"/>
+<use href="#berry" transform="translate(9.63 52.84) rotate(29.94) scale(0.76 0.57)"/>
+<use href="#pink" transform="translate(17.49 56.59) rotate(51.73) scale(0.76 0.53)"/>
+<use href="#pink" transform="translate(22.14 62.07) rotate(68.83) scale(0.76 0.47)"/>
+<use href="#red" transform="translate(22.72 68.27) rotate(91.16) scale(0.76 0.43)"/>
+<use href="#red" transform="translate(-18 72.1) rotate(-63) scale(0.69 0.43)"/>
+<use href="#berry" transform="translate(-12 77.6) rotate(-42) scale(0.69 0.43)"/>
+<use href="#red" transform="translate(-6 80.9) rotate(-21) scale(0.69 0.43)"/>
+<use href="#berry" transform="translate(0 82) rotate(0) scale(0.69 0.43)"/>
+<use href="#red" transform="translate(6 80.9) rotate(21) scale(0.69 0.43)"/>
+<use href="#berry" transform="translate(12 77.6) rotate(42) scale(0.69 0.43)"/>
+<use href="#red" transform="translate(18 72.1) rotate(63) scale(0.69 0.43)"/>
+</g>
+</defs>
+<path fill="none" stroke="#293e30" stroke-width="12" d="M378 928Q460 600 279 274"/>
+<path fill="none" stroke="#a2aa68" stroke-width="9" d="M378 928Q460 600 279 274"/>
+<path fill="none" stroke="#788655" stroke-width="0.8" d="M378 928Q460 600 279 274"/>
+<path fill="none" stroke="#293e30" stroke-width="8" d="M402 795Q413 541 556 437M400 687Q319 606 228 595M401 742Q490 679 587 713"/>
+<path fill="none" stroke="#a2aa68" stroke-width="5" d="M402 795Q413 541 556 437M400 687Q319 606 228 595M401 742Q490 679 587 713"/>
+<path fill="none" stroke="#788655" stroke-width="0.8" d="M402 795Q413 541 556 437M400 687Q319 606 228 595M401 742Q490 679 587 713"/>
+<use href="#head" transform="translate(266 234) rotate(-17) scale(1.12 1.12)"/>
+<use href="#head" transform="translate(566 387) rotate(19) scale(0.83 0.83)"/>
+<use href="#sprig" transform="translate(228 595) rotate(-62) scale(0.87 0.96)"/>
+<use href="#sprig" transform="translate(587 713) rotate(52) scale(0.83 0.94)"/>
+<path fill="#8e9f64" stroke="#293e30" stroke-width="1.55" d="M401 737Q390 695 438 685L426 709L443 699Q421 714 401 737M397 688Q398 646 346 623L361 646L346 638Q368 651 397 688"/>
+<path stroke-width="2" d="M76 863v70m-6 0h12m-12-70h12m-12 35h8"/>
+</svg>

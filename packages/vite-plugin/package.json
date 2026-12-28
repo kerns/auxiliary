@@ -1,0 +1,116 @@
+{
+  "name": "vite-plugin-auxiliary",
+  "description": "A local-first CMS for Vite sites. Edit Markdown and JSON on the page, in your files or with the aux CLI.",
+  "keywords": ["vite-plugin", "cms", "local-first", "markdown", "json"],
+  "version": "0.0.0-alpha.7",
+  "license": "MIT",
+  "publishConfig": { "access": "public", "tag": "alpha" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kerns/auxiliary.git",
+    "directory": "packages/vite-plugin"
+  },
+  "type": "module",
+  "files": [
+    "dist/*.js",
+    "dist/*.d.ts",
+    "dist/ui/*.js",
+    "dist/ui/*.css",
+    "dist/ui/index.html",
+    "dist/ui/THIRD-PARTY-NOTICES.md",
+    "cli.mjs",
+    "CLI.md",
+    "PHOSPHOR-LICENSE.txt",
+    "skills/auxiliary/SKILL.md",
+    "skills/auxiliary-component/SKILL.md",
+    "skills/auxiliary/templates/collection/*.mjs",
+    "skills/auxiliary/templates/collection/README.md",
+    "skills/auxiliary/templates/start/README.md"
+  ],
+  "bin": {
+    "aux": "cli.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./files": {
+      "node": {
+        "types": "./dist/files.d.ts",
+        "import": "./dist/files.js"
+      }
+    },
+    "./text": {
+      "types": "./dist/text.d.ts",
+      "import": "./dist/text.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "import": "./dist/theme.js"
+    },
+    "./media": {
+      "node": {
+        "types": "./dist/media.d.ts",
+        "import": "./dist/media.js"
+      }
+    }
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json && tsc -p editor && node editor/build.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "vite": "^8.3.8"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true }
+  },
+  "devDependencies": {
+    "@base-ui/react": "1.9.0",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-markdown": "6.5.3",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
+    "@number-flow/react": "0.6.2",
+    "@tiptap/core": "3.35.2",
+    "@tiptap/markdown": "3.35.2",
+    "@tiptap/pm": "3.35.2",
+    "@tiptap/react": "3.35.2",
+    "@tiptap/starter-kit": "3.35.2",
+    "@types/mdast": "4.0.4",
+    "@types/node": "26.6.6",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/sax": "1.2.7",
+    "@vitejs/plugin-react": "6.3.1",
+    "class-variance-authority": "0.7.1",
+    "diff": "9.0.0",
+    "lucide-react": "^0.577.0",
+    "mdast-util-to-string": "4.0.0",
+    "micromark": "4.0.3",
+    "motion": "15.0.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-image-crop": "11.1.2",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  },
+  "dependencies": {
+    "@openclaw/fs-safe": "0.29.0",
+    "jsonc-parser": "3.3.1",
+    "mdast-util-from-markdown": "2.1.0",
+    "mdast-util-to-markdown": "2.2.6",
+    "sax": "1.8.1",
+    "svg-pathdata": "8.0.0",
+    "yaml": "2.9.1"
+  }
+}

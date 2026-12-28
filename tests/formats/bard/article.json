@@ -1,0 +1,11 @@
+{
+  "title": "The crossing",
+  "blocks": [
+    {"type":"paragraph","content":[{"type":"text","text":"We "},{"type":"text","marks":[{"type":"bold"}],"text":"heard"},{"type":"text","text":" the bell."}]},
+    {"type":"set","attrs":{"id":"sea","values":{"type":"picture","picture":"pier","alt":"Sea face"}}},
+    {"type":"set","attrs":{"id":"tides","values":{"type":"columns","left":"Flood at dawn.","right":"Ebb at noon."}}},
+    {"type":"set","attrs":{"id":"chart","values":{"type":"sonar","sample":9007199254740993, "note":"private\/data"}}},
+    {"type":"set","attrs":{"id":"depth","values":{"type":"piece","piece":"sounding","meters":11,"future":1.20e-5}}},
+    {"type":"set","attrs":{"id":"land","values":{"type":"picture","picture":"pier","alt":"Land face"}}}
+  ]
+}

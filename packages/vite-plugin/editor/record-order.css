@@ -1,0 +1,82 @@
+.record-order {
+  --entry-pad: var(--section-pad);
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+/* Keep the row within the field and frame the poster equally on three sides. */
+.record-order:has(.admin-label img) {
+  --entry-pad: 11px;
+}
+.record-order .settings-group > header {
+  z-index: 3;
+}
+.record-order .admin-row[data-entry] {
+  padding-block: 0;
+  padding-inline-start: var(--entry-pad);
+}
+.record-order .admin-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  line-height: 1.2;
+}
+.record-order .admin-label img {
+  flex: none;
+  height: calc(var(--row-height) - 2 * var(--entry-pad));
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.order-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.entry-tools {
+  display: flex;
+  gap: 12px;
+}
+.entry-tools .button {
+  position: relative;
+}
+.admin-row:has(+ .entry-tools) > svg {
+  margin-inline-start: 44px;
+}
+.admin-row:has(+ .entry-tools button:nth-of-type(2)) > svg {
+  margin-inline-start: 88px;
+}
+.admin-row:has(+ .entry-tools button:nth-of-type(3)) > svg {
+  margin-inline-start: 132px;
+}
+.record-order .admin-row + .entry-tools {
+  position: absolute;
+  inset-inline-end: calc(var(--row-pad) + 26px);
+  top: 50%;
+  translate: 0 -50%;
+}
+@media (pointer: coarse) {
+  .entry-tools .button::after {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 22px);
+  }
+}
+.record-order > .sortable > li > .settings-group > .field-panel > .layout-grid {
+  padding: var(--section-gap) var(--card-inset);
+}
+.record-order .entry-fields {
+  --section-pad: calc(var(--entry-pad) - var(--card-inset));
+  display: grid;
+  gap: var(--section-gap);
+  min-width: 0;
+}
+.entry-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px var(--section-pad);
+  flex-wrap: wrap;
+}

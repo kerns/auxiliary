@@ -1,0 +1,30 @@
+.rail {
+  --disk: 48px;
+  --pad: calc(var(--disk) / 2 + 14px);
+}
+@media (max-width: 679px), (pointer: coarse) {
+  .rail {
+    --disk: 50px;
+  }
+}
+.disk {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: var(--disk);
+  height: var(--disk);
+  padding: 0;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+}
+.disk[data-dragging] {
+  cursor: grabbing;
+}
+.disk > * {
+  width: 58%;
+  height: 58%;
+  object-fit: contain;
+  pointer-events: none;
+}

@@ -1,0 +1,16 @@
+{
+  "targets": {
+    "stories": {
+      "directory": "content/stories",
+      "extension": ".md",
+      "published": { "field": "state", "equals": "published" }
+    }
+  },
+  "uses": [{ "file": "content/issue.json", "field": "lead", "kind": "stories" }],
+  "lists": [
+    { "file": "content/collections/coast.json", "field": "storyIds", "kind": "stories", "role": "selection" },
+    { "file": "content/collections/islands.json", "field": "storyIds", "kind": "stories", "role": "order" },
+    { "file": "content/journal.json", "field": "storyIds", "kind": "stories", "role": "order" }
+  ],
+  "prose": [{ "file": "content/about.md" }, { "kind": "stories" }]
+}

@@ -1,0 +1,42 @@
+name: Publish Auxiliary alpha
+
+# Run against the verified release tag. Publish the exact archive tested in Soundings.
+on:
+  workflow_dispatch:
+    inputs:
+      sha256:
+        description: SHA-256 of the tested plugin tarball
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify the release archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+$ ]] || exit 1
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]] || exit 1
+          version="${GITHUB_REF_NAME#v}"
+          file="vite-plugin-auxiliary-$version.tgz"
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern "$file"
+          printf '%s  %s\n' "$EXPECTED" "$file" | shasum -a 256 -c -
+          tar -xOf "$file" package/package.json | jq -e --arg version "$version" --arg repo "$GITHUB_REPOSITORY" '
+            .name == "vite-plugin-auxiliary" and .version == $version and
+            .repository.url == ("git+https://github.com/" + $repo + ".git")'
+      - name: Publish with npm trusted publishing
+        run: npm publish "./vite-plugin-auxiliary-${GITHUB_REF_NAME#v}.tgz" --ignore-scripts --access public --tag alpha --provenance

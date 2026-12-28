@@ -1,0 +1,61 @@
+body:has(.toolbar-study) {
+  overflow: auto;
+  padding-bottom: calc(90px + env(safe-area-inset-bottom));
+}
+main.toolbar-study {
+  max-width: 700px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-block: 16px;
+}
+.toolbar-study .ink-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+.toolbar-study .image-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.toolbar-study .folder-shelf {
+  position: static;
+}
+.proof-print {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #808080;
+}
+.proof-print[data-print='Paper'] {
+  background: #faf9f2;
+  border: 1px solid #0001;
+  border-radius: inherit;
+}
+.proof-print[data-print='Halftone'] {
+  background: radial-gradient(circle, #171714 52%, transparent 54%) 0 0 / 11px 11px #fffdf6;
+}
+.toolbar-study[data-ink='Filled'] .context-token .lucide-sparkles {
+  display: none;
+}
+.toolbar-study[data-ink='Filled'] .context-token:has(.lucide-sparkles)::before {
+  content: '';
+  width: 15px;
+  height: 15px;
+  background: url('../samples/sparkle-fill.svg') center / contain no-repeat;
+}
+.toolbar-study .toolbar-actions {
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+.toolbar-prompt form {
+  display: grid;
+  gap: 12px;
+}
+@media (max-width: 540px) {
+  main.toolbar-study {
+    margin: 0;
+    width: 100%;
+    border-radius: 0;
+  }
+}

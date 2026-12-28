@@ -1,0 +1,73 @@
+.list-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  /* Its own measure: a form without a layout grid has no other container to ask. */
+  container: list / inline-size;
+}
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-block: 2px;
+  min-width: 0;
+}
+.list-row-label {
+  gap: 6px;
+  min-height: var(--control-height);
+  padding: 3px 6px;
+}
+.list-row-label span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.list-row-label svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  opacity: 0.6;
+}
+.list-row-label svg[data-open] {
+  rotate: 180deg;
+}
+.list-row-fields {
+  display: grid;
+  gap: 12px;
+  padding: 4px 6px 12px;
+}
+.list-row-fields > .toggle {
+  justify-content: space-between;
+}
+/* A small row holds its inputs. Its handle and its remove button stay level with the first one. */
+.list-row[data-inline] {
+  align-items: flex-start;
+}
+.list-row-inputs {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+@container list (min-width: 520px) {
+  .list-row-inputs[data-pair] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+/* In a row the placeholder is the only name in sight. It gets the secondary text color, which
+   reads against both backgrounds, instead of the browser's lighter gray. */
+.list-row-inputs [data-slot='input']::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+/* Locked text of several lines, shown as it reads. */
+.list-field textarea[data-slot='input'] {
+  height: auto;
+  resize: none;
+}
+.field-note {
+  margin: 4px 0 0;
+  font-size: 0.85em;
+  opacity: 0.8;
+}

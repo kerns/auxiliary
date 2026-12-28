@@ -1,0 +1,257 @@
+.image-field,
+.image-field label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.image-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.image-bar[data-empty] {
+  display: grid;
+  justify-items: center;
+}
+.image-bar > .media-name {
+  flex: 1;
+}
+.image-bar strong {
+  margin-inline-end: auto;
+}
+.image-field > .framed {
+  width: min(100%, calc(40dvh * var(--ratio)));
+  justify-self: center;
+}
+.image-field > .framing + .button {
+  justify-self: center;
+}
+.image-field small {
+  color: var(--muted-foreground);
+}
+.media-library {
+  container: library / inline-size;
+  gap: 18px;
+}
+.media-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.media-details,
+.media-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 18px;
+}
+.media-preview {
+  position: relative;
+  min-height: 56px;
+  display: grid;
+  align-self: start;
+  place-items: center;
+  background: var(--muted);
+  border-radius: var(--radius);
+  overflow: hidden;
+  --limit: 30dvh;
+  height: var(--limit);
+}
+.media-preview > img {
+  display: block;
+  width: 100%;
+  max-height: var(--limit);
+  object-fit: contain;
+}
+.media-info {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.media-info label {
+  gap: 6px;
+  font-weight: 550;
+}
+.media-info input {
+  font-weight: 400;
+}
+.media-info dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 7px 20px;
+}
+.media-info dt {
+  color: var(--muted-foreground);
+}
+.media-info dd {
+  margin: 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.media-uses {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  gap: 6px;
+}
+.media-uses > [role='heading']:focus {
+  outline: none;
+}
+.media-uses .button {
+  margin-inline: -10px;
+  justify-content: space-between;
+  height: auto;
+  min-height: 32px;
+  white-space: normal;
+  text-align: start;
+}
+.media-uses small {
+  font-size: inherit;
+}
+@container library (min-width: 510px) {
+  .media-details {
+    grid-template-columns: minmax(0, 1.2fr) minmax(225px, 1fr);
+    gap: 24px;
+  }
+  .media-preview {
+    --limit: 50dvh;
+  }
+}
+@container library (max-width: 479px) {
+  .media-heading .back-heading {
+    flex: 1;
+    min-width: 0;
+  }
+  .media-heading .segments {
+    width: 100%;
+  }
+}
+
+.photo-import > [inert]:not([data-uploading]) {
+  opacity: 0.55;
+}
+.photo-import {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+:is(main, .collection-dialog, .image-field)[data-file-over] {
+  outline: 2px dashed var(--foreground);
+  outline-offset: -6px;
+}
+.add-image {
+  position: relative;
+}
+.add-image .button[data-disabled] {
+  color: var(--muted-foreground);
+  cursor: default;
+}
+.add-image small {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 3;
+  width: max-content;
+  max-width: min(250px, 85cqi);
+  padding: 5px 9px;
+  border-radius: var(--radius);
+  background: var(--foreground);
+  color: var(--background);
+  overflow-wrap: anywhere;
+  visibility: hidden;
+  pointer-events: none;
+}
+.add-image:hover small,
+.add-image:has(:focus-visible) small,
+:is(main, .collection-dialog, .image-field)[data-file-blocked] .add-image small {
+  visibility: visible;
+}
+.photo-confirm small,
+.add-image small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+.add-image small:has(span) {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 14px;
+}
+.add-image small span:nth-child(even) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.photo-preview {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.photo-preview img {
+  width: 100%;
+  max-height: 80px;
+  object-fit: contain;
+}
+.photo-preview p {
+  margin: 4px 0 0;
+}
+.photo-preview small {
+  margin-top: 4px;
+  color: var(--muted-foreground);
+}
+
+:is(
+    main[data-file-over],
+    main:has(.folder-shelf [data-file-over]),
+    .collection-dialog[data-file-over],
+    .image-field[data-file-over]
+  )
+  .add-image::after {
+  content: 'Drop to add a public copy';
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 4;
+  width: max-content;
+  max-width: 80cqi;
+  padding: 5px 9px;
+  border-radius: var(--radius);
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 12px;
+  pointer-events: none;
+}
+/* The library heading scrolls away, but the whole canvas still accepts files. */
+main[data-file-blocked] .library-actions .add-image small,
+main:is([data-file-over], :has(.folder-shelf [data-file-over])) .library-actions .add-image::after {
+  position: fixed;
+  inset: auto 0 calc(72px + env(safe-area-inset-bottom));
+  margin-inline: auto;
+}
+.upload-tile {
+  display: grid;
+  grid-template-rows: auto 32px auto;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  font-size: 13px;
+  scroll-margin-block: 145px 8px;
+}
+.upload-tile .media-thumb {
+  place-items: center;
+  background: var(--muted);
+  margin-bottom: 0;
+}
+.upload-tile progress {
+  width: 70%;
+  height: 8px;
+  accent-color: var(--foreground);
+}
+.upload-tile .media-text {
+  align-self: center;
+  font-weight: 500;
+}

@@ -1,0 +1,185 @@
+.fill-row,
+.fill-controls,
+.fill-stops {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fill-row {
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 550;
+  min-width: 0;
+}
+.fill-trigger {
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.fill-chip,
+.fill-end,
+.fill-native {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px #80808045;
+  width: 26px;
+  height: 26px;
+  border: none;
+}
+.fill-chip[data-gradient] {
+  width: 56px;
+}
+.fill-layer {
+  --cell: 40px;
+  --gap: 6px;
+  --step: calc(var(--cell) + var(--gap));
+  z-index: 20;
+  pointer-events: none;
+}
+.fill-layer,
+.fill-popup {
+  display: flex;
+  flex-direction: column;
+  max-height: var(--available-height);
+}
+.fill-layer[data-side='top'],
+.fill-popup[data-side='top']:has(.segments) {
+  flex-direction: column-reverse;
+}
+/* Reserve space for missing rows without blocking the page behind them. */
+.fill-layer[data-reserve='1']::after,
+.fill-layer[data-reserve='2']::after {
+  content: '';
+  height: var(--step);
+}
+.fill-layer[data-reserve='2']::after {
+  height: calc(2 * var(--step));
+}
+.fill-popup {
+  flex: none;
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  box-shadow: 0 6px 24px #0002;
+  width: min(282px, var(--available-width));
+  overflow: auto;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.fill-popup[data-open] {
+  pointer-events: auto;
+}
+.fill-popup[data-single] {
+  width: min(236px, var(--available-width));
+}
+.fill-popup:has(> code) {
+  padding: 12px;
+  gap: var(--gap);
+}
+.fill-popup .segments {
+  margin: 8px;
+  margin-bottom: 0;
+}
+.fill-popup[data-side='top'] .segments {
+  margin-block: 0 8px;
+}
+.fill-body {
+  display: grid;
+  padding: 8px;
+  gap: var(--gap);
+  overflow: auto;
+}
+.fill-stops,
+.fill-controls {
+  min-width: 0;
+  gap: 4px;
+  height: var(--cell);
+}
+.fill-controls .button.icon,
+.fill-controls output {
+  width: var(--cell);
+  height: var(--cell);
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.fill-controls .fill-clear,
+.fill-chip svg {
+  color: var(--muted-foreground);
+}
+.fill-end,
+.fill-native {
+  flex: none;
+  margin-inline: calc((var(--cell) - 26px) / 2);
+  position: relative;
+  padding: 0;
+}
+.fill-end,
+.fill-native input {
+  cursor: pointer;
+}
+.fill-end::after,
+.fill-native input {
+  content: '';
+  position: absolute;
+  width: var(--cell);
+  height: var(--cell);
+  margin: 0;
+  opacity: 0;
+}
+.fill-end[aria-pressed='true'] {
+  outline: 1.5px solid var(--foreground);
+  outline-offset: 2px;
+}
+.fill-end:nth-child(2) {
+  order: 1;
+}
+.fill-native:focus-within {
+  outline: 2px solid #6392d7;
+  outline-offset: 2px;
+}
+.fill-popup input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--foreground);
+  cursor: pointer;
+}
+.fill-stops input[type='range'] {
+  appearance: none;
+  height: 16px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px #80808038;
+}
+.fill-stops input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  background: white;
+  width: 9px;
+  height: 22px;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px #0006;
+}
+.fill-controls output {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fill-popup {
+    transition:
+      opacity 140ms,
+      transform 140ms;
+  }
+  .fill-popup:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}

@@ -1,0 +1,19 @@
+@import './touch-target.css';
+
+.scrolling-segments {
+  min-width: 0;
+  margin-block: -6px;
+}
+.scrolling-segments .chip-row {
+  min-width: 100%;
+  padding: 6px 0;
+}
+.scrolling-segments .segments {
+  flex: 1;
+  grid-auto-columns: minmax(max-content, 1fr);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scrolling-segments .chip-track {
+    scroll-behavior: smooth;
+  }
+}

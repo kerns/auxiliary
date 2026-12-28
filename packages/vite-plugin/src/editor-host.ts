@@ -1,0 +1,104 @@
+// Served as a development module after hydration. Keep runtime imports out.
+type Subscribe = (accept: (href: string) => void, canLeave: (href: string) => boolean) => () => void
+
+export function hostPath(url: URL) {
+  return url.pathname.includes('//') ? url.pathname : url.pathname.replace(/\/$/, '') || '/'
+}
+
+export function recordKey(url: URL) {
+  const keys = url.searchParams.getAll('aux_record')
+  return url.searchParams.get('aux_editor') !== 'closed' && keys.length === 1 ? keys[0] || undefined : undefined
+}
+
+function sameTarget(a: URL, b: URL) {
+  return a.origin === b.origin && hostPath(a) === hostPath(b) && recordKey(a) === recordKey(b)
+}
+
+export function editorHost(paths: string[] | null, attrs: Record<string, string>, manual: boolean, editorPaths?: string[]) {
+  const noop = () => {}
+  let owner: HTMLIFrameElement | undefined
+  let mounted = false
+  let accepted: URL
+
+  function routes(next: string[]) {
+    if (!paths) return
+    paths = next
+    if (owner?.hasAttribute('data-aux-router') && owner.dataset.auxDocument) {
+      owner.toggleAttribute('data-aux-withdrawn', !next.includes(owner.dataset.auxDocument))
+      window.dispatchEvent(new Event('auxiliary:refresh'))
+    }
+  }
+
+  function mountEditor(subscribe?: Subscribe) {
+    const existing = () => document.querySelector('iframe[src="' + attrs.src + '"]')
+    if (subscribe && !manual) throw Error("Set editorMount: 'manual' before subscribing to a router")
+    if (mounted) return noop
+    if (!owner && existing()) {
+      if (subscribe) throw Error('Another editor is already mounted')
+      return noop
+    }
+    if (!owner) accepted = new URL(location.href)
+    let disposed = false
+
+    function remove() {
+      owner?.contentWindow?.dispatchEvent(new Event('auxiliary:unmount'))
+      owner?.remove()
+      owner = undefined
+    }
+
+    function canUnmount() {
+      return !owner || window.dispatchEvent(new Event('auxiliary:before-navigate', { cancelable: true }))
+    }
+
+    function canLeave(href: string) {
+      return disposed || sameTarget(accepted, new URL(href, location.origin)) || canUnmount()
+    }
+
+    function accept(href: string) {
+      const live = new URL(location.href)
+      // A slow loader can finish after a second navigation or a failed recovery write.
+      if (disposed || !sameTarget(new URL(href, live.origin), live) || !canLeave(href)) return
+      const key = hostPath(live)
+      const staying = owner && hostPath(accepted) === key
+      accepted = live
+      if (editorPaths && !editorPaths.includes(live.pathname)) return remove()
+      if (paths && (live.pathname.includes('//') || (!staying && !paths.includes(key)))) return remove()
+      if (!owner) {
+        if (existing()) return
+        owner = document.createElement('iframe')
+        for (const [name, value] of Object.entries(attrs)) owner.setAttribute(name, value)
+        if (paths && subscribe) owner.dataset.auxRouter = ''
+      }
+      if (paths) owner.dataset.auxPage = key
+      if (editorPaths) owner.dataset.auxPath = live.pathname
+      else owner.dataset.auxDocument = key
+      owner.toggleAttribute('data-aux-withdrawn', !!paths && !paths.includes(key))
+      if (!owner.isConnected) document.body.append(owner)
+      else window.dispatchEvent(new CustomEvent('auxiliary:location', { detail: live.href }))
+    }
+
+    accept(location.href)
+    if (!owner && !(paths && subscribe)) return noop
+    mounted = true
+    let stop = noop
+    function dispose() {
+      if (disposed) return
+      disposed = true
+      try {
+        stop()
+      } finally {
+        mounted = false
+        // A root remount must preserve the only copy of a draft if recovery storage failed.
+        if (canUnmount()) remove()
+      }
+    }
+    try {
+      if (paths && subscribe) stop = subscribe(accept, canLeave)
+      return dispose
+    } catch (error) {
+      dispose()
+      throw error
+    }
+  }
+  return { mountEditor, routes }
+}

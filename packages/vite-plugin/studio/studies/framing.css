@@ -1,0 +1,61 @@
+.framing-study {
+  container-type: inline-size;
+}
+.study.framing-study {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: min(616px, 72dvh + 56px);
+}
+.framing-study header :is(h1, .note) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.framing-study header h1 {
+  flex-shrink: 0;
+  max-width: 65%;
+}
+.framing-study > .group {
+  text-align: center;
+  justify-items: center;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.framing-study [role='alert'] {
+  font-size: 13px;
+  color: var(--error);
+}
+.placements {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.placement {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  align-items: center;
+  gap: 10px;
+  background: var(--muted);
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 550;
+  padding: 12px;
+  color: inherit;
+  cursor: pointer;
+}
+.placement > span:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.placement > span:last-child svg {
+  color: var(--muted-foreground);
+}
+@container (max-width:312px) {
+  .placement {
+    padding: 8px;
+  }
+}

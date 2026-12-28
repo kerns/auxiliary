@@ -1,0 +1,40 @@
+/* Center the first action, then align it with the rows it extends. */
+:is(.media-collection, .list-field, .record-order) > .button {
+  justify-self: center;
+}
+:is(.media-collection, .list-field, .record-order) > .sortable:not(:empty) ~ .button {
+  justify-self: start;
+}
+.list-empty {
+  text-align: center;
+  opacity: 0.7;
+}
+.sortable {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.sortable > li {
+  /* Keep sticky child headers below Motion's moving row, including during settling. */
+  isolation: isolate;
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius);
+}
+.sortable > li[data-lifted] {
+  filter: brightness(0.84);
+  background: var(--background);
+  box-shadow:
+    0 6px 22px #0002,
+    0 1px 3px #0002;
+}
+.sortable .sort-handle {
+  cursor: grab;
+  touch-action: none;
+}
+.sortable > li[data-lifted] .sort-handle {
+  cursor: grabbing;
+}

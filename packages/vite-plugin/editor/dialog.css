@@ -1,0 +1,56 @@
+/* The mat lives on the containing surface so it can fade out after the
+   native dialog closes. The browser's transparent backdrop still blocks input. */
+:where(body, dialog[open])::after,
+.scrim {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgb(0 0 0 / 52%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease-in-out;
+}
+:where(body, dialog[open]):has(.aux-dialog[open]:not([data-inline]))::after,
+.scrim[data-open] {
+  opacity: 1;
+}
+.aux-dialog::backdrop {
+  background: transparent;
+}
+.aux-dialog {
+  --dialog-limit: calc(100dvh - 24px);
+  max-width: calc(100% - 24px);
+  max-height: var(--dialog-limit);
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 12px 40px #0002;
+  overflow: clip;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.dialog-panel {
+  max-height: var(--dialog-limit);
+  padding: 18px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.aux-dialog .actions {
+  margin: 18px 0 0;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(body, dialog[open])::after,
+  .scrim,
+  .aux-dialog {
+    transition: none !important;
+  }
+}

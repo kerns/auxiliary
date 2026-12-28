@@ -1,0 +1,47 @@
+.layout-grid {
+  display: grid;
+  container: layout / inline-size;
+  align-items: end;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px 12px;
+}
+.layout-grid[hidden] {
+  display: none;
+}
+.layout-grid > * {
+  grid-column: span 6;
+  --field-display: flex;
+  min-width: 0;
+}
+.layout-grid > [data-width='half'] {
+  grid-column: span 3;
+  --field-display: grid;
+}
+.layout-grid > [data-width='third'] {
+  grid-column: span 2;
+  --field-display: grid;
+}
+/* Leave typing room beside picker actions and list drag/remove buttons.
+   Reflow peers of the same width together so their labels stay aligned. */
+@container layout (max-width: 755px) {
+  .layout-grid:has(> [data-width='third'] :is(.picker-row, .list-field, .media-collection, .media-heading, .record-order)) > [data-width='third'] {
+    grid-column: span 3;
+  }
+}
+@container layout (max-width: 499px) {
+  .layout-grid:has(> :is([data-width='half'], [data-width='third']) :is(.picker-row, .list-field, .media-collection, .media-heading, .record-order)) > [data-width] {
+    grid-column: span 6;
+    --field-display: flex;
+  }
+}
+@container layout (max-width: 430px) {
+  .layout-grid > [data-width='third'] {
+    grid-column: span 3;
+  }
+}
+@container layout (max-width: 269px) {
+  .layout-grid > [data-width] {
+    grid-column: span 6;
+    --field-display: flex;
+  }
+}

@@ -1,0 +1,456 @@
+@import './formatting.css';
+@import './button-pair.css';
+@import './controls.css';
+@import './change-review.css';
+@import './changes-dialog.css';
+
+[hidden] {
+  display: none !important;
+}
+body {
+  overflow: hidden;
+}
+.shell {
+  --grip-inset: 10px;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--background);
+  border-inline: 1px solid var(--border);
+}
+/* The shell receives focus on reopen without focusing a field or raising the keyboard. */
+.shell:focus {
+  outline: none;
+}
+/* Hold the panel in place while a field's frame fills the viewport. */
+.shell[data-pinned] {
+  position: fixed;
+  bottom: 0;
+}
+.shell[data-pinned]:not([data-mode='left']) {
+  right: 0;
+}
+.shell[data-pinned]:not([data-mode='right']) {
+  left: 0;
+}
+.shell[data-mode='sheet'] {
+  border-radius: 20px 20px 0 0;
+  border-top: 1px solid var(--border);
+}
+.shell > header,
+.editor-actions,
+.shell > header > nav,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.shell > header,
+.editor-actions {
+  padding: 12px 14px 12px var(--gutter);
+  border-bottom: 1px solid var(--border);
+}
+.shell > header {
+  position: relative;
+  user-select: none;
+}
+.shell > header:has(.grip) {
+  cursor: grab;
+  touch-action: none;
+}
+.shell > header[data-dragging] {
+  cursor: grabbing;
+}
+.grip {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: calc(2 * var(--grip-inset));
+  display: grid;
+  place-items: center;
+}
+.grip::after,
+.resize::after {
+  content: '';
+  border-radius: 99px;
+  background: var(--muted-foreground);
+  opacity: 0.5;
+  width: 34px;
+  height: 3px;
+  transition: opacity 140ms;
+}
+.shell > header:hover .grip::after,
+.shell > header[data-dragging] .grip::after {
+  opacity: 1;
+}
+.resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--grip-inset);
+  display: grid;
+  place-items: center;
+  cursor: ew-resize;
+  touch-action: none;
+  outline-offset: -3px;
+}
+[data-mode='left'] .resize {
+  left: auto;
+  right: 0;
+}
+.resize::after {
+  /* The mark itself is draggable too. Both stay inside the gutter. */
+  translate: calc(var(--grip-inset) / 2);
+  height: 34px;
+  width: 3px;
+  opacity: 0.32;
+}
+[data-mode='left'] .resize::after {
+  translate: calc(var(--grip-inset) / -2);
+}
+.resize:is(:hover, :focus-visible, [data-dragging])::after {
+  opacity: 0.85;
+}
+.library-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.library-actions {
+  flex: none;
+}
+.library-actions:empty {
+  display: none;
+}
+.back-heading {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+  container: back-heading / inline-size;
+}
+.button.back-button {
+  color: var(--muted-foreground);
+  flex: none;
+  max-width: 55%;
+  min-width: 0;
+  margin-left: -10px;
+}
+.button.back-button:is(:hover, :focus-visible) {
+  color: var(--foreground);
+}
+.back-heading h2 {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 5px;
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+}
+.back-destination,
+.current-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.back-short {
+  display: none;
+}
+@container back-heading (max-width: 359px) {
+  .shell > header .back-destination {
+    display: none;
+  }
+  .shell > header .back-short {
+    display: inline;
+  }
+}
+@container back-heading (max-width: 180px) {
+  .library-heading .back-destination {
+    display: none;
+  }
+  .library-heading .back-short {
+    display: inline;
+  }
+}
+@container back-heading (max-width: 165px) {
+  .shell > header .back-button {
+    padding-inline: 5px;
+    gap: 2px;
+  }
+}
+.record-picker {
+  position: relative;
+  min-width: 0;
+}
+.record-picker select {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 550;
+  padding: 5px 22px 5px 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.record-picker svg {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.shell > header strong {
+  font-weight: 550;
+}
+.shell > header > nav,
+.actions {
+  margin-left: auto;
+}
+.shell > header > nav {
+  gap: 1px;
+  color: var(--muted-foreground);
+}
+.shell > header .button[aria-pressed='true'] {
+  background: var(--muted);
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.shell:not([data-admin]) .editor-document:not([hidden]) {
+  display: contents;
+}
+/* Keep absolutely positioned status text inside the scrolling viewport.
+   Otherwise opening a long entry can scroll the entire iframe in WebKit. */
+.shell main {
+  position: relative;
+}
+.shell > main {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.fields {
+  display: grid;
+  gap: 16px;
+  max-width: 620px;
+  margin-inline: auto;
+  padding: 24px var(--gutter);
+  transition: padding-top 200ms ease-in-out;
+}
+[data-mode='full']:not([data-mobile]) .fields {
+  padding-top: 12vh;
+}
+[data-mode='full']:not([data-mobile], [data-admin]) .fields:has(.media-library) {
+  padding-top: clamp(24px, 5vh, 60px);
+  max-width: 800px;
+}
+.conflict {
+  padding: 14px;
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+.conflict small {
+  overflow-wrap: anywhere;
+}
+.conflict p {
+  user-select: text;
+  -webkit-user-select: text;
+  white-space: pre-wrap;
+  max-height: 30dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  margin: 4px 0 12px;
+}
+.draft-review {
+  --removed: light-dark(#992d30, #ffaaa7);
+  --added: light-dark(#21663e, #92dbad);
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+.button.review-button {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.draft-review > strong + .field-section {
+  background: var(--background);
+}
+.draft-actions,
+.diff-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.diff-legend,
+.diff-field {
+  font-size: 13px;
+}
+.diff-field {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.diff-field small {
+  margin-left: 8px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.draft-diff {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 34dvh;
+  overflow: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  margin-top: 6px;
+  font-weight: 400;
+}
+.draft-diff > :is(del, ins) {
+  display: block;
+  padding: 4px 8px 4px 22px;
+  position: relative;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  text-decoration: none;
+}
+.folder-changes > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 12px;
+  align-items: center;
+  padding-block: 9px;
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 9%, transparent);
+  white-space: normal;
+}
+.folder-changes :is(del, ins) {
+  display: block;
+  position: relative;
+  padding-left: 22px;
+  text-decoration: none;
+}
+.draft-diff :is(del, ins)::before {
+  position: absolute;
+  left: 6px;
+}
+.draft-diff del::before {
+  content: '−';
+}
+.draft-diff ins::before {
+  content: '+';
+}
+.draft-diff del,
+.diff-legend span:first-child {
+  color: var(--removed);
+}
+.draft-diff ins,
+.diff-legend span:last-child {
+  color: var(--added);
+}
+.draft-diff strong {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.draft-diff .button {
+  display: block;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+[role='alert']:where(:not(.status-note)) {
+  margin: 0;
+  color: var(--error);
+}
+.editor-actions {
+  border-top: 1px solid var(--border);
+  border-bottom: none;
+  padding-inline: var(--row-pad);
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+.footer-slot:empty {
+  display: none;
+}
+@media (max-width: 380px) {
+  .editor-actions:has(.footer-slot:not(:empty)) .review-button > span:not(.change-dot) {
+    display: none;
+  }
+}
+.editor-actions :is(.review-button, .status) .change-dot {
+  width: 5px;
+  height: 5px;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  margin-right: 9px;
+}
+.save {
+  position: relative;
+}
+.save[data-state='saving'] span {
+  visibility: hidden;
+}
+.save .spinner {
+  position: absolute;
+  animation: turn 0.65s linear infinite;
+}
+.save:disabled:not([data-state='idle']) {
+  opacity: 1;
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.launch {
+  width: max-content;
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+}
+/* A short read needs no flash of a loading indicator. */
+.media-loading,
+.loading-fields {
+  animation: reveal 0s 150ms backwards;
+}
+.media-loading {
+  display: grid;
+  place-items: center;
+  color: var(--muted-foreground);
+}
+/* A library fills the tray. Embedded media fields keep their own space. */
+.shell main:has(.fields > .media-loading) {
+  position: relative;
+}
+.fields > .media-loading:only-child,
+.fields > .library-heading:first-child + .media-loading:last-child {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+.loading-fields::before,
+.loading-fields::after {
+  content: '';
+  display: block;
+  background: var(--muted);
+  border-radius: var(--radius);
+  height: var(--control-height);
+  margin-top: 26px;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

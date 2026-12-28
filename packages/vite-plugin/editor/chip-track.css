@@ -1,0 +1,26 @@
+.chip-track {
+  --fade: 1.75rem;
+  --start: min(var(--fade), var(--scroll-area-overflow-x-start, 0px));
+  --end: min(var(--fade), var(--scroll-area-overflow-x-end, 0px));
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--fade);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--start),
+    black calc(100% - var(--end)),
+    transparent
+  );
+}
+
+.chip-row {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  gap: 6px;
+  padding: 4px var(--chip-inset, 4px);
+}
+.chip-row > * {
+  flex: none;
+  white-space: nowrap;
+}

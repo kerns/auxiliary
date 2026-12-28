@@ -1,0 +1,85 @@
+.md-link,
+.md-bubble {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.md-bubble {
+  position: absolute;
+  background: var(--foreground);
+  color: var(--background);
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 3px 12px #0002;
+  z-index: 1;
+}
+.md-bubble .button:hover {
+  background: #80808055;
+  color: inherit;
+}
+.md-link {
+  padding: 6px;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-top: 1px solid var(--border);
+  margin-bottom: -42px;
+}
+.md-link input {
+  flex: 1;
+  min-width: 90px;
+}
+.md-rich .md-link {
+  margin-bottom: 0;
+  border-top: 0;
+  border-bottom: 1px solid var(--border);
+}
+.md-rich .md-bubble [aria-pressed='true'] {
+  background: #80808066;
+}
+.md-destination {
+  font-size: 13px;
+  max-width: min(165px, 40vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-left: 8px;
+}
+@media (pointer: coarse) {
+  .md-bubble .button {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+.block-prose [contenteditable] {
+  height: auto;
+  min-height: 5rem;
+  padding: 9px 42px 9px 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-shadow: none;
+}
+/* Keep the expand button stationary. Allow eight lines plus padding and borders. */
+.focus-field:not([open]) .block-prose [contenteditable],
+.block-body > details .focus-field:not([open]) textarea[data-slot='input'] {
+  max-height: calc(8lh + 20px);
+  overflow-y: auto;
+}
+.block-prose p {
+  margin: 0;
+}
+.block-prose p + p {
+  margin-top: 1em;
+}
+.block-prose a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+.focus-field[open] .block-prose [contenteditable] {
+  border: 0;
+  outline: 0;
+  padding: 24px max(var(--gutter), (100% - 42rem) / 2);
+  font-size: var(--focus-size);
+  line-height: 1.6;
+  min-height: 80dvh;
+}

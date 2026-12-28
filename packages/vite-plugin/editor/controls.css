@@ -1,0 +1,498 @@
+:root,
+:host {
+  color-scheme: light;
+  --background: #fff;
+  --foreground: #202120;
+  --muted: #f2f2f2;
+  --muted-foreground: #666;
+  --border: #e2e2e1;
+  --field-border: #c9c9c8;
+  --empty-chip: #878787;
+  --error: #a32d20;
+  --drop-surface: #202120;
+  --signal: #ffe81f;
+  --unsaved: light-dark(#c94c08, #ff803d);
+  --insertion-edge: 0 0 0 1px color-mix(in srgb, var(--signal) 25%, transparent);
+  --radius: 8px;
+  --section-radius: 12px;
+  --gutter: 20px;
+  --control-height: 44px;
+  --button-size: 32px;
+  --control-inset: calc((var(--control-height) - var(--button-size)) / 2);
+  --control-end: calc(var(--control-height) / 2);
+  --focus-ring: 2px solid var(--muted-foreground);
+  color: var(--foreground);
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+:root[data-theme='dark'],
+:host([data-theme='dark']) {
+  color-scheme: dark;
+  --background: #1b1b1b;
+  --foreground: #eee;
+  --muted: #303030;
+  --muted-foreground: #aaa;
+  --border: #393939;
+  --field-border: #535353;
+  --empty-chip: #969696;
+  --error: #ff9d90;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+/* Native dialogs can reset the editor frame’s selection policy in the top layer. */
+body,
+dialog,
+[popover],
+:host {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input,
+textarea,
+[contenteditable]:not([contenteditable='false']) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.group,
+[data-slot='field'] {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.group,
+.toggle,
+.field-caption,
+[data-slot='field'] label {
+  font-size: 13px;
+  font-weight: 550;
+}
+[data-slot='input'] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height);
+  padding-inline: 10px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  box-shadow: 0 1px 2px #00000008;
+}
+[data-slot='input'][data-variant='plain'] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding-inline: 4px;
+}
+textarea[data-slot='input'] {
+  height: auto;
+  padding-block: 9px;
+  resize: vertical;
+}
+@media (pointer: coarse) {
+  [data-slot='input'] {
+    font-size: 16px;
+  }
+}
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root[data-theme='dark'],
+  :host([data-theme='dark']) {
+    --focus-ring: 2px solid #888;
+  }
+  :root[data-pointer-focus] :is(button, select, a[href], [role='button'], [role='switch']),
+  :host([data-pointer-focus]) :is(button, select, a[href], [role='button'], [role='switch']) {
+    --focus-ring: none;
+  }
+}
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+:is(input, textarea)[data-slot='input']:focus {
+  border-color: #888;
+  outline: 3px solid #80808029;
+  outline-offset: 0;
+}
+[data-slot='input'][aria-invalid='true'] {
+  border-color: var(--error);
+}
+.status-note {
+  min-width: 0;
+  flex-basis: 100%;
+  padding-block: 6px;
+  padding-inline: 8px 11px;
+  border-inline-start: 3px solid color-mix(in oklab, var(--error) 70%, var(--background));
+  background: color-mix(in oklab, var(--error) 6%, var(--background));
+  color: color-mix(in oklab, var(--error) 25%, var(--foreground));
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+.status-note[role='alert'] {
+  padding-block: 9px;
+  font-size: 13px;
+  line-height: 18px;
+}
+@media (forced-colors: active) {
+  :root,
+  :host {
+    --insertion-edge: none;
+  }
+  .status-note .sr-only {
+    position: static;
+    clip-path: none;
+  }
+}
+
+/* shadcn Base Nova button dimensions and inline icon markers. */
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: var(--button-size);
+  gap: 6px;
+  padding-inline: 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  transition:
+    background-color 140ms,
+    opacity 140ms;
+}
+.button svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+.lucide-sparkles {
+  stroke-width: 1.5;
+}
+.button:has(> [data-icon='inline-start']) {
+  padding-inline-start: 7px;
+}
+.button:has(> [data-icon='inline-end']) {
+  padding-inline-end: 7px;
+}
+.button.icon {
+  width: var(--button-size);
+  padding: 0;
+  border-radius: var(--radius);
+}
+/* Standalone actions alongside a field scale with its height. */
+.button.icon-field {
+  --button-size: var(--control-height);
+}
+.button.icon-field svg {
+  width: calc(var(--button-size) / 2);
+  height: calc(var(--button-size) / 2);
+}
+.button.outline {
+  border-color: var(--border);
+  background: var(--background);
+}
+.button.solid {
+  background: var(--foreground);
+  color: var(--background);
+}
+@media (hover: hover) {
+  .button:enabled:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  .button.solid:enabled:hover {
+    background: var(--foreground);
+    color: var(--background);
+    opacity: 0.8;
+  }
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The label opens an editor or picker. Keep feedback inside its own hit area. */
+:is(.placement-label, .list-row-label) {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  text-align: start;
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+}
+:is(.placement-label, .list-row-label):enabled {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  :is(.placement-label, .list-row-label):enabled:hover {
+    background-color: color-mix(in srgb, var(--foreground) 7%, transparent);
+  }
+}
+:is(.placement-label, .list-row-label):enabled:active {
+  background-color: color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  position: relative;
+  background: var(--muted);
+  border: 2px solid var(--muted);
+  border-radius: 999px;
+}
+.segments > span {
+  position: absolute;
+  inset-block: 0;
+  border-radius: inherit;
+  background: var(--background);
+  box-shadow:
+    0 1px 2px #0001,
+    0 1px 4px #0002;
+  pointer-events: none;
+}
+.segments .button {
+  position: relative;
+  height: 28px;
+  min-width: 56px;
+  padding-inline: 13px;
+  font-size: 13px;
+}
+.segments[data-compact] .button {
+  min-width: 40px;
+  padding-inline: 8px;
+  font-size: 12px;
+}
+.segments [aria-pressed='false'] {
+  color: var(--muted-foreground);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .segments > span {
+    transition: inset-inline-start 180ms ease-out;
+  }
+  .segments .button {
+    transition: color 140ms;
+  }
+}
+@media (hover: hover) {
+  .segments .button:enabled:hover {
+    background: transparent;
+    color: var(--foreground);
+  }
+}
+@media (forced-colors: active) {
+  .segments [aria-pressed='true'] {
+    border-color: Highlight;
+  }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.select {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.select select {
+  font-weight: 400;
+  appearance: none;
+  padding-inline-end: var(--control-height);
+  text-overflow: ellipsis;
+}
+.select svg {
+  color: var(--muted-foreground);
+  position: absolute;
+  inset-inline-end: calc(var(--control-end) - 8px);
+  pointer-events: none;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  min-height: 30px;
+  cursor: pointer;
+}
+.track {
+  --travel: 14px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  width: 34px;
+  height: 20px;
+  border-radius: 20px;
+  background: var(--border);
+  padding: 2px;
+}
+.track[data-size='xs'] {
+  --travel: 12px;
+  width: 28px;
+  height: 16px;
+}
+.track > span {
+  height: 100%;
+  aspect-ratio: 1;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #0002;
+  transition: transform 150ms;
+}
+.track[data-checked] {
+  background: var(--foreground);
+}
+.track[data-checked] > span {
+  background: var(--background);
+  transform: translateX(var(--travel));
+}
+
+@media (pointer: coarse) {
+  .toggle {
+    min-height: 44px;
+  }
+}
+
+.change-dot {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  vertical-align: 0.12em;
+  background: var(--unsaved);
+}
+label .change-dot,
+legend .change-dot,
+.field-caption .change-dot,
+.field-name .change-dot {
+  margin-inline-start: 6px;
+}
+@media (forced-colors: active) {
+  .change-dot {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+[data-aux-grip],
+:root[data-aux-hold] * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Ghost buttons stay the same size as in the block editor. */
+.picker-row {
+  --action-gap: 4px;
+  position: relative;
+  min-width: 0;
+}
+.picker-row:has(.picker-actions > *) > [data-slot='input'] {
+  padding-inline-end: var(--control-height);
+}
+.picker-row:has(.picker-actions > :nth-child(2)) > [data-slot='input'] {
+  padding-inline-end: calc(var(--control-height) + var(--button-size) + var(--action-gap));
+}
+.color-input > [data-slot='input'] {
+  padding-inline-start: var(--control-height);
+}
+.picker-actions,
+.picker-row > .native-picker {
+  position: absolute;
+  inset-block-start: var(--control-inset);
+}
+.picker-actions {
+  inset-inline-end: var(--control-inset);
+  display: flex;
+  gap: var(--action-gap);
+}
+.picker-row > .native-picker {
+  inset-inline-start: var(--control-inset);
+}
+:where(.picker-row, .entry-control) .button.ghost {
+  color: var(--muted-foreground);
+}
+.field-chip {
+  flex: none;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.field-chip[data-empty] {
+  border-color: var(--empty-chip);
+}
+.field-chip[data-empty]::before {
+  content: '';
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 1px;
+  background: var(--empty-chip);
+  transform: rotate(-45deg);
+}
+.native-picker {
+  position: relative;
+  display: grid;
+}
+.native-picker > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Touch Safari can require a direct tap on the real native input. */
+@media (pointer: coarse) {
+  .picker-row {
+    --action-gap: calc(2 * var(--control-inset));
+  }
+  .picker-actions > .button,
+  .entry-control > .button {
+    position: relative;
+  }
+  .picker-actions > .button::after,
+  .entry-control > .button::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--control-inset) - 1px);
+  }
+  .native-picker > input {
+    inset: calc(-1 * var(--control-inset));
+    width: var(--control-height);
+    height: var(--control-height);
+    pointer-events: auto;
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,131 @@
+.folder-shelf {
+  min-width: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  position: sticky;
+  top: 44px;
+  z-index: 1;
+  background: var(--background);
+  margin-block: -8px;
+}
+.folder-shelf .chip-row {
+  gap: 8px;
+  padding: 8px 0;
+}
+.folder-shelf .chip-row button[data-drop] {
+  flex: none;
+  max-width: min(232px, 100cqi);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  border: none;
+  border-radius: 10px;
+  background: var(--muted);
+  color: inherit;
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+  min-width: 0;
+  outline-offset: -4px;
+}
+.folder-shelf [data-has-overflow-x] button[data-drop] {
+  cursor: grab;
+}
+.folder-shelf [data-has-overflow-x] button[data-drop]:active {
+  cursor: grabbing;
+}
+.folder-shelf button[data-drop] > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.6;
+  color: var(--muted-foreground);
+}
+.folder-shelf small {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  flex: none;
+  margin-left: 4px;
+  font-weight: 400;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.folder-shelf small svg {
+  width: 13px;
+  height: 13px;
+}
+.folder-shelf [data-zero] {
+  opacity: 0.7;
+}
+.folder-shelf button[data-drop]:where(:not([aria-pressed='true'], [data-ineligible])):hover {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.folder-shelf .chip-row button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--muted));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 28%, transparent);
+}
+.folder-shelf button[aria-pressed='true'] > svg {
+  color: inherit;
+}
+.folder-shelf .chip-row button[aria-pressed='true'][data-ineligible] {
+  background: color-mix(in srgb, var(--foreground) 3%, var(--muted));
+}
+.folder-shelf button[data-ineligible] > :is(svg, .media-text) {
+  opacity: 0.9;
+}
+.folder-root[data-over] {
+  background: var(--drop-surface);
+  box-shadow: inset 0 0 0 1px light-dark(transparent, var(--foreground));
+  color: white;
+}
+.folder-shelf .chip-row button:is([data-over], [data-file-over]) {
+  box-shadow: inset 0 0 0 2px var(--foreground);
+}
+.folder-shelf button:is([data-over], [data-file-over]) :is(svg, small) {
+  color: inherit;
+  opacity: 1;
+}
+.folder-shelf .folder-chip > button:focus-visible {
+  outline-offset: -2px;
+  outline-color: var(--muted-foreground);
+}
+@media (forced-colors: active) {
+  .folder-shelf button[aria-pressed='true'] {
+    outline: 1px solid CanvasText;
+  }
+  .folder-root[data-over],
+  .folder-shelf button:is([data-over], [data-file-over]) {
+    outline: 2px solid Highlight;
+  }
+}
+
+.folder-menu {
+  padding: 4px;
+  max-height: var(--available-height);
+  overflow-y: auto;
+}
+.folder-menu .icon-select-item {
+  grid-template-columns: 16px 1fr;
+  white-space: nowrap;
+}
+.folder-chip {
+  position: relative;
+}
+.folder-shelf .folder-chip:has(.folder-edit) button[data-drop] {
+  padding-right: 40px;
+}
+.folder-chip .button.folder-edit {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.folder-chip .folder-edit > svg {
+  width: 15px;
+  height: 15px;
+}

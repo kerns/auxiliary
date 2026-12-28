@@ -1,0 +1,25 @@
+{
+  "name": "soundings",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "node --input-type=module -e \"import { resolveConfig } from 'vite'; await resolveConfig({}, 'serve')\" && tsc --noEmit",
+    "build": "vite build && vite build --ssr prerender.jsx --outDir dist/ssr && node dist/ssr/prerender.js"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "1.171.0",
+    "embla-carousel-react": "8.6.0",
+    "micromark": "4.0.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.4",
+    "sharp": "0.35.6",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vite-plugin-auxiliary": "workspace:*"
+  }
+}

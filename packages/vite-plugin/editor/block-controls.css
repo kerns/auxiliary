@@ -1,0 +1,284 @@
+@import './touch-target.css';
+
+.block-list:has(.block-empty) {
+  display: grid;
+  place-items: center;
+}
+.block-empty {
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+.block-empty[data-gap='hot'] {
+  background: var(--drop-surface);
+  color: white;
+}
+
+/* Each row carries the gap above it. The list adds one more at its end. */
+.block-list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.block-list li {
+  min-width: 0;
+}
+.block-gap {
+  display: flex;
+  align-items: center;
+  height: 8px;
+  padding-inline: 12px;
+  transition: height 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+/* Keep every drop target stationary under a finger, even in a long article. */
+.article-blocks:not(:has([data-lifted], [data-moving])) .block-gap[data-gap='armed'] {
+  height: 14px;
+}
+.article-blocks:not(:has([data-lifted], [data-moving])) .block-gap[data-gap='hot'] {
+  height: 28px;
+}
+.block-gap::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  border-radius: 99px;
+  background: var(--muted-foreground);
+  opacity: 0;
+  transition:
+    opacity 150ms,
+    background-color 150ms;
+}
+.block-gap[data-gap='armed']::after {
+  opacity: 0.25;
+}
+.block-gap[data-gap='hot']::after {
+  background: var(--signal);
+  box-shadow: var(--insertion-edge);
+  opacity: 1;
+}
+
+.block-card {
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--muted);
+}
+
+.block-card[data-off] {
+  border: 1px dashed color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+  background: var(--background);
+}
+.block-card[data-off] .block-head > button:first-child > * {
+  opacity: 0.65;
+}
+.block-head .track {
+  position: relative;
+  margin-inline: 8px;
+  background: color-mix(in srgb, var(--foreground) 24%, transparent);
+  cursor: pointer;
+}
+.block-head .track[data-checked] {
+  background: var(--foreground);
+}
+.block-head .track::after {
+  content: '';
+  position: absolute;
+  /* Keep the block switch target 44px square at either size. */
+  inset: calc(50% - 22px);
+}
+.block-card[data-moving] {
+  opacity: 0.48;
+}
+.block-card button[data-aux-grip] {
+  cursor: grab;
+  touch-action: none;
+}
+.block-ghost .button span {
+  max-width: 185px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.block-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 54px;
+  padding: 0 6px 0 10px;
+}
+.block-head > button:first-child {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* The whole header opens the block. Its other controls sit above this. */
+.block-head > button:first-child::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+.block-head > button:first-child:focus-visible {
+  outline: none;
+}
+.block-head > button:first-child:focus-visible::after {
+  outline: var(--focus-ring);
+}
+.block-head > button:first-child > svg {
+  flex: none;
+  width: 14px;
+  color: var(--muted-foreground);
+  transition: transform 150ms;
+}
+.block-card[data-expanded] .block-head > button:first-child > svg:first-child {
+  transform: rotate(90deg);
+}
+.block-head > button > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.block-head strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 550;
+}
+.block-head strong > span:first-child,
+.block-head small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.block-head small {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+.block-head > .button {
+  position: relative;
+  color: var(--muted-foreground);
+}
+.block-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 12px;
+  border-top: 1px solid var(--border);
+}
+.block-body [data-slot='input'] {
+  background: var(--background);
+  font-weight: 400;
+}
+
+/* Keep the sticky background outside the scroll mask. */
+.block-strip {
+  container: insertion / inline-size;
+  position: sticky;
+  bottom: var(--bar-height, 0px);
+  background: var(--background);
+  z-index: 3;
+  border-top: 1px solid var(--border);
+  --chip-inset: 14px;
+  min-width: 0;
+  margin: 2px -14px 0;
+}
+.block-strip .chip-row {
+  padding-block: 9px;
+}
+.block-strip .button {
+  font-size: 13px;
+  cursor: grab;
+  touch-action: pan-x;
+}
+@container insertion (max-width: 370px) {
+  .block-strip .button {
+    padding-inline: 7px;
+    gap: 4px;
+  }
+}
+@container insertion (max-width: 332px) {
+  .block-strip .button svg {
+    display: none;
+  }
+}
+.block-strip .button svg,
+.block-ghost svg {
+  color: var(--muted-foreground);
+}
+.block-strip [data-lifted] {
+  opacity: 0.4;
+}
+.block-ghost {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.block-ghost .button {
+  border-color: var(--muted-foreground);
+  box-shadow: 0 4px 14px #0002;
+  font-size: 13px;
+  opacity: 0.55;
+}
+.block-ghost[data-landing] .button {
+  opacity: 1;
+}
+:root:has(.block-ghost) * {
+  cursor: grabbing !important;
+}
+
+@media (forced-colors: active) {
+  .block-empty[data-gap='hot'] {
+    outline: 2px solid Highlight;
+  }
+  .block-card {
+    border-color: CanvasText;
+  }
+  .block-gap[data-gap]::after {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+  .block-gap[data-gap='hot']::after {
+    background: Highlight;
+  }
+}
+@media (pointer: coarse) {
+  .block-head > .button {
+    height: 44px;
+    width: 36px;
+  }
+}
+
+.block-layer {
+  z-index: 20;
+}
+.block-options {
+  width: min(268px, var(--available-width));
+  max-height: var(--available-height);
+  overflow: auto;
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 6px 24px #0002;
+}

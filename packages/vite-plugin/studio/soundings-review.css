@@ -1,0 +1,72 @@
+.review-trial .dialog-panel {
+  padding: 0;
+  overflow: clip;
+}
+.review-trial .change-study {
+  margin: 0;
+  width: 100%;
+  max-height: min(84dvh, 840px);
+  display: flex;
+  flex-direction: column;
+  --pad: clamp(12px, 3vw, 22px);
+  --aux-badge-top: 0px;
+}
+.review-trial .review-heading {
+  padding: 12px 10px 0 var(--pad);
+  gap: 2px;
+  border: none;
+}
+.review-trial h1 {
+  margin-right: auto;
+  outline: none;
+  font-size: 17px;
+}
+.review-trial .review-heading [aria-expanded] {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.review-trial .review-heading [aria-expanded] svg {
+  transform: none;
+}
+.review-trial .examples,
+.review-trial .trial-layout {
+  padding: 10px var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.review-trial .examples {
+  justify-content: start;
+  padding-bottom: 0;
+}
+.review-trial .trial-layout {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.review-trial .segments {
+  color: var(--foreground);
+}
+.review-trial .trial-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scroll-padding-top: calc(var(--file-bar) + 46px);
+}
+.review-trial .review-file:last-child h2 {
+  border-radius: 0;
+}
+.review-trial .field-bar {
+  box-shadow: 0 -12px var(--background);
+}
+@media (max-width: 600px), (max-height: 640px) {
+  .aux-dialog.review-trial {
+    --dialog-limit: calc(100dvh - 16px);
+    max-width: calc(100% - 16px);
+  }
+  .review-trial .change-study {
+    max-height: var(--dialog-limit);
+    --file-bar: 42px;
+  }
+}

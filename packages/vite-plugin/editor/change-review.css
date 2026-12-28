@@ -1,0 +1,107 @@
+.change-review {
+  --add: light-dark(#17683a, #80dda3);
+  --remove: light-dark(#a12733, #ff9a9e);
+  --added: light-dark(#e2f7e9, #173326);
+  --removed: light-dark(#ffebeb, #402328);
+  --file-bar: 48px;
+}
+.change-review .file-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.change-review :is(.file-path span, .file-count) {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.change-review .file-count {
+  margin-left: auto;
+  font-size: 13px;
+}
+.change-review .review-fields {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+.change-review .review-field {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--section-radius);
+  overflow: clip;
+}
+.change-review .field-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 6px;
+  background: var(--muted);
+  position: sticky;
+  top: calc(var(--aux-badge-top, 0px) + var(--file-bar));
+  z-index: 1;
+}
+.change-review .field-bar .button {
+  padding-inline: 8px;
+}
+.change-review .field-bar [aria-expanded] {
+  font-weight: 600;
+  white-space: normal;
+  height: auto;
+  min-height: 32px;
+  text-align: left;
+}
+.change-review [aria-expanded=false] svg {
+  transform: rotate(-90deg);
+}
+.change-review .field-bar [aria-pressed] {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.change-review .field-bar [aria-pressed]:is(:hover, [aria-pressed=true]) {
+  color: var(--foreground);
+  background: var(--background);
+}
+.change-review [data-sign='+'] {
+  --ink: var(--add);
+  background: var(--added);
+}
+.change-review [data-sign='-'] {
+  --ink: var(--remove);
+  background: var(--removed);
+}
+.change-review [data-sign] b {
+  text-align: center;
+  color: var(--ink);
+  user-select: none;
+  font-weight: 600;
+}
+.change-review .patch {
+  overflow: auto;
+  padding-bottom: 12px;
+  font: 13px/1.7 ui-monospace, monospace;
+  scrollbar-width: thin;
+}
+.change-review .patch > div {
+  min-width: 0;
+}
+.change-review .hunk {
+  padding: 6px 12px;
+  color: light-dark(#345c8c, #99bff0);
+  background: light-dark(#ebf4ff, #1d2c3f);
+}
+.change-review .patch-line {
+  display: grid;
+  grid-template-columns: 4ch 4ch 3ch minmax(0, 1fr);
+  padding: 2px 14px 2px 0;
+}
+.change-review .patch-line > span {
+  color: var(--muted-foreground);
+  text-align: right;
+  font-size: 12px;
+  user-select: none;
+}
+.change-review code {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

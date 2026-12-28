@@ -1,0 +1,5 @@
+packages:
+  - packages/*
+  - examples/*
+patchedDependencies:
+  number-flow@0.6.2: patches/number-flow@0.6.2.patch

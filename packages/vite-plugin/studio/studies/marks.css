@@ -1,0 +1,355 @@
+@import './study.css';
+@import '../../editor/disk.css';
+
+.study.marks {
+  max-width: 760px;
+  padding: 0;
+  margin: clamp(12px, 3vw, 36px) auto;
+  gap: 10px;
+  background: none;
+  color: #eee;
+}
+.marks [data-tone='0'] {
+  --paper: #eeeae1;
+  --ink: #171716;
+}
+.marks [data-tone='1'] {
+  --paper: #222220;
+  --ink: #f7f5ef;
+}
+.marks [data-tone='2'] {
+  --paper: #ff5226;
+  --ink: #191714;
+}
+.marks .proof {
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+.marks header {
+  padding: 14px 18px 0 20px;
+}
+.marks h1 {
+  font-size: 16px;
+}
+.marks small,
+.mark-grid button > span:last-child {
+  font:
+    500 11px/1 ui-monospace,
+    monospace;
+  letter-spacing: 0.02em;
+  opacity: 0.65;
+}
+.marks small {
+  margin-right: 10px;
+}
+.marks header div,
+.mark-tools,
+.mark-tools div {
+  display: flex;
+  align-items: center;
+}
+.marks header button {
+  position: relative;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  width: 36px;
+  height: 40px;
+  cursor: pointer;
+}
+.marks header button::before {
+  content: '';
+  display: block;
+  margin: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px #80808050;
+}
+.marks header [aria-pressed='true']::before {
+  outline: 1.5px solid;
+  outline-offset: 3px;
+}
+.specimen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(240px, 42svh, 390px);
+}
+.specimen > svg {
+  width: min(45%, 26svh, 220px);
+  margin-top: -36px;
+}
+.specimen .rail {
+  position: absolute;
+  inset: 14px var(--pad) var(--pad);
+  pointer-events: none;
+}
+.specimen .disk {
+  pointer-events: auto;
+  color: var(--paper);
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  box-shadow:
+    0 3px 6px #0001,
+    0 8px 18px #0002;
+}
+.mark-tools {
+  justify-content: space-between;
+  padding-inline: 8px 0;
+}
+.sizes {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.sizes svg {
+  width: 16px;
+}
+.sizes svg + svg {
+  width: 24px;
+}
+.sizes svg:last-child {
+  width: 36px;
+}
+.mark-tools .button.icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.mark-tools .button svg {
+  width: 18px;
+  height: 18px;
+}
+.mark-style {
+  background: #202020;
+  border-radius: 999px;
+  padding: 2px;
+}
+.mark-style .button {
+  padding-inline: clamp(6px, 2vw, 10px);
+  font-size: 12px;
+}
+.mark-style [aria-pressed='true'] {
+  background: #eeeae1;
+  color: #151514;
+}
+@media (max-width: 540px) {
+  .mark-tools {
+    padding: 0;
+  }
+  .mark-tools .sizes {
+    gap: 5px;
+  }
+  .mark-tools .sizes svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 415px) {
+  .mark-style .button {
+    padding-inline: 2px;
+    font-size: 11px;
+  }
+  .mark-tools .button.icon {
+    width: 32px;
+  }
+}
+.mark-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: clamp(6px, 1vw, 10px);
+}
+.mark-grid button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px 0;
+  height: clamp(76px, 15vw, 124px);
+  border: 0;
+  border-radius: 14px;
+  background: #202020;
+  color: #e7e5df;
+  cursor: pointer;
+}
+.mark-grid button > svg {
+  width: clamp(30px, 8vw, 60px);
+}
+.mark-grid [aria-pressed='true'] {
+  background: #eeeae1;
+  color: #151514;
+}
+@media (min-width: 650px) and (max-height: 650px) {
+  .study.marks {
+    margin: 12px auto;
+  }
+  .mark-grid button {
+    height: 91px;
+  }
+  .mark-grid button > svg {
+    width: 45px;
+  }
+  .specimen {
+    height: 200px;
+  }
+}
+
+.mark-grid[data-tone] {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.mark-grid[data-tone] button {
+  height: auto;
+  padding-block: 12px;
+  background: #202020;
+  color: #eeeae1;
+}
+.mark-grid[data-tone] button > svg {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 50%;
+  width: min(88%, clamp(60px, 12svh, 108px));
+  padding: 2%;
+  box-shadow: inset 0 0 0 1px #80808050;
+}
+.mark-grid[data-tone] [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+@media (max-width: 760px) {
+  .mark-tools {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .mark-style {
+    order: -1;
+    flex: 1 0 100%;
+    justify-content: space-evenly;
+  }
+}
+@media (min-width: 650px) and (max-height: 580px) {
+  .mark-grid[data-tone] button {
+    gap: 4px;
+    padding: 3px 0;
+  }
+}
+
+.marks[data-large] .specimen > svg {
+  width: min(72%, 34svh, 310px);
+  margin-top: -18px;
+}
+@media (min-width: 650px) and (max-height: 650px) {
+  .marks[data-large] .specimen > svg {
+    width: 160px;
+  }
+  .marks[data-large] .specimen {
+    height: 174px;
+  }
+  .mark-grid[data-tone] button > svg {
+    width: 50px;
+  }
+}
+
+.mark-grid .sizes {
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .mark-grid .sizes svg:last-child {
+    display: none;
+  }
+}
+
+.marks[data-sheet] .specimen {
+  height: clamp(200px, 30svh, 300px);
+}
+.marks[data-sheet] .specimen > svg {
+  width: min(60%, 27svh, 260px);
+}
+.marks[data-sheet] .mark-grid button {
+  gap: 6px;
+  padding-block: 8px;
+}
+.marks[data-sheet] .mark-grid button > svg {
+  width: min(88%, clamp(56px, 10svh, 92px));
+}
+@media (min-width: 650px) and (max-height: 650px) {
+  .marks[data-sheet] .specimen {
+    height: 140px;
+  }
+  .marks[data-sheet] .specimen > svg {
+    width: 125px;
+  }
+  .marks[data-sheet] .mark-grid button {
+    gap: 3px;
+    padding-block: 4px;
+  }
+  .marks[data-sheet] .mark-grid button > svg {
+    width: 49px;
+  }
+}
+@media (min-width: 761px) {
+  .sizes + .mark-style .button {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 649px) {
+  .mark-tools .mark-style:has(:nth-child(5)) {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    justify-content: stretch;
+    border-radius: 18px;
+  }
+  .mark-style .button {
+    padding-inline: 2px;
+  }
+}
+
+.marks [data-tone='0'],
+.marks [data-tone='1'],
+.marks .sizes {
+  --signature: #ff5226;
+}
+
+.mark-style:first-child + div {
+  margin-left: auto;
+}
+.mark-grid .disk {
+  position: static;
+  transform: none;
+  pointer-events: none;
+  background: var(--muted);
+  border: 1px solid var(--border);
+}
+/* Match the site's favicon inset in editor/badge.css. The draggable disk uses the fallback size. */
+.mark-grid .disk > svg {
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+}
+@media (min-width: 650px) {
+  .marks[data-sheet] .mark-grid button:has(.rail) {
+    grid-template-columns: minmax(0, min(50%, 10svh, 92px)) auto;
+    column-gap: 10px;
+    justify-content: center;
+    align-items: center;
+  }
+  .marks[data-sheet] .mark-grid button:has(.rail) > svg {
+    width: 100%;
+  }
+  .mark-grid button:has(.rail) > span:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 649px) {
+  .mark-grid button:has(.rail) > svg {
+    display: none;
+  }
+}

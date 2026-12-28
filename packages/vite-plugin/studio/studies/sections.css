@@ -1,0 +1,160 @@
+.shell .fields:has(.section-list) {
+  padding: 16px 14px;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.shell main:has(.section-list) {
+  overflow-anchor: none;
+  scroll-padding-top: 64px;
+  scroll-padding-bottom: 60px;
+}
+.section-switch {
+  display: flex;
+  gap: 4px;
+}
+.section-switch [aria-pressed='true'] {
+  background: var(--muted);
+}
+.section-list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.section-row {
+  background: var(--muted);
+  border-radius: 11px;
+}
+.section-head,
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  position: relative;
+  background: var(--muted);
+  padding: 0 12px;
+  min-height: 60px;
+  border-radius: inherit;
+}
+.section-head > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.section-head > button:first-child::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+.section-head > button:first-child:focus-visible::after {
+  outline: 2px solid #6392d7;
+}
+.section-head > button:first-child:focus-visible {
+  outline: none;
+}
+.section-head > button:first-child svg {
+  flex: none;
+  width: 40px;
+  height: 36px;
+  border-radius: 5px;
+}
+.section-head > button > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.section-head strong,
+.section-head small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 550;
+}
+.section-head small {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 400;
+}
+.section-head .change-dot {
+  margin-left: 5px;
+}
+.section-head > .button {
+  position: relative;
+  color: var(--muted-foreground);
+}
+.section-head > svg {
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  pointer-events: none;
+}
+.section-row[data-expanded] .section-head,
+.section-actions {
+  position: sticky;
+  z-index: 2;
+}
+.section-row[data-expanded] .section-head {
+  top: 0;
+  border-radius: 11px 11px 0 0;
+  border-bottom: 1px solid var(--border);
+}
+.section-actions {
+  bottom: 0;
+  min-height: 54px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 11px 11px;
+}
+.section-actions button:first-child {
+  margin-right: auto;
+}
+.section-form {
+  padding: 16px;
+}
+.shell:has(.section-row[data-expanded]) > footer {
+  display: none;
+}
+.section-form [data-slot='input'] {
+  background: var(--background);
+  font-weight: 400;
+}
+.section-form textarea[data-slot='input'] {
+  height: auto;
+}
+.section-form .print-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.section-form .print-options button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 5px;
+}
+.section-form .print-options svg {
+  display: block;
+  width: 100%;
+  border-radius: 5px;
+}
+.section-form .print-options button[aria-pressed='true'] {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.shell:has(.section-list) > footer small {
+  color: var(--muted-foreground);
+  margin-left: 8px;
+}

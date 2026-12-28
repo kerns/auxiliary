@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowJs": true,
+    "jsx": "react-jsx",
+    "target": "ESNext",
+    "module": "NodeNext",
+    "types": ["node", "vite/client"]
+  },
+  "include": ["src/auxiliary.generated.d.ts", "Issue.jsx", "vite.config.ts"]
+}

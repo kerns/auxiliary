@@ -1,0 +1,18 @@
+diff --git a/dist/lite.d.ts b/dist/lite.d.ts
+index 6e8ccb5226b0de161c9d2e79223fc304fe762057..2f72abe4ad69825dd9802a90bb117ca7164b07f9 100644
+--- a/dist/lite.d.ts
++++ b/dist/lite.d.ts
+@@ -1,11 +1,11 @@
+ import { type HTMLProps, type Justify } from './util/dom';
+ import { type KeyedDigitPart, type KeyedNumberPart, type KeyedSymbolPart, type Data } from './formatter';
+ import { ServerSafeHTMLElement } from './ssr';
+-import type { Plugin } from './plugins';
++import type { Plugin } from './plugins/index';
+ export { define } from './util/dom';
+ export { prefersReducedMotion } from './styles';
+ export { renderInnerHTML } from './ssr';
+-export * from './plugins';
++export * from './plugins/index';
+ export * from './formatter';
+ export declare const canAnimate: boolean;
+ export type Trend = number | ((oldValue: number, value: number) => number);

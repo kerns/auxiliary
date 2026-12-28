@@ -1,0 +1,245 @@
+body:has(.folder-study) {
+  overflow: auto;
+}
+main.folder-study {
+  max-width: 860px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin-block: clamp(14px, 4vw, 42px);
+}
+.folder-study > header {
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  background: var(--background);
+  padding-block: 6px;
+  margin-block: -6px;
+  z-index: 2;
+}
+.studio-bar ~ .folder-study > header {
+  top: 44px;
+}
+.folder-tools,
+.folder-create,
+.folder-dock,
+.folder-view footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.folder-tools {
+  margin-left: auto;
+  flex: none;
+}
+.folder-up {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+}
+.folder-study h1.folder-root {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding-inline: 10px;
+  margin-left: -10px;
+  border-radius: 999px;
+}
+@container back-heading (max-width: 310px) {
+  .folder-up .back-destination {
+    display: none;
+  }
+  .folder-up .back-short {
+    display: inline;
+  }
+}
+@container back-heading (max-width: 185px) {
+  .folder-up .back-short {
+    display: none;
+  }
+}
+.folder-create {
+  flex-wrap: wrap;
+}
+.folder-create input {
+  flex: 1;
+}
+.folder-tools .note {
+  display: none;
+}
+.folder-study > header:has(.status-note) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px;
+}
+.folder-tools:has(.status-note),
+.folder-tools .group:has(.status-note) {
+  display: contents;
+}
+.folder-tools .status-note {
+  grid-column: 1 / -1;
+}
+.folder-study .media-browser {
+  gap: 20px;
+}
+.studio-bar ~ .folder-study .folder-shelf {
+  top: 88px;
+}
+.folder-study .image-grid {
+  gap: 15px 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(126px, 100%), 1fr));
+}
+.folder-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-width: 0;
+}
+.folder-item [data-picture] {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+.folder-item [data-picture]:focus-visible {
+  outline: none;
+}
+.folder-item [data-picture]:focus-visible .media-thumb {
+  outline: 2px solid var(--muted-foreground);
+  outline-offset: 2px;
+}
+.folder-item .item-info:focus-visible {
+  outline-color: var(--muted-foreground);
+}
+.folder-item [data-picture] > * {
+  pointer-events: none;
+}
+.folder-item img {
+  -webkit-user-drag: none;
+}
+.folder-item .item-title {
+  display: block;
+  line-height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, black calc(100% - 34px), transparent calc(100% - 19px));
+}
+.folder-item > small {
+  margin-top: 1px;
+  line-height: 15px;
+}
+.folder-item .button.item-info {
+  grid-area: 1 / 1;
+  place-self: end;
+  margin: 0 -5px -5px 0;
+  position: relative;
+  display: inline-flex;
+  align-content: center;
+  color: var(--muted-foreground);
+}
+.folder-item .item-info svg {
+  stroke-width: 1.6;
+}
+.folder-item .item-info:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+.folder-empty {
+  padding: 56px 0;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  color: var(--muted-foreground);
+}
+.folder-dock {
+  position: sticky;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  background: var(--background);
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 4px 20px #0001;
+  z-index: 1;
+  font-size: 13px;
+}
+.folder-dock > :first-child,
+.folder-view footer > :first-child {
+  margin-right: auto;
+}
+.folder-dock .select {
+  min-width: 0;
+  flex-shrink: 1;
+}
+.folder-dock [role='status'] {
+  white-space: nowrap;
+}
+.folder-study .select {
+  max-width: 55%;
+}
+.folder-view .dialog-panel {
+  padding: 14px;
+}
+.inspect-media > :is(img, svg, video, audio, .coast-live) {
+  display: block;
+  width: 100%;
+  max-height: 55dvh;
+  border-radius: var(--radius);
+}
+.inspect-media > img {
+  object-fit: contain;
+}
+.inspect-stage {
+  position: relative;
+  min-height: 56px;
+  margin-block: 12px;
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+/* Keep playback, sliders and live controls clear of the navigation buttons. */
+.inspect-stage[data-interactive] {
+  padding-bottom: 52px;
+}
+.inspect-media > .coast-live {
+  display: grid;
+}
+.folder-view canvas {
+  width: 100%;
+}
+.folder-view footer {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.folder-view select {
+  color: var(--foreground);
+}
+@container browser (max-width: 529px) {
+  .folder-study .image-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+}
+@media (max-width: 560px) {
+  main.folder-study {
+    margin: 0;
+    width: 100%;
+    border-radius: 0;
+    min-height: calc(100dvh - 44px);
+    align-content: start;
+    padding: 16px 14px;
+  }
+  .folder-study > header {
+    gap: 4px;
+  }
+  .folder-study h1 {
+    font-size: 16px;
+  }
+  .folder-tools {
+    gap: 0;
+  }
+}
+@media (max-width: 399px) {
+  .folder-tools .button {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  .folder-tools .button svg {
+    display: none;
+  }
+}

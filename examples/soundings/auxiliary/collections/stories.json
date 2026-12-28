@@ -1,0 +1,10 @@
+{
+  "directory": "content/stories",
+  "draftTemplate": "content/story-template.md",
+  "fields": [
+    "title", "intro", "author", "date", "collection",
+    "cover", "coverCrop", "coverFocus", "coverBase", "coverAlt", "coverCaption",
+    "body", "sequence", "sharing"
+  ],
+  "draft": "draft"
+}

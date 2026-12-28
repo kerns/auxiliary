@@ -1,0 +1,42 @@
+/* Pair neighboring controls in source order. A .wide child takes both tracks. */
+.field-grid {
+  container: field-row / inline-size;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 14px 12px;
+  min-width: 0;
+}
+.field-grid > * {
+  min-width: 0;
+}
+.field-grid > .wide {
+  grid-column: 1/-1;
+}
+/* Match the label gap and the control center of a neighboring input.
+   A full row keeps the compact control beside its label. */
+.field-grid > :not(.wide) {
+  --field-display: grid;
+}
+.field-grid > :is(.toggle, .fill-row),
+.layout-grid > [data-field] > div > :is(.toggle, .fill-row) {
+  display: var(--field-display, flex);
+  grid-template-rows: auto var(--control-height);
+  row-gap: 7px;
+  width: 100%;
+  min-height: 44px;
+}
+.field-grid .fill-trigger {
+  justify-self: start;
+  justify-content: start;
+  min-height: 44px;
+}
+
+/* Native date segments have a minimum readable width, especially at 16px on phones. */
+@container field-row (max-width: 323px) {
+  .field-grid > :has(input[type='date']),
+  .field-grid > :first-child:has(+ :last-child input[type='date']) {
+    grid-column: 1/-1;
+    --field-display: flex;
+  }
+}

@@ -1,0 +1,167 @@
+.framing {
+  container-type: inline-size;
+}
+.framing [role='alert'] {
+  font-size: 13px;
+  color: var(--error);
+}
+.framing,
+.frame-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.frame-tools,
+.frame-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.frame-tools .scrolling-segments {
+  flex: 1;
+}
+.frame-tools > .button[aria-pressed='true'] {
+  background: var(--muted);
+}
+
+.frame-actions {
+  justify-content: flex-end;
+}
+.framing .focus .source {
+  isolation: isolate;
+  cursor: default;
+  width: min(100%, calc(clamp(170px, 100dvh - 320px, 48dvh) * var(--original)));
+  aspect-ratio: var(--original);
+  justify-self: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.crop-source,
+.crop-source .ReactCrop,
+.crop-source .ReactCrop__child-wrapper,
+.crop-source .ReactCrop__child-wrapper > :is(img, svg),
+.framed :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+.crop-source .ReactCrop__crop-mask {
+  border-radius: 8px;
+}
+.crop-source .ReactCrop__child-wrapper {
+  border-radius: 8px;
+  touch-action: none;
+}
+.crop-source .ReactCrop__child-wrapper > * {
+  pointer-events: none;
+}
+.framing .focus .focus-ring {
+  z-index: 1;
+  cursor: grab;
+  background: #0003;
+}
+.framing .focus .focus-ring:active {
+  cursor: grabbing;
+}
+.crop-source .ReactCrop__crop-selection {
+  /* Let the grips win if the frame crosses the point. */
+  transform: none;
+  container-type: size;
+  animation: none;
+  background-image: none;
+  box-shadow:
+    inset 0 0 0 1.5px white,
+    0 0 0 1px #0002;
+}
+.crop-source .ReactCrop__crop-selection:focus:not(:focus-visible) {
+  outline: 0;
+}
+/* Keep the visible grips inside the frame and extend their hit area across the edge. */
+.crop-source .ReactCrop__drag-handle {
+  z-index: 2;
+  transform: none;
+  border: 0 solid white;
+  background: transparent;
+  width: 18px;
+  height: 18px;
+  filter: drop-shadow(0 1px 2px #0007);
+}
+.crop-source .ord-nw {
+  border-width: 4px 0 0 4px;
+  border-top-left-radius: 6px;
+}
+.crop-source .ord-ne {
+  border-width: 4px 4px 0 0;
+  border-top-right-radius: 6px;
+}
+.crop-source .ord-se {
+  border-width: 0 4px 4px 0;
+  border-bottom-right-radius: 6px;
+}
+.crop-source .ord-sw {
+  border-width: 0 0 4px 4px;
+  border-bottom-left-radius: 6px;
+}
+.crop-source .ReactCrop__drag-handle::after {
+  position: absolute;
+  content: '';
+  inset: max(-10px, -10cqmin);
+}
+.crop-source .ReactCrop__drag-handle:focus-visible {
+  outline: 2px solid var(--rc-focus-color);
+}
+.crop-source .ReactCrop__drag-handle:is(.ord-n, .ord-s, .ord-e, .ord-w) {
+  display: none;
+  background: white;
+  border-radius: 4px;
+}
+.crop-source .ReactCrop__drag-handle:is(.ord-n, .ord-s) {
+  height: 5px;
+  transform: translateX(-50%);
+}
+.crop-source .ReactCrop__drag-handle:is(.ord-e, .ord-w) {
+  width: 5px;
+  transform: translateY(-50%);
+}
+@container (min-width: 110px) {
+  .ReactCrop:not(.ReactCrop--fixed-aspect) .ReactCrop__drag-handle:is(.ord-n, .ord-s) {
+    display: block;
+  }
+}
+@container (min-height: 110px) {
+  .ReactCrop:not(.ReactCrop--fixed-aspect) .ReactCrop__drag-handle:is(.ord-e, .ord-w) {
+    display: block;
+  }
+}
+.framing-preview {
+  display: grid;
+  grid-template-columns: 2.5fr 1fr 0.75fr;
+  gap: 7px;
+  width: 100%;
+  justify-self: center;
+  align-items: center;
+}
+.framing-preview .framed {
+  width: 100%;
+}
+.framed {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  width: min(100%, calc(var(--ratio) * var(--limit, 26dvh)));
+}
+.framed > span {
+  position: absolute;
+  display: block;
+}
+@container (max-width:312px) {
+  .frame-tools > .button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+}

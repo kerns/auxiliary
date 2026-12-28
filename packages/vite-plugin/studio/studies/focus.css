@@ -1,0 +1,35 @@
+.focus .crops {
+  display: grid;
+  grid-template-columns: 1fr 2.5fr;
+  gap: 10px;
+}
+/* Crops also stand alone, as a placement's thumbnail. */
+.focus-crop {
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  position: relative;
+}
+.focus-crop[data-shape='Wide'] {
+  aspect-ratio: 2.5;
+}
+.focus-crop svg {
+  position: absolute;
+  height: 100%;
+  left: var(--x);
+  transform: translateX(calc(-1 * var(--x)));
+}
+.focus-crop[data-shape='Wide'] svg {
+  height: auto;
+  width: 100%;
+  left: 0;
+  top: var(--y);
+  transform: translateY(calc(-1 * var(--y)));
+}
+.focus-crop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--x) var(--y);
+}

@@ -1,0 +1,6 @@
+const path = location.pathname.replace(/\/+$/, '')
+if (!path || path === '/try-layout') void import('./article')
+else if (path === '/try-layout/editor' && window !== window.parent) void import('./LayoutTrial')
+else if (path === '/studio/frame') void import('./studies/Composite')
+else if (path === '/studio' || path.startsWith('/studio/')) void import('./Catalog')
+else location.replace('/studio')

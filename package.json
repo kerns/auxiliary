@@ -1,0 +1,22 @@
+{
+  "name": "auxiliary-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "cli:docs": "node packages/vite-plugin/cli-reference.mjs",
+    "build": "pnpm --filter vite-plugin-auxiliary build",
+    "dev": "node dev.mjs",
+    "studio": "node dev.mjs --studio",
+    "studio:previews": "node packages/vite-plugin/studio/previews.mjs",
+    "test": "pnpm build && node --test tests/*.test.mjs",
+    "verify": "pnpm test && pnpm --filter vite-plugin-auxiliary exec tsc -p studio && pnpm --filter vite-plugin-auxiliary exec tsc -p tsconfig.tools.json && pnpm --filter soundings check && pnpm --filter vanilla build",
+    "test:browser": "pnpm build && node --test --test-concurrency=3 tests/*.browser.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

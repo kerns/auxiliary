@@ -1,0 +1,10 @@
+{
+  "extends": "./editor/tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "allowJs": true,
+    "checkJs": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["*.mjs", "editor/**/*.mjs", "studio/**/*.mjs"]
+}

@@ -1,0 +1,66 @@
+.button-pair {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--foreground, light-dark(#202120, #eee));
+  color: var(--background, light-dark(#fff, #1b1b1b));
+  box-shadow: 0 1px 5px #0002;
+}
+.button-pair > button.button {
+  position: relative;
+  background: transparent;
+  border: none;
+  color: inherit;
+  border-radius: inherit;
+}
+.button-pair > .button:first-child:has(+ .button) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.button-pair > .button + .button {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+}
+.button-pair[data-link] > .button {
+  height: 28px;
+  font-size: 12px;
+  gap: 4px;
+}
+.button-pair[data-link] > .button:first-child {
+  padding-inline: 8px;
+}
+.button-pair[data-link] > .context-token {
+  width: 30px;
+}
+.button-pair[data-link] svg {
+  width: 14px;
+  height: 14px;
+}
+.edit-action .change-dot {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px var(--background);
+}
+@media (hover: hover) {
+  .button-pair > .button:enabled:hover {
+    color: inherit;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    opacity: 1;
+  }
+}
+/* Keep each half easy to tap without enlarging the pill or crossing the divider. */
+@media (pointer: coarse) {
+  .button-pair > .button::after {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 22px) 0;
+  }
+  .button-pair > .context-token::after {
+    inset-inline-end: -8px;
+  }
+}

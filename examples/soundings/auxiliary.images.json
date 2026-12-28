@@ -1,0 +1,71 @@
+{
+  "defaults": "content/images.json",
+  "collections": {
+    "content/journal.json": "voyage",
+    "content/stories/**/*.md": "body"
+  },
+  "sources": [
+    {
+      "id": "tide",
+      "label": "Tide table",
+      "kind": "Live",
+      "thumbnail": "/tide.svg",
+      "views": [
+        { "id": "miniature", "label": "Miniature" },
+        { "id": "interactive", "label": "Interactive" }
+      ]
+    },
+    { "id": "crossing", "label": "Distance", "kind": "Live", "thumbnail": "/distance.svg" },
+    { "id": "sunrise", "label": "Rising sun", "kind": "Video", "thumbnail": "/prints/red-island.svg" }
+  ],
+  "assets": [
+    {
+      "key": "north-head",
+      "id": "North Head",
+      "src": "/prints/north-head.svg",
+      "width": 1000,
+      "height": 660
+    },
+    {
+      "key": "night-crossing",
+      "id": "Night crossing",
+      "src": "/prints/night-crossing.svg",
+      "width": 1000,
+      "height": 660
+    },
+    {
+      "key": "low-water",
+      "id": "Low water",
+      "src": "/prints/low-water.svg",
+      "width": 1000,
+      "height": 660
+    },
+    {
+      "key": "green-cape",
+      "id": "Green cape",
+      "src": "/prints/green-cape.svg",
+      "width": 1000,
+      "height": 660
+    },
+    {
+      "key": "cold-morning",
+      "id": "Cold morning",
+      "src": "/prints/cold-morning.svg",
+      "alternate": { "theme": "dark", "src": "/prints/cold-morning-dark.svg", "width": 1000, "height": 660 },
+      "width": 1000,
+      "height": 660
+    },
+    {
+      "key": "red-island",
+      "id": "Red island",
+      "src": "/prints/red-island.svg",
+      "width": 1000,
+      "height": 660
+    }
+  ],
+  "placements": {
+    "content/site.json": "socialImage",
+    "content/about.md": "cover",
+    "content/stories/**/*.md": "cover"
+  }
+}
