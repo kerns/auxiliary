@@ -38,3 +38,9 @@ Reuse the contrast icon for switching between two adjacent described text fields
 The swatch and the site previously recognized only six-digit hex. HSL could be saved as text while the site kept showing the fallback. Use one optional `colorHex` helper in `/theme` for the native picker and server-rendered templates. Browser-only color conversion would leave server rendering out. A full CSS parser would cover formats the opaque picker cannot represent. Keep the typed string and site fallback independent. The picker tests cover conversion, focus and exact saved values.
 
 The native color input emits hex even when the editor starts with HSL. On a picker change only, convert that result back to opaque HSL for HSL fields. Treat unitless saturation and lightness as percentages in the helper. Templates that set raw CSS should use standard percentage syntax. Typed text and unsupported values survive unchanged.
+
+## Component picks
+
+A site can reuse a Live source's alternate poster on a pick. The source supplies the pair explicitly because unrelated collections can share an ID. A separate capability flag could drift from the available stills. The site owns rendering and captures. The editor only loads stills.
+
+Test both the list and grid. The preview button must be a sibling of the selection button, with independent focus and no selection or draft change. The installed picker test covers this with a site-supplied pair. The paired media test covers the same interaction on a Live catalog item.

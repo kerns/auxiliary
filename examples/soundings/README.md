@@ -16,11 +16,12 @@ Try `/journal/north-head/?aux_editor=panel&aux_focus=body` in development. Reloa
 
 ## Try it in the workspace
 
-From the repository root, run `pnpm install --frozen-lockfile`, `pnpm build`, then `pnpm --filter soundings dev`. This uses the workspace package’s compiled editor. Use the [checkout override](../../README.md#try-the-title-editor) for live editor development. Save changes these example files. Start with a separate copy below if you want to experiment freely.
+From the repository root, run `pnpm install --frozen-lockfile`, `pnpm build`, then `pnpm --filter soundings dev`. This uses the workspace package’s compiled editor. Use the [checkout override](../../docs/README.md#try-the-title-editor) for live editor development. Save changes these example files. Start with a separate copy below if you want to experiment freely.
 
 1. Open the cover. Under **Cover story**, choose **Change** and search by headline. Switch from **List** to **Grid** to browse the illustrations. The selected story supplies its title, introduction, illustration and link. Choose a cover layout. On a narrow screen, Picture right places the art below the text. Save and reload.
 2. Follow the story. Edit the headline, switch the collection, pick a different illustration and edit the Markdown. Save and visit Collections to check the move.
-3. Leave a headline unsaved. Visit a different story in another tab, save there and reload the first. Its draft should return. Unsaved text stays with its editing session. Other pages read saved files.
+3. Open [The long way north](content/stories/north-head.md) and edit the headline without saving. Follow **Journal** in the same tab. The story card should show the edited headline. In the floating Auxiliary menu, switch **Preview** to **Saved** to see the file version. Switch back to **Drafts** and reopen the story. The unsaved headline should still be in the form.
+4. Visit a different story in another tab, save there and reload the first story. Its draft should return. After a full reload, the editor rebuilds previews as you reopen records and recover their drafts.
 
 ## Lay out a collection
 

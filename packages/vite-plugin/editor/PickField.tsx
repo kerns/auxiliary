@@ -8,6 +8,7 @@ import { Button } from './Button'
 import { ChangeDot } from './ChangeDot'
 import { Dialog } from './Dialog'
 import { MediaBrowser, useMediaFilter, type MediaItem } from './MediaBrowser'
+import { useMediaPreview } from './MediaPreview'
 import { Sortable } from './Sortable'
 import './media-collection.css'
 import './pick-field.css'
@@ -30,8 +31,7 @@ let serial = 0
 const entriesOnly = (items: readonly PickItem[]) => items.every(item => !item.kind && !item.image)
 
 // The site says what each ID is and where its picture lives. Nothing here runs or loads more than a still.
-function still(item: PickItem | undefined, id: string): ReactNode {
-  const src = item?.image ?? item?.poster
+function still(item: PickItem | undefined, id: string, src = item?.image ?? item?.poster): ReactNode {
   if (src) return <img src={src} alt="" loading="lazy" decoding="async" draggable={false} />
   return (
     <span className="pick-letter" aria-hidden="true">
@@ -46,6 +46,10 @@ const choices = (items: readonly PickItem[]): MediaItem[] => items.map(item => (
   kind: item.kind ?? 'Image',
   untyped: !item.kind,
   preview: still(item, item.id),
+  ...(item.alternate && { alternate: {
+    theme: item.alternate.theme,
+    preview: still(item, item.id, item.alternate.thumbnail),
+  } }),
 }))
 
 // A single entry has no staging step. Keep the search anchored to its field.
@@ -57,6 +61,8 @@ function EntryPick({ label, rule, value, items, disabled, onChange }: Props & { 
   // A refresh can replace the selected ID while results are open.
   if (opening !== undefined && (value !== opening || disabled)) setOpening(undefined)
   const item = items.find(row => row.id === value)
+  const preview = useMediaPreview(value)
+  const poster = item?.alternate?.theme === preview.themeFor(value) ? item.alternate.thumbnail : item?.poster
   const title = item?.label ?? value
   const gone = value && !item
   const clearable = value && !rule.required && !disabled
@@ -73,10 +79,11 @@ function EntryPick({ label, rule, value, items, disabled, onChange }: Props & { 
           aria-label={value ? 'Change ' + title + (gone ? ', not in the library' : '') : 'Choose ' + label}
         >
           {!value ? <span className="field-chip" data-empty aria-hidden="true" /> :
-            item?.poster && <img className="field-chip" src={item.poster} alt="" draggable={false} />}
+            poster && <img className="field-chip" src={poster} alt="" draggable={false} />}
           {value && <span>{title}{gone && <small> Not in the library</small>}</span>}
           {!clearable && !disabled && <ChevronDown size={16} aria-hidden="true" />}
         </Popover.Trigger>
+        {item?.alternate && preview.toggle(value, title)}
         {clearable && (
           <Button size="icon" variant="ghost" aria-label={'Remove ' + title} onClick={() => {
             setOpening(undefined)
@@ -134,6 +141,7 @@ function LibraryPick({ label, rule, value, items, disabled, onChange }: Props) {
   const refs = many ? (strict ?? []).filter((row) => typeof row === 'string') : value ? [value] : []
   const frozen = disabled || (many && !strict)
   const byId = new Map((items ?? []).map((item) => [item.id, item]))
+  const preview = useMediaPreview(value)
   // The same ID can be picked twice. Each row gets a key for as long as this value is ours.
   const [held, hold] = useState(() => ({ value, keys: refs.map(() => ++serial) }))
   const [choosing, choose] = useState<'add' | number | undefined>()
@@ -201,12 +209,13 @@ function LibraryPick({ label, rule, value, items, disabled, onChange }: Props) {
           aria-label={'Replace ' + title + (gone ? ', not in the library' : '')}
           onClick={() => choose(key)}
         >
-          <span className="media-thumb">{still(item, id)}</span>
+          <span className="media-thumb">{still(item, id, item?.alternate?.theme === preview.themeFor(id) ? item.alternate.thumbnail : undefined)}</span>
           <span title={gone ? id + ' is not in the library' : title}>
             {title}
             {gone && <small> Not in the library</small>}
           </span>
         </button>
+        {item?.alternate && preview.toggle(id, title)}
         {!frozen && (many || !rule.required) && (
           <Button variant="ghost" size="icon" aria-label={'Remove ' + title} onClick={() => remove(key)}>
             <X />

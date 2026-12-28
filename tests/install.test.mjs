@@ -16,7 +16,8 @@ test('a vanilla site can install, edit a file, rebuild and reinstall', async (t)
     // Removed modules must disappear on the next build, even in a reused checkout.
     const module = /^dist\/([^/]+?)(?:\.d\.ts|\.js)$/.exec(path)
     if (module) assert.ok(sources.has(module[1] + '.ts'), 'Stale package file: ' + path)
-    assert.doesNotMatch(path, /(?:^|\/)(?:studio|tests|examples|\.auxiliary|\.env)(?:\/|\.|$)|\.map$/i)
+    // Keep local tool state, credentials and development files out of the installed package.
+    assert.doesNotMatch(path, /(?:^|\/)\.|(?:^|\/)(?:studio|tests|examples|codegraph|antigravity)(?:\/|\.|$)|\.(?:map|pem|key|sqlite)$/i)
     if (path.startsWith('dist/')) {
       assert.doesNotMatch(await readFile(join(pkg, path), 'utf8'), /Auxiliary Studio|\/studio\/sketches\/|\.studio-bar\b/, path)
     }

@@ -2,6 +2,9 @@ node_modules/
 dist/
 # Local CodeGraph index, SQLite sidecars, logs and caches
 .codegraph/
+# Local agent workspace state
+/.gemini/antigravity/
+/.antigravity/
 *.tgz
 .env*
 !.env.example

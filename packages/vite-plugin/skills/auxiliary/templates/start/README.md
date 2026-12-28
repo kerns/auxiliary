@@ -97,6 +97,8 @@ Use the current route match to look up a detail page. The next URL can appear be
 
 For dynamic routes, check `routes.includes(location.pathname)` inside the route's `beforeLoad` using `routes` from `virtual:aux/react`. Match the site's trailing slash convention. Keep the lookup inside the handler so each request reads the current paths. Use the same reader for page data and links. On a disposable entry, publish and unpublish with the server running. Check the open list and request fresh server HTML for the list and detail page. Verify the withdrawn address returns 404 and the list drops its link.
 
-Visit `/?aux_editor=panel`, type without saving and check that only your browser preview changes. Reload to check draft recovery. Save and compare the file, the open page and a fresh HTML response again. Follow a link away and back. Verify one panel on the editable route and none on an unconfigured route. Restore only your test edits.
+Visit `/?aux_editor=panel`, type without saving and check that only your browser preview changes. If an entry also appears in a list, follow a client link there and compare **Drafts** and **Saved** in the floating menu. Read card values from [`useContent().pages`](../../../../README.md#react-live-preview). Return to the entry and reload to check draft recovery. Save and compare the file, the open page and a fresh HTML response again.
+
+Verify one panel on the editable route and none on an unconfigured route. If the site has [inline Edit links](../../../../README.md#inline-edit-links), check that the badge hides them and that they stay hidden after navigation. Restore only your test edits.
 
 Run the production build. Check the client and server output for a known draft marker, `/__auxiliary/` and editor markup. Never import the development UI or copy its iframe attributes. The mount function does nothing during server rendering and in production.

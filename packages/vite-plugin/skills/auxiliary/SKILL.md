@@ -40,7 +40,7 @@ Read stdout even on exit 1. Check the reason on each flagged row. A missing fiel
    - **[Vue 3](../../README.md#vue).** Use `usePage` from `virtual:aux/vue` inside setup.
    - **Svelte and Solid.** Create the [page reader](../../README.md#svelte-and-solid) inside the mounted page. Key it by path if the component survives navigation.
    - **SvelteKit.** For one heading, follow the [SvelteKit example](../../README.md#sveltekit). Mount the panel in the layout. Check fresh server HTML after each save. Keep hot updates inside the helper.
-   - **React.** Use `virtual:aux/react` with one `ContentProvider` at the active route and `usePage` inside it. Pass the selected record when editing settings. Keep sorting and navigation in the site.
+   - **React.** Use `virtual:aux/react` with one `ContentProvider` at the active route and `usePage` inside it. Pass the selected record when editing settings. Render cards from `useContent().pages` so unsaved edits follow client navigation. Use `saved` for ordering when cards should stay in place. Check both **Drafts** and **Saved** in the floating badge. Keep sorting and navigation in the site.
    - **Client routers** ([TanStack Router example](templates/start/README.md#client-navigation)). For multi-page client navigation set `editorMount: 'manual'` next to `pages`. Mount once in the persistent app root. Guard departures and confirm committed URLs, including Back and Forward. Otherwise keep automatic HTML injection and use document loads between pages in development.
    - **TanStack Start with React.** Follow the [Start example](templates/start/README.md). Prove the save through admin first. For client navigation, follow the [router checks](templates/start/README.md#client-navigation) before enabling the panel.
    - **Other hosts.** Check compatibility first. The CLI works on supported files without loading the site's configuration. A non-Vite host needs a separate integration for the browser editor.
@@ -133,6 +133,8 @@ A user may paste JSON copied from the sparkle beside Edit. Treat it as a locator
 
 ## Link to an editor
 
+For [inline Edit links](../../README.md#inline-edit-links), use the site’s router and theme. Render them only in development, beside the main link. Show them and reserve space only while the editor iframe has `data-aux-edit-buttons`. Use `display: none` when hidden. Test hover and keyboard focus in both themes, **Show edit buttons** and **Hide all until reload**. Leave the editor’s stored preferences alone.
+
 Use the site's declared URL in development. Append `aux_editor=panel`, `full` or `closed` as a query parameter. Use `aux_record=site` only if a record named `site` is registered for editing. A record preview identifies the key in `detail.record`. Add `aux_focus=body` for focused Markdown. Preserve site parameters and the fragment. The URL opens a view and never transfers draft text.
 
 For a library picture, use the library record and stable catalog key, for example `aux_record=images&aux_item=night-crossing`. Metadata is the default. Add `aux_tab=edit` for picture tools. Add `aux_tab=usage` to a library item link to jump to **Appears in**. Use `aux_item=source:<id>` for audio, video or a live component. Encode each value once with `URLSearchParams`. Reserve `aux_focus` for a field.
@@ -153,7 +155,9 @@ If the Vite root contains `auxiliary.refs.json`, run `./node_modules/.bin/aux re
 
 For a [worked example](../../README.md#make-an-existing-photo-editable), start with one public photo. If you also have the Auxiliary source checkout, trace a story cover in `examples/soundings/` through `auxiliary.images.json`, `vite.config.ts` and `Picture.jsx`.
 
-For [light and dark versions](../../README.md#light-and-dark-media), pair matching images or source posters on the existing ID. For existing files use `openCatalog` with `previewAlternate` and `setAlternate`. Verify actual dimensions, the shared crop in both modes and the site theme override.
+For [light and dark versions](../../README.md#light-and-dark-media), pair matching images or source posters on the existing ID. For existing files use `openCatalog` with `previewAlternate` and `setAlternate`. Verify image dimensions and the shared crop in both modes. Check the [site’s theme marker](../../README.md#site-theme) with the system set to the opposite mode.
+
+For a [theme-aware component](../auxiliary-component/SKILL.md#follow-the-site-theme), pair the Live source’s posters and forward `{ id, label, poster: thumbnail, alternate }` to a component picker. The renderer handles its own colors. Check the listing and the live detail page separately.
 
 For an independent teaser image, declare a placement in `auxiliary.images.json`. A string field name requires an image. Use `{ "field": "cover", "optional": true }` for a removable override. Register `cover`, `coverCrop`, `coverFocus` and `coverBase` as text fields in the editor. Keep the base out of visitor data. Define the fallback in the site and check that removing a cover leaves the article intact.
 
@@ -181,9 +185,11 @@ Only add a sort menu if the site needs one. See [automatic orders](../../README.
 
 For collections, use `title` for the editable display name when choosing new field keys. The admin list and link picker read that field. Use the field label to show “Name” or “Headline”. Inspect existing keys and their readers before renaming any field.
 
-**One paragraph with formatting.** If the design calls for bold, italics or a literal link in an introduction, summary or pull quote, prefer [inline formatting](../../README.md#inline-formatting). Describe the field as `{ type: 'text', format: 'inline' }`. Keep the existing string and file. Check existing Markdown, line breaks and every consumer before enabling it. Leave titles, identifiers and ordinary wrapped text alone. Use a Markdown body for multiple paragraphs, headings or media.
+**One paragraph with formatting.** If the design calls for bold, italics or a literal link in an introduction, summary or pull quote, prefer [inline formatting](../../README.md#inline-formatting). Describe the field as `{ type: 'text', format: 'inline' }`. Keep the existing string and file. Check existing Markdown, line breaks and every consumer before enabling it. Leave titles, identifiers and ordinary wrapped text alone. For several paragraphs of prose in one string, see the next section. Use a Markdown body for headings, lists or media.
 
 Use `<Text value={entry.intro} />` from `vite-plugin-auxiliary/react` in the site's own container. Add `links={false}` inside a linked card. Other renderers can use `parseInline` from `vite-plugin-auxiliary/text`. Use `plainText` from that same entry point for metadata and search. Render text safely, including literal fallback source. Verify one edit in preview, saved output, a linked card and the page description. Literal links stay fixed. For references that must follow a move, choose a link field or an article with configured internal links.
+
+**Several paragraphs with formatting.** For a [multi-paragraph introduction](../../README.md#several-paragraphs-in-one-text-field), use `{ type: 'text', long: true, format: 'paragraphs' }` and separate paragraphs with `\n\n`. Render `<Text value={page.intro} format="paragraphs" />` inside a div or use `parseParagraphs(value)` for another framework. Check `plainText(value, 'paragraphs')` in metadata. Test Enter, a link in the last paragraph, undo and reload. Keep page descriptions plain.
 
 A site using plain CommonMark can opt into `{ key: 'body', blocks: true }` in `editor.fields`, or with described fields into `body: { type: 'markdown', blocks: true }`. Blocks opens first and edits the existing Markdown source. Edit the Markdown directly as usual. Preserve blank lines and indentation. Write consecutive paragraphs as ordinary Markdown separated by blank lines. They open together in one Text card. Keep meaningful boundaries such as headings, media and quotes. Hiding a run writes one hidden fence per paragraph. Heading and Subheading are H2 and H3. A final `> *— Name*` after a blank `>` line is the optional quote attribution. New empty blocks are temporary layout choices in the editor. Only filled blocks enter the Markdown draft. Never use a card index as a permanent ID. Keep custom Markdown extensions in source view.
 

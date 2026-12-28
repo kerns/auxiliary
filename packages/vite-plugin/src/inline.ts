@@ -36,3 +36,16 @@ export function readInline(value: string, editing: boolean): Inline[] | undefine
   const block = blocks[0]
   return blocks.length === 1 && block?.type === 'paragraph' ? visit(block.children) : undefined
 }
+
+// A blank line separates paragraphs. Keep empty ones so Enter, undo and a
+// reload agree even before the author has typed the next word.
+export const paragraphBreak = '\n\n'
+export function readParagraphs(value: string, editing: boolean): Inline[][] | undefined {
+  const result: Inline[][] = []
+  for (const part of value.split(paragraphBreak)) {
+    const children = readInline(part, editing)
+    if (!children) return
+    result.push(children)
+  }
+  return result
+}

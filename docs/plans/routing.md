@@ -42,3 +42,17 @@ The site owns route changes. A client router can opt into [manual mounting](../.
 An automatically injected frame can become editable before hydration. Taking it over during a root remount risks losing the only copy of a draft when recovery storage fails. Manual mounting avoids that handoff. The tradeoff is that the panel can appear only after the app starts. A failed startup must leave the site free of an empty dock.
 
 Test direct visits to both pages and entry from an unconfigured route. On React Router and Solid, a missed subscription previously allowed About text into the Home draft. Simulate a delayed transition and check the exact recovery bytes and save requests. Repeat with a shared record and an inline entry. Preserve drafts through Back, Forward and root remounts. Check the same behavior on SvelteKit and TanStack Start. In Start, changing the history key for a panel toggle can reset scroll. Keep the key for changes within the page. Test custom rewrites, masked routes and non-root deployments on the host before enabling this option.
+
+## Inline Edit links
+
+The site owns the destination, placement and colors of [inline Edit links](../../packages/vite-plugin/README.md#inline-edit-links). The editor exposes their visibility on its iframe. Reading the stored preference alone would miss temporary dismissal and routes where the editor is absent. A marker on the frame disappears with it during navigation.
+
+Links can appear after hydration. Check whether reserving space then moves the heading or list. Test the badge with the panel open and closed, including keyboard focus, a narrow screen, both themes and a reload after temporary dismissal.
+
+## Preview across client navigation
+
+Changing a headline or a stage color should update the same entry in a listing. Keep **Drafts / Saved** in the floating menu because the choice covers the whole tab. The site's router, ordering and publication rules still own the list.
+
+The development reader keeps projected changes in memory for public routes and shared records. It compares edited fields with their saved originals when the catalogue changes. Replacing the whole catalogue on every save would otherwise drop unrelated work. Closing an inline form ends its active preview but leaves eligible changes available to other views. A full load rebuilds previews as editors recover their records. Reading all browser recovery copies would also pull in other tabs and stale or private drafts.
+
+The installed Soundings browser test follows a changed story to the journal and switches views without writing. The reader test covers removal, conflicting file changes, other fields and inline collapse. A separate Kerns trial checks the entry title and background together. Server rendering and production continue to use saved content.

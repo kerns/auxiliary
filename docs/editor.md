@@ -6,6 +6,14 @@ Use one editing session as the author moves between the dock, mobile sheet and f
 
 The site chooses [one stable wrapper](../packages/vite-plugin/README.md#push-and-overlay) before mounting. Auxiliary owns the temporary margin. A global body rule could replace site margins, and forcing the site to maintain editor CSS makes redesigns fragile. Check for a single marker when docking and when opening the menu. A custom layout takes priority so it never reserves the width twice. Keep the prepaint reservation and the mounted panel in sync. Test a host with its own margin reset and a host that mounts after hydration.
 
+## Controls on the page
+
+The floating menu controls **Show edit buttons** and **Preview** independently. Hiding buttons leaves the current preview and draft intact. Choosing **Saved** leaves the form editable. Check both with the panel open and closed.
+
+The site places and styles [inline Edit links](../packages/vite-plugin/README.md#inline-edit-links). The editor exposes their visibility through the iframe’s `data-aux-edit-buttons` marker. Keep hidden links out of the tab order. Test the pencil and label against the actual background on hover and keyboard focus, including inside rows with their own link styles.
+
+While editing beside a page, [paired media and colors](../packages/vite-plugin/README.md#site-theme) follow that page. In standalone admin they follow the editor. Switching a poster preview leaves the site's theme and the selected ID alone. Keep a focused color input visible through a theme change.
+
 ## What stays together
 
 Fields in a record share a draft. Mark collapsed groups with unsaved changes. Closing a group or hiding the editor keeps the work. In a [collection accordion](../packages/vite-plugin/README.md#collection-accordion), the page owns its selection and order. Each open entry owns its content, revision and recovery copy. Saving either must leave the other alone.

@@ -83,6 +83,15 @@ test('the theme switch previews a pair without selecting, navigating or changing
   await frame.locator('html[data-theme="light"]').waitFor()
   const color = mode => frame.getByRole('textbox', { name: 'Accent color · ' + mode })
   await color('Dark').waitFor()
+  // Editing a swatch must not pin that mode after the user goes back to the site.
+  await color('Dark').focus()
+  await page.evaluate(() => {
+    document.querySelector('footer button').focus()
+    document.documentElement.dataset.theme = 'light'
+  })
+  await color('Light').waitFor()
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark' })
+  await color('Dark').waitFor()
   await frame.getByRole('button', { name: /^Edit light color/ }).click()
   await color('Light').waitFor()
   await page.reload()

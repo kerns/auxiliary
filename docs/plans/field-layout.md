@@ -59,3 +59,7 @@ A disposable installed site exercised short and long text, inline formatting, sw
 At a 270 px grid a compact list left about 35 px for typing. A populated Coast order control overflowed a 129 px column by 50 px. After reflow neither probe found horizontal spill. [Installed browser checks](../../tests/describe.browser.mjs) cover the narrow list and date. The measurements used simulated container sizes. They do not establish legibility, every theme and browser pairing, physical iOS keyboard behavior, or every combination of custom controls and translated labels.
 
 Next, inspect keyboard and touch interaction on actual devices, then evaluate combinations with long labels and errors. Keep one example of a failing workflow for each change.
+
+## Formatted introductions
+
+Use a separate paragraphs format on a long string. Changing every wrapped field would reinterpret plain copy, and changing the existing inline format would break its single-paragraph fallback. The host chooses formatting and renders the paragraphs. The editor shares the selection toolbar and preserves empty paragraphs through Enter. Verify a last-paragraph link, undo, reload and unsupported source in the installed text tests.

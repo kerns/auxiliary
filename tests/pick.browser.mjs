@@ -429,7 +429,10 @@ test('a field named like something every object has stays an ordinary field besi
           toString: { type: 'text' },
           cover: { type: 'pick', from: 'library', label: 'Cover' },
         },
-        sources: { library: () => [{ id: 'harbor', label: 'Harbor' }, { id: 'dunes', label: 'Dunes' }] },
+        sources: { library: () => [
+          { id: 'harbor', label: 'Harbor', poster: '/day.svg', alternate: { theme: 'dark', thumbnail: '/night.svg' } },
+          { id: 'dunes', label: 'Dunes' },
+        ] },
       }),
     ],
     logLevel: 'error',
@@ -443,8 +446,22 @@ test('a field named like something every object has stays an ordinary field besi
   const save = frame.locator('button.save')
   const cover = frame.getByRole('group', { name: 'Cover', exact: true })
   await page.goto('/?aux_editor=panel')
+  await page.evaluate(() => document.documentElement.dataset.theme = 'dark')
+  await cover.locator('img[src="/night.svg"]').waitFor()
+  await page.evaluate(() => document.documentElement.dataset.theme = 'light')
+  await cover.locator('img[src="/day.svg"]').waitFor()
+  await cover.getByRole('button', { name: 'Preview dark version of Harbor' }).click()
+  await cover.locator('img[src="/night.svg"]').waitFor()
   await cover.getByRole('button', { name: 'Change Harbor' }).click()
-  await frame.getByRole('dialog', { name: 'Cover' }).locator('[data-media-id="dunes"]').click()
+  const popup = frame.getByRole('dialog', { name: 'Cover' })
+  await popup.locator('.entry-choices img[src="/day.svg"]').waitFor()
+  await popup.getByRole('button', { name: 'Preview dark version of Harbor' }).click()
+  await popup.locator('.entry-choices img[src="/night.svg"]').waitFor()
+  await popup.getByRole('button', { name: 'Grid' }).click()
+  await popup.getByRole('button', { name: 'Preview light version of Harbor' }).click()
+  await popup.locator('.image-grid img[src="/day.svg"]').waitFor()
+  assert.ok(await save.isDisabled())
+  await popup.locator('[data-media-id="dunes"]').click()
   await cover.getByRole('button', { name: 'Change Dunes' }).waitFor()
   // The pick is stamped with its source. The text beside it has no stamp, whatever its name.
   await box('constructor').fill('A2')

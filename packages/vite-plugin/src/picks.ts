@@ -1,3 +1,5 @@
+import { validAlternatePoster } from './image-fields.js'
+import type { MediaSource } from './placements.js'
 import { array, object, text } from './json.js'
 import { picked, sourcesOf, Refused, type Described } from './describe.js'
 import type { ResolvedField, Values } from './fields.js'
@@ -13,6 +15,8 @@ export type PickItem = {
   folder?: string
   /** Optional still for a collection accordion. Omit for a text-only row. */
   poster?: string
+  /** Other appearance of this poster, forwarded from a Live catalog item. */
+  alternate?: MediaSource['alternate']
   /** Registered page path or :collection:id admin key to edit in this row. Never a URL to fetch. */
   editPage?: string
 }
@@ -55,7 +59,7 @@ export function isOrders(value: unknown, picks: Picks): value is Orders {
 }
 
 export const pickKinds = ['Image', 'SVG', 'Video', 'Audio', 'Live'] as const
-const keys = ['id', 'label', 'image', 'kind', 'folder', 'poster', 'editPage'] as const
+const keys = ['id', 'label', 'image', 'kind', 'folder', 'poster', 'alternate', 'editPage'] as const
 const line = (v: unknown): v is string => text(v) && !!v.trim() && !/[\r\n\0]/.test(v)
 const some = (v: unknown) => v === undefined || line(v)
 // Never a script or a data address: the editor puts this straight into an image.
@@ -70,6 +74,8 @@ function item(v: unknown): v is PickItem {
     some(v.label) &&
     still(v.image) &&
     still(v.poster) &&
+    (v.alternate === undefined || (v.image === undefined &&
+      validAlternatePoster({ thumbnail: v.poster, alternate: v.alternate }, value => value !== undefined && still(value)))) &&
     some(v.folder) &&
     (v.editPage === undefined || (line(v.editPage) && /^(?:\/(?!\/)|:[a-zA-Z][a-zA-Z0-9_-]*:.+)/.test(v.editPage))) &&
     (v.kind === undefined || pickKinds.some((kind) => kind === v.kind))
@@ -127,7 +133,7 @@ async function readSource(sources: PickSources | undefined, name: string) {
   }
   if (!isPicks(made))
     throw new Refused(
-      'The source "' + name + '" needs a list of items, each with a distinct one-line id. An image or poster needs a root-relative path or an http(s) address',
+      'The source "' + name + '" needs a list of items, each with a distinct one-line id. An image or poster needs a root-relative path or an http(s) address. An alternate poster needs a distinct thumbnail and a light or dark theme',
     )
   const orders = ordered ? { [name]: ordered.orders } : {}
   if (!isOrders(orders, made))

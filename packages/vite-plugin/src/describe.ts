@@ -5,6 +5,7 @@ import { array, object, parseJson, text } from './json.js'
 /** What a site writes for one field. Plain data, so any tool can read it. */
 export type FieldDescription = { label?: string; edit?: false } & (
   | { type: 'text'; required?: boolean; long?: boolean; format?: 'inline' }
+  | { type: 'text'; required?: boolean; long: true; format: 'paragraphs' }
   | { type: 'switch' }
   | { type: 'choice'; required?: boolean; options: readonly string[] }
   | { type: 'list'; required?: boolean; of?: Readonly<Record<string, RowField>> }
@@ -18,7 +19,7 @@ export type Description = Readonly<Record<string, FieldDescription>>
 /** The checked rule for one key. The editor, server and file store all use this one. */
 export type Sub = { kind: 'text' | 'switch'; label?: string; required?: boolean }
 export type Described =
-  | { kind: 'text'; format?: 'inline'; long?: boolean; required?: boolean; from?: string; link?: true }
+  | { kind: 'text'; format?: 'inline' | 'paragraphs'; long?: boolean; required?: boolean; from?: string; link?: true }
   | { kind: 'switch' }
   | { kind: 'choice'; options: readonly string[]; required?: boolean }
   | { kind: 'list'; of?: Readonly<Record<string, Sub>>; required?: boolean; from?: string; link?: true }
@@ -80,10 +81,10 @@ export function describe(fields: Description) {
     const required = field.required === true ? { required: true } : {}
     if (field.type === 'text') {
       if (!only(field, [...common, 'required', 'long', 'format']) || !flag(field.long) ||
-        (field.format !== undefined && field.format !== 'inline')) throw bad('check its options')
+        (field.format !== undefined && field.format !== 'inline' && !(field.format === 'paragraphs' && field.long === true))) throw bad('check its options')
       rules.set(key, {
         kind: 'text',
-        ...(field.format === 'inline' && { format: 'inline' }),
+        ...(field.format && { format: field.format }),
         ...(field.long === true && { long: true }),
         ...required,
       })
@@ -250,7 +251,7 @@ function lackingRow(rows: readonly Row[], rule: Described & { kind: 'list' }) {
 
 // A visible space in a formatted field may be stored as a character reference.
 function hasText(rule: Described, value: string) {
-  return (rule.kind === 'text' && rule.format ? plainText(value) : value).trim()
+  return (rule.kind === 'text' && rule.format ? plainText(value, rule.format) : value).trim()
 }
 
 /**
@@ -322,7 +323,7 @@ export function isDescribed(v: unknown): v is Described {
   if (v.kind === 'text')
     return (
       only(v, ['kind', 'long', 'format', 'required', 'from']) &&
-      (v.format === undefined || (v.format === 'inline' && v.from === undefined)) &&
+      (v.format === undefined || (v.from === undefined && (v.format === 'inline' || (v.format === 'paragraphs' && v.long === true)))) &&
       flag(v.long) &&
       required &&
       from &&

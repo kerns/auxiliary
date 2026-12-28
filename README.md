@@ -1,32 +1,119 @@
 # Auxiliary
 
-**Auxiliary is an agent-native, local-first CMS for Vite sites.** Edit a headline on the page, preview it in your design, then save it to the same Markdown or JSON file your coding agent edits. Review the change in Git and deploy with your existing build.
+Auxiliary is an agent-native, local-first CMS that shapes an editing interface around your content through conversation with your coding agent. It works with React, Vue, Svelte, Solid and other frameworks that use Vite. It also supports plain HTML sites built with Vite.
 
-Your site owns the layout, routes and publication rules. Auxiliary supplies a development editor, draft recovery, validation and media management. Start with one field and add controls as the site needs them. The editor stays out of the visitor build.
+Pages, collections, entries and shared settings work much as they do in other modern content management systems. You’ll also find a block editor, live previews, validation and draft recovery.
 
-[Try Soundings](#try-the-magazine) · [Install with a prompt](#install-with-a-prompt) · [Plugin guide](packages/vite-plugin/README.md) · [Project docs](docs/README.md)
+Where Auxiliary might differ is in the emphasis it places on agent experience (AX). In conversation with your coding agent, you can shape the editor’s layout and controls around almost any kind of content and adapt them as your content and needs change. Your agent uses the [CLI](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/CLI.md) to inspect your content and Auxiliary’s typed API to assemble existing controls or build new ones.
 
-![An unsaved headline edit in Auxiliary appears immediately in the Soundings article beside it.](docs/soundings/preview.png)
+That flexibility extends to what counts as editable content. Your agent can register a [live component](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#register-a-live-component) from your site as a first-class media asset with its own data and editing controls. You can then choose it from the library just as you would an image or video. If its appearance changes between [light and dark modes](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#light-and-dark-media), both previews belong to the same component. Auxiliary pairs images and colors in the same way, showing the version that matches the site’s current theme by default.
 
-[Watch the 15-second demo](docs/soundings/headline.mp4) · [Choose a cover story](docs/soundings/cover.png) · [Edit on a phone](docs/soundings/phone.png)
+To request a change, copy a **context token** from a field, entry or media item and paste it into your conversation. It tells your agent which part of the site you mean, down to a particular use of an image.
 
-## Install with a prompt
+The editor runs locally and checks for conflicts when you save. Vite leaves it out of the production build. There’s no separate CMS to host. If you develop on a dedicated machine, [Tailscale Serve](https://tailscale.com/kb/1312/serve) lets you edit privately from a phone or laptop. **Save** updates the project on that machine. Your usual deployment process publishes the changes.
 
-**Alpha preview.** Auxiliary requires Node 22.18+ and Vite ^8.3.8. In your site project, give your coding agent this prompt.
+## Installation
 
-> Install `vite-plugin-auxiliary@alpha` as a development dependency using this project’s package manager. Read the bundled site skill and inspect the existing setup. Make the home page headline editable with live preview. Preserve the design and URLs. Check the preview on desktop and phone. Test draft recovery, saving, direct file edits and a production build after a clean install. Show me the changed files. Leave committing and publishing to me.
+### Install with a coding agent (recommended)
 
-For a manual setup, install [Auxiliary from npm](https://www.npmjs.com/package/vite-plugin-auxiliary) and follow [Make one heading editable](packages/vite-plugin/README.md#make-one-heading-editable).
+Open your site in your coding agent and paste this prompt. Replace the home page heading with whatever you want to edit first.
+
+> Check that this site uses Node.js 22.18+ and Vite ^8.3.8. Use the project’s package manager to install `vite-plugin-auxiliary@alpha` as a dev dependency if needed. Read `node_modules/vite-plugin-auxiliary/skills/auxiliary/SKILL.md` and run `./node_modules/.bin/aux init --json --actor agent`. Trace the home page heading to its source and make it editable with live preview. Preserve the existing text, markup and URL. Verify draft recovery, saving, direct file edits and a production build. Show me the diff.
+
+The [site skill](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/skills/auxiliary/SKILL.md) ships with the package. Your agent can read it directly without registering a skill.
+
+### Install manually
+
+Use Node.js 22.18+ and Vite `^8.3.8`. From the site root, run the following commands with your package manager.
 
 ```sh
 npm install -D vite-plugin-auxiliary@alpha
+./node_modules/.bin/aux init
 ```
 
-You can also install the verified ZIP from a [GitHub release](https://github.com/kerns/auxiliary/releases). Follow the release instructions and keep the extracted tarball in version control alongside the lockfile.
+`init` is read-only. It reports what it finds at common paths. Check the existing Vite configuration before adding the plugin.
+
+## Make one heading editable
+
+This example uses a single React page served by Vite. Reuse the current content file if there is one. For a hard-coded heading, move its text to `content/home.json` outside `public/`.
+
+```json
+{ "title": "Field notes" }
+```
+
+Add the import and plugin to the existing Vite config. Keep the other plugins and settings. Only declare fields that visitors may receive.
+
+```js
+import { auxiliary } from 'vite-plugin-auxiliary'
+
+export default {
+  plugins: [
+    auxiliary({
+      file: 'content/home.json',
+      fields: { title: { type: 'text', label: 'Heading' } },
+    }),
+  ],
+}
+```
+
+Wrap the page once and read the field where the heading is rendered. The provider supplies the current draft during editing. Keep the existing React mount and surrounding layout.
+
+```jsx
+import { ContentProvider, usePage } from 'virtual:aux/react'
+
+function Heading() {
+  const page = usePage('/')
+  return <h1>{page.title}</h1>
+}
+
+export default function App() {
+  return <ContentProvider path="/"><Heading /></ContentProvider>
+}
+```
+
+Start the site’s Vite dev server and open `/?aux_editor=panel`. Change **Heading**. The page should update immediately and the file should stay unchanged. Reload at the same origin to recover the draft. Choose **Save**, inspect the file diff, then run the site’s production build.
+
+For other setups, see [Vue](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#vue), [Svelte and Solid](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#svelte-and-solid), [SvelteKit](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#sveltekit), [TanStack Start](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/skills/auxiliary/templates/start/README.md) and [plain HTML](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#plain-html-sites).
+
+## Core concepts
+
+Auxiliary stores content in the site project as Markdown and JSON. The Vite configuration declares which fields are editable and which values the site can expose to visitors.
+
+### Pages, collections and entries
+
+A **page** stores choices for a route. A **collection** groups related files. Each **entry** is one independently editable item. The [Soundings cover](https://github.com/kerns/auxiliary/blob/main/examples/soundings/content/issue.json) stores `"lead": "North Head"`. That’s the stable ID of [one story](https://github.com/kerns/auxiliary/blob/main/examples/soundings/content/stories/north-head.md). Its headline can change without breaking the cover’s reference.
+
+The site controls routes, rendering and publication. Keep fixed choices in the template. Put a choice that varies by use, such as a photo crop, on that placement. Keep the original media reusable.
+
+In Soundings, change the headline of *The long way north* and follow **Journal** without saving. The card shows the draft. Open the floating Auxiliary menu and switch **Preview** to **Saved** to compare it with the file. The draft stays in the editor.
+
+### Editing with an agent
+
+The [site skill](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/skills/auxiliary/SKILL.md) explains how to extend an existing setup. The [CLI](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/CLI.md) gives agents structured results for inspecting content, checking references and previewing edits. With [generated TypeScript declarations](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#typescript-templates), a type check can catch templates that still refer to a field after it’s renamed.
+
+Click the **Copy context** sparkle beside a field, entry or media item to copy a context token as JSON followed by a blank request prompt. When you receive a token, resolve the file from the Vite root and check the entry or media ID when present. The token omits draft text. If `unsavedChanges` is true, reconcile the browser draft before writing.
+
+You can edit files directly without running Vite. Preserve IDs, unrelated fields and existing edits. The browser editor and CLI share validation and conflict checks. After direct edits, check the diff and run the site’s tests. **Save** writes to the working tree. Commit and deploy separately.
+
+Keep the development server on loopback or behind authenticated HTTPS. It can write local files. The production build excludes the editor.
+
+## CLI
+
+Run the installed `aux` from the site root. Use `--actor agent` for automated commands, including read-only checks. These commands use the heading example above.
+
+```sh
+./node_modules/.bin/aux help --json --actor agent
+./node_modules/.bin/aux inspect content/home.json --json --actor agent
+./node_modules/.bin/aux check content/home.json --json --actor agent
+```
+
+`inspect` returns the fields and file revision. `check` validates the file. For project checks, run `./node_modules/.bin/aux doctor --json --actor agent`. Read the report even on exit 1. In the heading example, `unchecked` means there are no declared references or media to check.
+
+The CLI does not load the site’s Vite config. Verify rendering and publication rules with the site’s build and tests.
 
 ## Try the magazine
 
-[Soundings](examples/soundings/README.md) is a working React magazine with a cover, Journal and story pages. Use a disposable checkout because Save writes to its files. From the repository root with Node 22.18+ and pnpm 10.34.9, run the following commands.
+[Soundings](https://github.com/kerns/auxiliary/blob/main/examples/soundings/README.md) is a working React site. Use a disposable checkout because Save writes to its files. Run these commands from the Auxiliary repository root with pnpm 10.34.9.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -34,119 +121,32 @@ pnpm build
 pnpm --filter soundings dev
 ```
 
-Open the address Vite prints. Use the path `/?aux_editor=panel` to open the editor.
+Open `/?aux_editor=panel` at the address Vite prints. In Journal, edit **The long way north**. Save the entry and check its headline on the cover, in Journal and on the story page.
 
-1. **Follow one edit.** Open Journal, expand **The long way north** and change the headline. Reload before saving and reopen the same row to recover the draft. Choose **Save entry**, then check the cover and article. All three views read [one story](examples/soundings/content/stories/north-head.md).
-2. **Format a sentence.** Visit `/collections/coast/?aux_editor=panel`. Select words in **Introduction** and apply bold, italics or a link. The [section file](examples/soundings/content/collections/coast.json) stores a single paragraph.
-3. **Switch the artwork.** On the cover, use the theme button in the footer. The lake changes from day to night. In Media, preview both versions of **Cold morning** with the contrast button. They share a crop and a single media ID.
+![A headline draft in the Soundings editor and its live preview](https://raw.githubusercontent.com/kerns/auxiliary/main/docs/soundings/preview.png)
 
-Try [site settings](examples/soundings/README.md#shared-settings) to change the accent color, or switch between [Push and Overlay](packages/vite-plugin/README.md#push-and-overlay) to see how the magazine adapts beside the editor.
+[15-second video](https://github.com/kerns/auxiliary/releases/download/v0.0.0-alpha.7/headline.mp4) · [Cover picker](https://raw.githubusercontent.com/kerns/auxiliary/main/docs/soundings/cover.png) · [Media library](https://raw.githubusercontent.com/kerns/auxiliary/main/docs/soundings/media.png) · [Phone editor](https://raw.githubusercontent.com/kerns/auxiliary/main/docs/soundings/phone.png)
 
-![Soundings at night with the moonlit cover beside the Auxiliary media library.](docs/soundings/media.png)
-
-## What makes it agent-native?
-
-You can ask an agent to change how you edit the site. For example, suppose a portfolio uses the first image in each article as its cover. For one project, you want a separate cover.
-
-> Use this as the project cover. Keep it out of the article. Give me a way to do that on other projects too.
-
-Use **Copy context** on that placement and paste it into the conversation with your request. The agent gets the file path, the media ID and the specific use you selected. It can [check other uses in the media catalog](packages/vite-plugin/CLI.md#media-inspect) and read the template to see how the site chooses a cover.
-
-The agent can add an optional **Cover image** field and move the picture there. The field uses the existing media picker, draft and save controls. Projects without a cover can keep using the first image in the article.
-
-That handoff is what we mean by **agent experience (AX)**. The editor identifies what you mean. The [CLI](packages/vite-plugin/CLI.md) lets an agent inspect the project, preview a file change and check the result. [Skills](#core-recipes-and-skills) record the site’s conventions so the next agent can pick up the work without the chat history.
-
-## What can I edit?
-
-**Content and design choices.** Edit a headline once and see it change on the cover, in the archive and on the article page. Pick related stories by stable ID. Give the same photograph a different crop in each placement. The site decides which choices belong in the editor and which stay in the template.
-
-**Live components are first-class content.** In [Soundings](examples/soundings/README.md), you can pick a tide chart from the media library just as you’d pick a photograph. Place the interactive chart in an article and a miniature version in the Journal. Both use the [same component](examples/soundings/Voyage.jsx). Each placement stores its own choice of view. The site owns the code, so you can redesign the chart without rewriting the articles.
-
-## When does Auxiliary fit?
-
-Choose Auxiliary when you want to keep your site’s design, routes and build, and you want an editor and a coding agent to work in the same project. You can [start with plain HTML](packages/vite-plugin/README.md#plain-html-sites) by adding Vite, or connect one page of an existing Vite site.
-
-If you need a hosted editorial workspace with user accounts, roles and approvals, Auxiliary leaves those needs to other tools.
-
-## Core concepts
-
-### Pages, collections and entries
-
-| Term | Meaning | Example |
-| --- | --- | --- |
-| **Page** | A destination on the site with its own content and layout. | The home page shows an introduction and three projects. |
-| **Collection** | A set of entries of the same kind. | Projects contains published work and drafts. |
-| **Entry** | One item that an editor can change independently. | A project has a title, pictures and a description. |
-
-The site defines the fields and decides whether an entry has its own URL. An entry can appear only in a list. If it needs a page later, keep its file and ID.
-
-A **view** determines which entries appear, in what order and how they look. The home page and the archive can show different views of Projects. Both read each title from the same entry.
-
-Keep fixed rules in the template. If an editor needs to change how many projects appear on the home page, add a field to that page.
-
-### Idempotency
-
-Running setup again on an unchanged site must leave it unchanged. Keep existing files, IDs, links and URLs. If setup stopped halfway, inspect what exists and finish only the missing work. For example, adding a portfolio to a site with a journal must leave every journal entry and its references intact.
-
-Run `aux init` from the site root to see what’s already there. Use [`aux ids`](packages/vite-plugin/CLI.md#ids) to check existing IDs in one collection. Both are read-only. Creating another entry is a separate, explicit action.
-
-### Core, recipes and skills
-
-- **Core** provides the operations that Auxiliary uses to read, check and save files. Use these operations when you extend Auxiliary. The browser editor also keeps a recovery copy of unsaved changes.
-- A **recipe** explains how to complete and test one task. For example, the [SvelteKit recipe](packages/vite-plugin/README.md#sveltekit) shows how to make a heading editable.
-- A **skill** gives an agent instructions for a recurring task. The [Auxiliary skill](packages/vite-plugin/skills/auxiliary/SKILL.md) helps an agent select a recipe and check the installation. The [component skill](packages/vite-plugin/skills/auxiliary-component/SKILL.md) covers moving interactive components, placing them and choosing where to edit their data. A project can also supply a skill that describes its own workflow, such as how to prepare a cover image.
-
-## Start with the website
-
-- **One page.** [Connect an existing heading](packages/vite-plugin/README.md#make-one-heading-editable) or [start with plain HTML](packages/vite-plugin/README.md#plain-html-sites).
-- **Field choices.** Use [inline formatting](packages/vite-plugin/README.md#inline-formatting) for a paragraph, [link fields](packages/vite-plugin/README.md#link-fields) for destinations and [date or color pickers](packages/vite-plugin/README.md#native-date-and-color-pickers) for typed values. [Paired media](packages/vite-plugin/README.md#light-and-dark-media) lets the site choose an image for each theme.
-- **Repeated content.** [Map the files](packages/vite-plugin/README.md#map-the-content), then [arrange a collection](packages/vite-plugin/README.md#collection-accordion). A home page can store a handpicked order while an archive sorts the same entries by date.
-- **Shared settings.** [Edit a footer](packages/vite-plugin/README.md#edit-settings-from-several-pages), [generate sharing cards](packages/vite-plugin/README.md#generate-sharing-cards) or [register a live component](packages/vite-plugin/README.md#register-a-live-component).
-- **Live preview.** See [React](packages/vite-plugin/README.md#react-live-preview), [Vue](packages/vite-plugin/README.md#vue), [Svelte and Solid](packages/vite-plugin/README.md#svelte-and-solid) and [TypeScript templates](packages/vite-plugin/README.md#typescript-templates). For sites that serve their own HTML, see [SvelteKit](packages/vite-plugin/README.md#sveltekit) or [TanStack Start](packages/vite-plugin/skills/auxiliary/templates/start/README.md).
-
-## Editing and recovery
-
-Edit on the page or open [admin](packages/vite-plugin/README.md#site-administration) to move between records and organize media. Run the editor on your computer, or use a private HTTPS connection through Tailscale to edit from your phone. People and agents can also edit project files directly or use the [optional CLI](packages/vite-plugin/CLI.md).
-
-**Save** writes to the working tree. Commit, publish and deploy separately. Unsaved changes stay in this browser. Reopen the same project at the same origin to recover them. If recovery fails, keep the tab open and save or copy the text. If another edit arrives, compare the changes before saving. See [draft recovery and conflicts](docs/editor.md#draft-recovery-and-conflicts).
-
-Use trusted local projects and scripts. The development editor shares the site's origin. The iframe separates styles. Site scripts can invoke write endpoints and the development server can serve source files. Keep the server on loopback or use a trusted HTTPS proxy with access controls. Keep secrets out of content.
-
-## Develop the editor
-
-Use the Node and pnpm versions declared in [package.json](package.json). From the repository root run `pnpm install --frozen-lockfile`. Save writes to the examples' files. Use a disposable copy for experiments.
-
-### Try the title editor
-
-Run `pnpm dev` and open the printed address. [Vanilla](examples/vanilla) loads the editor from this checkout for live UI development. Edit the title, reload before saving to check recovery, then save and inspect [home.json](examples/vanilla/content/home.json). Rebuild and restart after server changes.
-
-To try editor changes on an installed site, install the dependencies in a trusted Auxiliary checkout. Set `AUXILIARY_DEV` to its absolute path for the site's development command only. Check the **Auxiliary editor source** path in the terminal. Restart without the variable to use the packaged editor again. The site's dependencies stay unchanged.
-
-For installation trials, use disposable copies of the [static sites](fixtures/README.md). For editor experiments, see [Auxiliary Studio](docs/editor.md#studio).
-
-## Give a site agent the Auxiliary skill
-
-The plugin includes the [site setup skill](packages/vite-plugin/skills/auxiliary/SKILL.md) and the [component skill](packages/vite-plugin/skills/auxiliary-component/SKILL.md). Installation is optional. The plugin never edits your agent settings.
-
-From the site directory where you installed the plugin, link both skill folders to include their templates. Choose the project folder for [Codex](https://learn.chatgpt.com/docs/build-skills) or [Claude Code](https://code.claude.com/docs/en/skills). Run this once per client.
+In another terminal, start at the repository root. Inspect the same entry, find its declared uses and preview a change without writing.
 
 ```sh
-skills=.agents/skills  # For Claude Code use .claude/skills
-mkdir -p "$skills" && for name in auxiliary auxiliary-component; do
-  source_dir="node_modules/vite-plugin-auxiliary/skills/$name"
-  test -f "$source_dir/SKILL.md" || continue
-  if test ! -e "$skills/$name" && test ! -L "$skills/$name"; then
-    ln -s "../../$source_dir" "$skills/$name"
-  fi
-done
+cd examples/soundings
+aux=./node_modules/.bin/aux
+story=content/stories/north-head.md
+"$aux" inspect "$story" --json --actor agent
+"$aux" refs stories "North Head" --json --actor agent
+"$aux" set "$story" title "North Head at dusk" --dry-run --show-edits --json --actor agent
 ```
 
-An existing skill stays untouched. The links follow the installed plugin version, so review the bundled instructions when upgrading. Keep site-specific instructions in your project. Other agents can read the bundled Markdown directly.
+To apply a reviewed change, repeat the input without `--dry-run` or `--show-edits`. Pass `revision` as `--if-match`, `nextRevision` as `--if-next` and, when present, `referenceRevision` as `--if-refs`. On exit 2, inspect and preview again. See [aux set](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/CLI.md#set).
 
-## Working on Auxiliary
+## Reference
 
-Start with the [documentation index](docs/README.md) for principles, plans and ideas. See [AGENTS.md](AGENTS.md) for contributor instructions. Run `pnpm verify` to build, check types and test the package. Run `pnpm test:browser` for browser checks.
+- [Site skill](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/skills/auxiliary/SKILL.md) and [component skill](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/skills/auxiliary-component/SKILL.md) for agents working in a site
+- [Plugin guide](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md) for fields, preview, routing and media
+- [CLI reference](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/CLI.md) for commands, output and exit codes
+- [Project documentation](https://github.com/kerns/auxiliary/blob/main/docs/README.md) for development, tests and skill setup
 
 ## License
 
-Auxiliary is available under the [MIT License](LICENSE). Third-party code and fonts retain their own licenses. The built plugin includes notices for its bundled editor dependencies in `dist/ui/THIRD-PARTY-NOTICES.md`.
+[MIT](https://github.com/kerns/auxiliary/blob/main/LICENSE). Bundled dependencies retain their own licenses. See `dist/ui/THIRD-PARTY-NOTICES.md` in the installed package.

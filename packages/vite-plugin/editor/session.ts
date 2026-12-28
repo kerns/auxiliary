@@ -8,6 +8,7 @@ import { gainsUnavailable, missingOrder } from '../src/picks'
 import { projectLinkField } from '../src/inline-links'
 import { isLinkField, listRows, pickedAs, problem, shownRows } from '../src/describe'
 import { adminPath, canNavigate, matchesHost, useEditorLocation } from './location'
+import { previewMode } from './preview'
 import { openRecovery, type Draft } from './recovery'
 import { object } from '../src/json'
 import {
@@ -49,6 +50,25 @@ export async function request(page: string | undefined, body: Message): Promise<
   }
   if (!response.ok) throw Error('Check the file and try again')
   return reply
+}
+
+function projected(disk: RecordState, source: Values) {
+  const values: Record<string, unknown> = { ...source }
+  // The page gets lists as lists, the way its own data module supplies them.
+  for (const { key, described } of disk.fields) {
+    if (isLinkField(described)) values[key] = projectLinkField(described, values[key], disk.links)
+    else if (described?.kind === 'list') values[key] = shownRows(values[key], described)
+  }
+  const key = disk.newline ? 'body' : disk.images?.collection
+  if (key) {
+    try {
+      values[key] = projectMedia(String(values[key]), !!disk.newline, disk.images?.collection ? undefined : disk.path, disk.links, !!disk.images?.destinations)
+    } catch {
+      if (disk.newline) values[key] = ''
+      else delete values[key]
+    }
+  }
+  return values
 }
 
 export function useSession(entryPage?: string) {
@@ -307,24 +327,36 @@ export function useSession(entryPage?: string) {
   }, [entryPage, admin, location.page])
   useEffect(() => {
     function preview() {
-      if (admin || !disk || !recovery || typeChanged) return
-      const values: Record<string, unknown> = { ...disk.values, ...draft?.value }
-      // The page gets lists as lists, the way its own data module supplies them.
-      for (const { key, described } of disk.fields) {
-        if (isLinkField(described)) values[key] = projectLinkField(described, values[key], disk.links)
-        else if (described?.kind === 'list') values[key] = shownRows(values[key], described)
-      }
-      const key = disk.newline ? 'body' : disk.images?.collection
-      if (key) {
-        try {
-          values[key] = projectMedia(String(values[key]), !!disk.newline, disk.images?.collection ? undefined : disk.path, disk.links, !!disk.images?.destinations)
-        } catch {
-          if (disk.newline) values[key] = ''
-          else delete values[key]
-        }
+      if (!disk || !recovery || (admin && !record && !disk.route)) return
+      const savedOnly = previewMode === 'Saved'
+      const original = projected(disk, disk.values)
+      const edited = draft && !typeChanged ? projected(disk, { ...disk.values, ...draft.value }) : original
+      const values = savedOnly ? original : edited
+      // Only carry an eligible change across navigation. Closing an inline form
+      // ends its active preview but does not discard its unsaved changes.
+      const keys = draft && !conflict && !typeChanged && !error ? Object.keys(draft.value) : []
+      const changed = keys.filter(key => Object.hasOwn(edited, key) && Object.hasOwn(original, key))
+      const retain = changed.length ? {
+        original: Object.fromEntries(changed.map(key => [key, original[key]])),
+        values: Object.fromEntries(changed.map(key => [key, edited[key]])),
+        picks: changed.filter(key => {
+          const field = rule(key)
+          return field?.kind === 'list' && field.from
+        }),
+      } : null
+      // Admin has no page preview. Keep the public catalogue in sync even
+      // when the router unmounts all readers while editing here.
+      if (admin) {
+        window.parent.dispatchEvent(new CustomEvent('auxiliary:retain', {
+          detail: { route: disk.route, record, retain, savedOnly, saved },
+        }))
+        return
       }
       const field = disk.fields.length === 1 ? disk.fields[0]?.key : undefined
-      const detail = field === undefined ? { values } : { values, field, value: values[field] }
+      const detail = {
+        values, savedOnly, retain, route: disk.route, saved,
+        ...(field !== undefined && { field, value: values[field] }),
+      }
       window.parent.dispatchEvent(
         new CustomEvent('auxiliary:preview', {
           detail: entryPage ? { ...detail, page, parentPage: location.page } : record ? { ...detail, record } : page ? { ...detail, page } : detail,
@@ -334,7 +366,7 @@ export function useSession(entryPage?: string) {
     preview()
     window.parent.addEventListener('auxiliary:refresh', preview)
     return () => window.parent.removeEventListener('auxiliary:refresh', preview)
-  }, [page, record, disk, draft, recovery, typeChanged, admin, entryPage, location.page])
+  }, [page, record, disk, draft, recovery, typeChanged, conflict, error, saved, admin, entryPage, location.page])
 
   const body = disk?.values.body
   const mixed = !!disk?.newline && typeof body === 'string' && mixedEndings(body)

@@ -96,6 +96,13 @@ export function usePanel() {
   const returnFocus = useRef(false)
   const oldFocus = useRef<HTMLElement | null>(null)
 
+  // Site-owned Edit links live outside the editor's React tree.
+  useLayoutEffect(() => {
+    if (!frame || !buttons || dismissed) return
+    frame.setAttribute('data-aux-edit-buttons', '')
+    return () => frame.removeAttribute('data-aux-edit-buttons')
+  }, [buttons, dismissed])
+
   function animate(from: Keyframe, to: Keyframe, done?: () => void) {
     motion.current?.cancel()
     if (!frame || reduced.matches) {

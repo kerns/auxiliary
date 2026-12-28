@@ -1,8 +1,54 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFile, writeFile } from 'node:fs/promises'
+import { pathToFileURL } from 'node:url'
 import { chromium, webkit } from 'playwright'
 import { captureContext, install } from './site.mjs'
+
+test('Markdown source keeps its custom name without drawing a label inside the block editor', async t => {
+  delete process.env.AUXILIARY_DEV
+  let browser, server
+  t.after(async () => { await browser?.close(); await server?.close() })
+  const { root, file, createServer } = await install(t)
+  const { auxiliary } = await import(pathToFileURL(file('node_modules/vite-plugin-auxiliary/dist/index.js')))
+  await writeFile(file('index.html'), '<!doctype html><title>Notes</title>')
+  const label = 'Media and Notes'
+  const pages = {}
+  for (const name of ['standalone', 'grouped', 'plain', 'mixed']) {
+    const body = { type: 'markdown', label, blocks: name !== 'plain' }
+    pages['/' + name] = {
+      file: name + '.md', fields: { body },
+      ...(name === 'grouped' && { editor: { fields: [{ label: 'Article', fields: ['body'] }] } }),
+    }
+    await writeFile(file(name + '.md'), '---\n---\n' + (name === 'mixed' ? 'One\r\nTwo\n' : 'Notes\n'))
+  }
+  server = await createServer({
+    root, configFile: false, plugins: [auxiliary({ pages })], server: { port: 0 }, logLevel: 'error',
+  })
+  await server.listen()
+  browser = await (process.env.WEBKIT ? webkit : chromium).launch()
+  const page = await browser.newPage({ baseURL: server.resolvedUrls.local[0] })
+  page.setDefaultTimeout(5000)
+  const frame = page.frameLocator('iframe')
+  const button = name => frame.getByRole('button', { name, exact: true })
+  const source = frame.getByRole('textbox', { name: label, exact: true })
+  const height = () => frame.locator('[data-aux-field="body"] label').evaluate(el => el.getBoundingClientRect().height)
+  for (const path of ['/standalone', '/grouped']) {
+    await page.goto(path + '?aux_editor=panel')
+    await button('Markdown').click()
+    assert.equal(await source.inputValue(), 'Notes\n')
+    assert.ok(await height() <= 1, path + ' should not repeat the label below the mode switch')
+    await button('Expand ' + label).click()
+    await frame.getByRole('dialog', { name: label, exact: true }).waitFor()
+    await button('Done').click()
+    assert.equal(await source.inputValue(), 'Notes\n')
+  }
+  for (const path of ['/plain', '/mixed']) {
+    await page.goto(path + '?aux_editor=panel')
+    await source.waitFor()
+    assert.ok(await height() > 1, path + ' should retain its visible field label')
+  }
+})
 
 test('article blocks and Markdown share one draft and preserve the rest of the story', async (t) => {
   delete process.env.AUXILIARY_DEV

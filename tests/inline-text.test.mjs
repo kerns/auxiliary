@@ -37,3 +37,20 @@ test('inline readers agree on emphasis and visible words and never activate priv
     assert.equal(plainText(value), value)
   }
 })
+
+test('paragraphs need a long field and keep strict inline and literal fallbacks', () => {
+  const format = 'paragraphs'
+  const fields = { intro: { type: 'text', long: true, format } }
+  const [intro] = pageFields({ fields }).fields
+  assert.deepEqual(intro.described, { kind: 'text', long: true, format })
+  assert.ok(isDescribed(intro.described))
+  assert.ok(!isDescribed({ ...intro.described, from: 'entries' }))
+  assert.ok(!isDescribed({ kind: 'text', format }))
+  assert.throws(() => pageFields({ fields: { intro: { type: 'text', format } } }))
+  assert.equal(plainText('_Here_\n\n[Read more](/about)', format), 'Here\n\nRead more')
+  assert.equal(plainText('**First**\n\n[Next](javascript:alert)', format), 'First\n\nNext')
+  assert.equal(problem({ ...intro.described, required: true }, '&#x20;\n\n&#x20;'), 'Required')
+  for (const raw of ['_Here_\n\n# Heading', '**First**\n\nA\nB', 'a\r\n\r\n*b*', '_Here_\n\n<div>']) {
+    assert.equal(plainText(raw, format), raw)
+  }
+})

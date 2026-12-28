@@ -1,6 +1,6 @@
 ---
 name: auxiliary-component
-description: Use when moving an interactive component into an Auxiliary site, offering it in Add media, or deciding which placements share editable settings.
+description: Use when moving an interactive component into an Auxiliary site, offering it in Add media, supporting light and dark themes, or deciding which placements share editable settings.
 ---
 
 # Add a component
@@ -25,7 +25,17 @@ For example, merge this item into the catalog’s `sources` array.
 
 Use a still in the picker. Look for an existing poster or video cover first. For a new poster, capture the component in the site's own preview with public sample data. Wait for fonts, images and the intended state. Check the center crop at picker size. Save the approved still under `public/` and set `thumbnail` to its root-relative URL. The example expects `public/components/tide.webp`. Omit the optional key until the file exists. Never overwrite chosen artwork during a build.
 
-For [light and dark posters](../../README.md#light-and-dark-media), pair the thumbnails on the same source. Keep one live instance mounted when the site theme changes.
+## Follow the site theme
+
+Check the running component, the editor poster and each site placement separately.
+
+- **Live view.** Inherit the [site theme](../../README.md#site-theme) through `color-scheme` and site variables. If the component should blend into the page, keep its background transparent and inherit the text color. Leave an empty [background override](../../README.md#native-date-and-color-pickers) unset. Copying today's page color into content breaks inheritance when the palette changes. For canvas or script rendering, redraw in place when the resolved colors change, including after clearing a custom fill.
+- **Editor poster.** When appearances differ, capture both at the same size and state. Register [paired posters](../../README.md#light-and-dark-media) on one Live source. The pair supplies the contrast icon. For a component `pick`, return `{ id, label, poster: thumbnail, alternate }` from that source. Omit `image`. A component that follows the theme but has one poster still works and shows no switch.
+- **Site placement.** For a still, use `mediaForTheme(source, theme).thumbnail` from `vite-plugin-auxiliary/theme`. Keep the source ID for renderer lookup. If a tile uses a recording, keep that view in both themes unless the site provides separate recordings.
+
+Set the site theme opposite the system preference. Switch themes with the component running. Check that interaction state survives and the selected field, picker, library and site stills follow the site. Preview the other poster locally and confirm the selected ID and site theme stay unchanged.
+
+## Render a placement
 
 The site maps `tide` to a renderer. Keep executable code out of the catalog. For a new catalog, follow [Start without photos](../../README.md#start-without-photos). For an existing catalog, see [registration and CLI checks](../../README.md#register-a-live-component).
 

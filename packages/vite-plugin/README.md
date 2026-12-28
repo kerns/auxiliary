@@ -1,10 +1,37 @@
 # Auxiliary
 
-Your Vite site owns its design, behavior and content files. Auxiliary lets people and agents edit the same Markdown, JSON and MDX front matter. Stable IDs let the site reuse content and let Auxiliary track declared references across pages.
+Auxiliary is an agent-native, local-first CMS for Vite sites.
 
-Edit files directly, use the browser during development or run the optional CLI from the site root. Save writes to the working tree. Commit and publish separately.
+Pages, collections, entries and shared settings work much as they do in other modern content management systems. You’ll also find a block editor, live previews, validation and draft recovery.
 
-Choose your starting point. Use [one heading](#make-one-heading-editable) for one Vite page, [client navigation](skills/auxiliary/templates/start/README.md#client-navigation) for TanStack Router, [plain HTML sites](#plain-html-sites) for several HTML files, [SvelteKit](#sveltekit) or [TanStack Start](skills/auxiliary/templates/start/README.md) for server-rendered pages, or the [collection accordion](skills/auxiliary/templates/collection/README.md) to edit an existing list. For a photo picker, see [Make an existing photo editable](#make-an-existing-photo-editable).
+Where Auxiliary might differ is in the emphasis it places on agent experience (AX). In conversation with your coding agent, you can shape the editor’s layout and controls around almost any kind of content and adapt them as your content and needs change. Your agent uses the [CLI](CLI.md) to inspect your content and Auxiliary’s typed API to assemble existing controls or build new ones.
+
+That flexibility extends to what counts as editable content. Your agent can register a [live component](#register-a-live-component) from your site as a first-class media asset with its own data and editing controls. You can then choose it from the library just as you would an image or video. If its appearance changes between [light and dark modes](#light-and-dark-media), both previews belong to the same component. Auxiliary pairs images and colors in the same way, showing the version that matches the site’s current theme by default.
+
+Edit Markdown, JSON and MDX front matter directly, use the browser during development or run the CLI from the site root. Save writes to the working tree. Commit and publish separately.
+
+## Installation
+
+### Install with a coding agent (recommended)
+
+Open your site in your coding agent and paste this prompt. Replace the home page heading with whatever you want to edit first.
+
+> Check that this site uses Node.js 22.18+ and Vite ^8.3.8. Use the project’s package manager to install `vite-plugin-auxiliary@alpha` as a dev dependency if needed. Read `node_modules/vite-plugin-auxiliary/skills/auxiliary/SKILL.md` and run `./node_modules/.bin/aux init --json --actor agent`. Trace the home page heading to its source and make it editable with live preview. Preserve the existing text, markup and URL. Verify draft recovery, saving, direct file edits and a production build. Show me the diff.
+
+The [site skill](skills/auxiliary/SKILL.md) ships with the package. Your agent can read it directly without registering a skill.
+
+### Install manually
+
+Use Node.js 22.18+ and Vite `^8.3.8`. From the site root, run the following commands with your package manager.
+
+```sh
+npm install -D vite-plugin-auxiliary@alpha
+./node_modules/.bin/aux init
+```
+
+`init` is read-only. It reports what it finds at common paths. Check the existing Vite configuration before adding the plugin.
+
+Use [one heading](#make-one-heading-editable) for one Vite page, [client navigation](skills/auxiliary/templates/start/README.md#client-navigation) for TanStack Router, [plain HTML sites](#plain-html-sites) for several HTML files, [SvelteKit](#sveltekit) or [TanStack Start](skills/auxiliary/templates/start/README.md) for server-rendered pages, or the [collection accordion](skills/auxiliary/templates/collection/README.md) to edit an existing list. For a photo picker, see [Make an existing photo editable](#make-an-existing-photo-editable).
 
 Use the **Copy context** sparkle beside a record, section, expanded article block or media item to describe it to an agent. The list heading identifies the owning field. An entry row identifies the entry. In Media, the sparkle at the bottom left of a thumbnail copies the original’s context without selecting it. A placement identifies a particular use of an asset. Paste the result and add your request. The editor leaves draft text in the browser. See [group context and image previews](#group-context-and-image-previews) and [generate sharing cards](#generate-sharing-cards).
 
@@ -74,6 +101,19 @@ interface WindowEventMap {
 
 **How the editor fits.** The development panel and admin run in a same-origin iframe so their styles stay separate from the site. They share access to the page and trusted scripts can make edits. Keep the development server private. The plugin skips the editor in production.
 
+### Inline Edit links
+
+The site can place a development-only Edit link beside an entry. Use the site router to open the entry’s registered page with `aux_editor=panel`. Preserve existing query parameters and the fragment. Give the link an accessible name such as `Edit North Head` and keep it separate from the card’s main link.
+
+Auxiliary sets `data-aux-edit-buttons` on its iframe when **Show edit buttons** is on. Hide the links and any space reserved for them when the marker is absent. This includes **Hide all until reload** and routes without a mounted editor.
+
+```css
+.edit-link { display: none }
+:where(body:has(> iframe[data-aux-edit-buttons])) .edit-link { display: inline-flex }
+```
+
+Use the site’s theme for the link and `currentColor` for its icon. Check hover and keyboard focus inside the actual row in both themes. A row’s general link rule can override the label color while leaving the button background unchanged.
+
 ### Push and Overlay
 
 To offer **Push** on desktop, mark one stable, auto-width wrapper around the page, for example `<body data-aux-push>` on a site that already resets body margins. Choose a wrapper with no side margins, fixed width or `width: 100%`. Keep centered columns inside it. In JSX you can use `<body data-aux-push={import.meta.env.DEV ? "" : undefined}>`.
@@ -84,7 +124,11 @@ Close the panel and choose **Page → Push** or **Overlay** in the Auxiliary men
 
 Check both docks, resizing and navigation. Fixed elements and viewport breakpoints can ignore the narrower page. Use container queries where appropriate. For custom layouts, set `--aux-push: 1` on `:root` and consume `--aux-left` and `--aux-right` in site CSS with zero fallbacks. This takes precedence over the marker.
 
-Put the site's light or dark marker on `html` or `body` so Auxiliary can follow it. Paired colors and media open on the site's theme, even if you chose a different appearance for the editor. In standalone admin they follow the editor theme. The contrast button switches the current preview without changing the site theme. A sharing card and its crop start on the primary file because that’s the image the site publishes.
+### Site theme
+
+Use the site’s existing `data-theme="light"`, `data-theme="dark"`, `.light` or `.dark` on `body` or `html`. Auxiliary checks `body` first, then `html`. Without a marker it uses the body’s computed `color-scheme` if it resolves to `light` or `dark`, then falls back to the system preference.
+
+[Paired colors](#native-date-and-color-pickers) and [media](#light-and-dark-media) follow the site even when the editor uses a different appearance. Standalone admin follows the editor theme. The contrast button switches the local preview or active color field. A focused color input stays visible while you type. A sharing card and its crop start on the primary file because that’s the image the site publishes.
 
 ### Plain HTML sites
 
@@ -149,7 +193,11 @@ export default function App() {
 
 For [shared settings](#edit-settings-from-several-pages), pass the selected record key as `record` and read it with `useRecord(key)`. See the [complete route example](skills/auxiliary/templates/start/README.md).
 
-Outside the provider these hooks read saved data. For a single-file setup use `/` as its key. For a listing, `useContent()` returns `pages`, `records`, `links` and `saved`. Use `pages` to show the current page and its open entry. Sort on `saved` to keep cards still until the entry is saved. Check for a missing page when following a link.
+Outside the provider these hooks read saved data. For a single-file setup use `/` as its key. For a listing, `useContent()` returns `pages`, `records`, `links` and `saved`. Render cards and detail pages from `pages`. Sort on `saved` to keep cards still until the entry is saved. Check for a missing page when following a link.
+
+In the floating Auxiliary menu, **Preview** switches between **Drafts** and **Saved**. Drafts is the default. Edit a story and follow a client-side link back to its list. The card now shows the unsaved title. Saved shows the file version and leaves the form untouched. The choice lasts for the tab.
+
+Draft previews follow public entries and shared records in memory during client navigation. A full reload starts with saved content until you reopen a record and recover its draft. Private entries stay private. A custom listener for `auxiliary:preview` receives the chosen version of the active record in `detail.values`.
 
 The exported `routes` lists public page paths. Read it when matching a request. In development the reader replaces the array when it accepts updated pages. Use `useContent()` for reactive views. A router built once from `routes` still needs a reload to rebuild its route tree. Keep the site's navigation guard.
 
@@ -594,9 +642,11 @@ For a write, use the [revision flags](CLI.md) from the preview. The CLI edits ex
 
 ## Describe the fields
 
-`fields` is a list of names, or a description of each field: `text`, `switch`, `choice`, `list`, [`link`](#link-fields), `pick` and `markdown`, with `required` and `edit: false`. A described Markdown file may leave an optional key out of its front matter, hold text of several lines and hold lists. A JSON file takes descriptions of text, switches, choices, single links and picks for keys it already has. A `many` pick stores an array of strings. A list of names works as before, and `PageOptions` and `CollectionOptions` still type it. The described forms are `DescribedPageOptions` and `DescribedCollectionOptions`. Every described field is editable unless it says `edit: false`, and `editor.fields` arranges the controls. Put labels, options and `blocks` in the description. Each type, what a save changes and what the editor leaves alone are under **Describe the fields** in the repository's README, and in the packaged skill (`skills/auxiliary/SKILL.md`).
+`fields` is a list of names, or a description of each field: `text`, `switch`, `choice`, `list`, [`link`](#link-fields), `pick` and `markdown`, with `required` and `edit: false`. A described Markdown file may leave an optional key out of its front matter, hold text of several lines and hold lists. A JSON file takes descriptions of text, switches, choices, single links and picks for keys it already has. A `many` pick stores an array of strings. A list of names works as before, and `PageOptions` and `CollectionOptions` still type it. The described forms are `DescribedPageOptions` and `DescribedCollectionOptions`. Every described field is editable unless it says `edit: false`, and `editor.fields` arranges the controls. Put labels, options and `blocks` in the description. See the [site skill](skills/auxiliary/SKILL.md#choose-a-path) for examples of choosing a field and checking the saved file.
 
 For one featured entry, use a single `pick`. Return stable IDs and labels from the source, with an optional `poster` for a small thumbnail. The editor shows a searchable list with full titles and marks the current entry. If any entry has a poster, **List** and **Grid** switch the layout without changing the search or selection. A source that supplies `image` or a media `kind` uses the media grid.
+
+For a component with [light and dark posters](#light-and-dark-media), return its primary thumbnail as `poster` and forward `alternate` from the catalog. For example, return `{ id, label, poster: thumbnail, alternate }` from the source mapping. Omit `image` on these items. The contrast button previews the other appearance without changing the saved ID.
 
 ### Inline formatting
 
@@ -624,7 +674,13 @@ const description = plainText(story.intro)
 Inside a card that is already a link, `links={false}` keeps the link words and emphasis. For other frameworks, `parseInline(value)` from `vite-plugin-auxiliary/text` returns an array of `text` nodes with a `value`, `strong` and `emphasis` nodes with `children`, and `link` nodes with a `url` and `children`. Render values as text. Use `plainText` for descriptions, search and accessibility labels.
 
 - Literal destinations include HTTP(S), `mailto:`, `tel:`, paths starting with a single slash and local fragments. These addresses stay fixed when a route changes. Use [link fields](#link-fields) or [article links](#internal-links-in-markdown) for destinations that follow a record. The toolbar rejects reserved `/_ref` addresses. File and CLI edits still write ordinary public strings. For an otherwise supported link with a reserved or unsafe destination, the reader displays its words without an anchor. Never put private data in a public field.
-- Check all existing values and consumers before opting in. Plain text, including `wrap` or `long` by itself, keeps its old meaning. Multiple lines, block syntax, raw HTML and other unsupported Markdown stay editable as source and display literally. A multiline paste opens the source field. The usual one-line validation applies unless the field also allows `long: true`. Use a [Markdown body](#edit-commonmark-as-blocks) for several paragraphs or media.
+- Check all existing values and consumers before opting in. Plain text, including `wrap` or `long` by itself, keeps its old meaning. Multiple lines, block syntax, raw HTML and other unsupported Markdown stay editable as source and display literally. A multiline paste opens the source field. The usual one-line validation applies unless the field also allows `long: true`. For several paragraphs, see below.
+
+### Several paragraphs in one text field
+
+For an introduction with emphasis and links across several paragraphs, keep a single string. Set `{ type: 'text', long: true, format: 'paragraphs' }`. Enter starts a new paragraph. Each blank line separator (`\n\n`) divides the text into paragraphs. Unsupported syntax or a single line break within a paragraph opens the whole field as source. Use a Markdown body for headings, lists or media.
+
+In React, place `<Text value={page.intro} format="paragraphs" />` inside a `div`. It supplies the `p` elements. Style their spacing and links in the site. Other renderers can use `parseParagraphs(value)` from `vite-plugin-auxiliary/text`. It returns an array of inline node arrays. Use `plainText(value, 'paragraphs')` for descriptions.
 
 ### Native date and color pickers
 
@@ -933,7 +989,9 @@ const { src } = mediaForTheme(image, theme)
 const { thumbnail } = mediaForTheme(component, theme)
 ```
 
-Use the same helper on the site's video data to switch the video and poster together. Let a running component read the site theme without remounting it. Check a manual site override with the OS set to the other theme.
+The contrast icon indicates a pair of posters. Auxiliary reads the pair from the catalog and does not inspect the renderer. For a component picker, [forward both posters](#describe-the-fields) from the source. Keep using the original ID to mount the component. The helper returns the selected rendition, which can contain only `theme` and `thumbnail`.
+
+The site decides what each placement displays. A grid can keep playing one recording in both themes while the detail page renders an interactive component. If two recordings exist, use the same helper on the site’s video data to switch the video and poster together. For a live view, follow the [component skill](skills/auxiliary-component/SKILL.md#follow-the-site-theme).
 
 To attach or replace a file already in `public/` from Node, preview the change first.
 
@@ -1176,7 +1234,7 @@ Declare the field in the page config, then give the site a renderer for each ID.
 
 Use the [component skill](skills/auxiliary-component/SKILL.md) to move a component between sites, offer it in the picker or connect its settings.
 
-A live component is interactive media your site runs, such as a tide chart. Register it once with a stable ID. Its code, styles and internal assets can stay together in the site. The library accepts an optional still thumbnail. The site can render the same ID as an interactive card or a full view. See [live views](#offer-a-choice-of-live-views).
+A live component is interactive media your site runs, such as a tide chart. Register it once with a stable ID. Its code, styles and internal assets can stay together in the site. The library accepts an optional still thumbnail. The CLI’s `--thumbnail` sets the primary poster. Add a [light or dark alternate](#light-and-dark-media) to the same source when the component has two appearances. The site can render the same ID as an interactive card or a full view. See [live views](#offer-a-choice-of-live-views).
 
 Keep that ID across changes to the label, file path or framework. Pick a readable key once or generate a UUID once. Each placement gets its own unique key.
 

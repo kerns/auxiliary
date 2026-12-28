@@ -20,6 +20,7 @@ The site defines [pages, collections and entries](../README.md#pages-collections
 
 ## Saving and recovery
 
+- **Drafts** lets a development reader show an unsaved change wherever the same public entry or shared record appears during client navigation. **Saved** shows the file version and leaves the form and recovery copy intact. The site still decides membership, order and publication. See [preview across client navigation](plans/routing.md#preview-across-client-navigation).
 - A browser draft belongs to a project, record and base revision. It can contain unsaved changes to an already published entry. A private entry saved on disk has its own publication state.
 - Compare edits with the current source, patch only the intended ranges and preserve unknown fields, formatting and unrelated bytes. Use source positions for structured files. Serializing the entire document can lose comments or change numbers.
 - Coordinate cooperating writers, then recheck the revision before replacement. Direct edits can bypass locks. Surface conflicts and keep the author's work available.
@@ -30,6 +31,8 @@ The site defines [pages, collections and entries](../README.md#pages-collections
 Treat a library original, its metadata and each placement separately. A placement has its own identity and references a source. Captions, crops and focal points can vary by use. Folders organize the library independently of page layout. Check that the source still matches before applying a saved crop.
 
 A live component refers to a registered name. Its implementation, assets, views and rendering belong to the site. Keep executable code out of content. The [component skill](../packages/vite-plugin/skills/auxiliary-component/SKILL.md) explains how to distinguish shared settings from placement choices.
+
+Light and dark renditions of the same subject share one ID. A [poster pair](../packages/vite-plugin/README.md#light-and-dark-media) lets the editor preview both appearances. The site supplies the theme to the running component and decides whether each placement shows a still, a recording or the live view. Changing theme should preserve the selection and visitor interaction.
 
 ## Production boundary
 

@@ -129,7 +129,7 @@ test('shared settings survive navigation and story layout and order stay local t
   await checkAccent('rgb(248, 241, 223)', darkSun)
   await page.emulateMedia({ colorScheme: 'light' })
   await checkAccent('rgb(37, 177, 142)', lightSun)
-  await flipAccent.click()
+  await accent.waitFor()
   await frame.getByRole('button', { name: 'Clear color for Accent color · Light' }).click()
   await checkAccent('rgb(19, 51, 58)', lightSun)
   assert.equal(await readFile(settings, 'utf8'), before)
@@ -184,7 +184,8 @@ test('shared settings survive navigation and story layout and order stay local t
   assert.equal(await journal.getAttribute('href'), '/journal/?aux_editor=panel')
   await journal.click()
   await intro.waitFor()
-  await page.locator('footer').getByText('Original label').waitFor()
+  // Shared records continue to preview after leaving their form.
+  await page.locator('footer').getByText('Our magazine').waitFor()
   assert.ok(!new URL(page.url()).searchParams.has('aux_record'))
   await frame.getByRole('button', { name: 'Close editor' }).click()
   await page.getByRole('button', { name: 'Auxiliary menu' }).click()

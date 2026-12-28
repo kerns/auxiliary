@@ -6,6 +6,7 @@ import type { AgentContext } from './agentContext'
 import { ScopedContext } from './ContextButton'
 import { Button } from './Button'
 import { ChangeDot } from './ChangeDot'
+import type { PickItem } from '../src/picks'
 import { PreviewTheme } from './useSiteTheme'
 import { ColorMode } from './NativePicker'
 import { ContrastIcon } from './ContrastIcon'
@@ -99,10 +100,12 @@ export function AdminSection({
   onOpenChange: (open: boolean) => void
   disabled: boolean
   keepMounted?: boolean
-  entry?: { id: string; poster?: string }
+  entry?: PickItem
   tools?: ReactNode
   children: ReactNode
 }) {
+  const theme = useContext(PreviewTheme) ?? 'light'
+  const poster = entry?.alternate?.theme === theme ? entry.alternate.thumbnail : entry?.poster
   const panel = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const element = panel.current
@@ -130,7 +133,7 @@ export function AdminSection({
           disabled={disabled}
         >
           <span className="admin-label">
-            {entry?.poster && <img src={entry.poster} alt="" draggable={false} loading="lazy" />}
+            {poster && <img src={poster} alt="" draggable={false} loading="lazy" />}
             <span className="admin-title">{label}</span>
             {marker}
           </span>
@@ -161,8 +164,10 @@ function ColorPair({ session, controls, light, dark }: Props & { light: string; 
   const target = field === light || field === dark ? field : undefined
   const restoreFocus = useRef(false)
   // Pin a focused input so a theme change cannot hide work in progress.
-  const [choice, choose] = useState<{ target: typeof target; key: string }>()
-  if (choice && (!theme || choice.target !== target)) choose(undefined)
+  const pair = useRef<HTMLDivElement>(null)
+  const [choice, choose] = useState<{ target: typeof target; key: string; theme: typeof theme }>()
+  const editing = document.hasFocus() && pair.current?.contains(document.activeElement)
+  if (choice && (!theme || choice.target !== target || (choice.theme !== theme && !editing))) choose(undefined)
   const active = choice?.key ?? target ?? (theme === 'dark' ? dark : light)
   const { disk, values } = session
   if (!disk) return null
@@ -183,15 +188,15 @@ function ColorPair({ session, controls, light, dark }: Props & { light: string; 
       }}
       onClick={event => {
         restoreFocus.current = event.detail === 0
-        choose({ target, key: other })
+        choose({ target, key: other, theme })
       }}>
       <ContrastIcon next={next} />
     </Button>
   )
   return (
-    <div className="color-pair">
+    <div ref={pair} className="color-pair">
       {[light, dark].map(key => (
-        <div key={key} hidden={!both && key === other} onFocus={() => choose({ target, key })}>
+        <div key={key} hidden={!both && key === other} onFocus={() => choose({ target, key, theme })}>
           <ColorMode.Provider value={both || key === other ? null : { changed, toggle }}>
             {controls.get(key)}
           </ColorMode.Provider>

@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFile, writeFile } from 'node:fs/promises'
@@ -147,4 +148,60 @@ test('one inline introduction keeps its words in cards and descriptions and its 
   await button('Discard changes').click()
   await box.locator('strong').waitFor()
   assert.equal(await readFile(target, 'utf8'), saved)
+})
+
+test('a long introduction keeps paragraph boundaries and unchanged Markdown while adding a link', async t => {
+  delete process.env.AUXILIARY_DEV
+  const { root, file, createServer } = await install(t)
+  const { auxiliary } = await import(pathToFileURL(file('node_modules/vite-plugin-auxiliary/dist/index.js')))
+  const target = file('home.json')
+  const intro = 'An _old_ spelling.\n\nNext paragraph.'
+  await writeFile(target, JSON.stringify({ intro, extra: true }))
+  await writeFile(file('index.html'), '<!doctype html><html><body>Home</body></html>')
+  const fields = { intro: { type: 'text', label: 'Introduction', long: true, format: 'paragraphs' } }
+  const server = await createServer({
+    root, configFile: false, logLevel: 'error', server: { port: 0 },
+    plugins: [auxiliary({ pages: { '/': { file: 'home.json', fields } } })],
+  })
+  t.after(() => server.close())
+  await server.listen()
+  const browser = await (process.env.WEBKIT ? webkit : chromium).launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage({ baseURL: server.resolvedUrls.local[0] })
+  page.setDefaultTimeout(7500)
+  await page.goto('/?aux_editor=panel')
+  const frame = page.frameLocator('iframe')
+  const box = frame.getByRole('textbox', { name: 'Introduction', exact: true })
+  const button = name => frame.getByRole('button', { name, exact: true })
+  const save = frame.locator('button.save')
+  await box.locator('em').waitFor()
+  await box.focus()
+  await box.locator('p').last().evaluate(p => getSelection().collapse(p, p.childNodes.length))
+  await box.press('Enter')
+  await box.locator('p').nth(2).waitFor()
+  await box.pressSequentially('Read more.')
+  await box.locator('p').last().evaluate(p => getSelection().setBaseAndExtent(p.firstChild, 0, p.firstChild, 9))
+  await button('Link').click()
+  await frame.getByRole('textbox', { name: 'Link destination' }).fill('/about')
+  await button('Apply link').click()
+  await box.locator('a[href="/about"]').waitFor()
+  await save.click()
+  await button('Saved').waitFor()
+  const saved = { intro: intro + '\n\n[Read more](/about).', extra: true }
+  assert.deepEqual(JSON.parse(await readFile(target, 'utf8')), saved)
+  await page.reload()
+  await box.locator('a[href="/about"]').waitFor()
+  await box.focus()
+  await box.press('ControlOrMeta+a')
+  await button('Bold').waitFor()
+  await box.evaluate(el => {
+    const clipboardData = new DataTransfer()
+    clipboardData.setData('text/plain', 'New\n\nLast')
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
+  })
+  await box.locator('p').filter({ hasText: 'Last' }).waitFor()
+  assert.deepEqual(await box.locator('p').allTextContents(), ['New', 'Last'])
+  await box.press('ControlOrMeta+z')
+  await box.locator('a[href="/about"]').waitFor()
+  assert.ok(await save.isDisabled())
 })

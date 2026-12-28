@@ -41,10 +41,10 @@ export function validAlternateImage(item: Record<string, unknown>, wire = false)
     (!wire || (text(alt.revision) && /^[a-f0-9]{64}$/.test(alt.revision)))
 }
 
-export function validAlternatePoster(item: Record<string, unknown>) {
+export function validAlternatePoster(item: Record<string, unknown>, picture: (value: unknown) => boolean = localPicture) {
   const alt = item.alternate
   return alt === undefined || (object(alt) && (alt.theme === 'light' || alt.theme === 'dark') &&
-    localPicture(item.thumbnail) && localPicture(alt.thumbnail) && alt.thumbnail !== item.thumbnail &&
+    picture(item.thumbnail) && picture(alt.thumbnail) && alt.thumbnail !== item.thumbnail &&
     Object.keys(alt).every(k => k === 'theme' || k === 'thumbnail'))
 }
 

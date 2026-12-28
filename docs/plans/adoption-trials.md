@@ -10,7 +10,7 @@ Record the source revision, license, lockfile, package checksum, prompt and mode
 
 ## Give the agent one task
 
-Give each agent a fresh copy, the same package and a time limit. Adapt the [installation prompt](../../README.md#install-with-a-prompt) to one task. Name the exact fields or rows. Leave the choice of tools to the agent.
+Give each agent a fresh copy, the same package and a time limit. Adapt the [installation prompt](../../README.md#install-with-a-coding-agent-recommended) to one task. Name the exact fields or rows. Leave the choice of tools to the agent.
 
 - **First edit.** Let me edit the introduction on the home page, preview it before saving and see it after reloading. Show me where to change it directly.
 - **Resume setup.** Give another agent the result without the first agent’s notes. Repeat the request and compare all files. Expect an empty diff. Repeat with a missing binding and check that only the binding changes. Include a working text-only site with no reference or media declarations.

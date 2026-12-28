@@ -2,11 +2,15 @@ import type { JSONContent } from '@tiptap/core'
 import type { PhrasingContent, Root } from 'mdast'
 import { fromMarkdown } from 'mdast-util-from-markdown'
 
-import { readInline } from '../src/inline'
+import { readInline, readParagraphs } from '../src/inline'
 import { validLink } from '../src/link-address'
 export { validLink }
 
-export function readField(value: string) {
+export function readField(value: string, paragraphs = false) {
+  if (paragraphs) {
+    const parts = readParagraphs(value, true)
+    return parts && project(parts.map(children => ({ type: 'paragraph', children })), 'paragraph')
+  }
   const children = readInline(value, true)
   return children ? project([{ type: 'paragraph', children }], 'paragraph') : undefined
 }

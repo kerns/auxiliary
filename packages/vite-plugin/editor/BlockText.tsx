@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useEditor } from '@tiptap/react'
 import type { EditorView } from '@tiptap/pm/view'
-import type { Node } from '@tiptap/pm/model'
+import { Fragment, Slice, type Node } from '@tiptap/pm/model'
 import StarterKit from '@tiptap/starter-kit'
 import type { Paragraph, PhrasingContent } from 'mdast'
 import { fromMarkdown } from 'mdast-util-from-markdown'
@@ -10,6 +10,7 @@ import { Input } from './Input'
 import { FocusField } from './FocusField'
 import { FormattedText } from './FormattedText'
 import { LinkContext } from './LinkContext'
+import { paragraphBreak } from '../src/inline'
 import { validLink, read, readField } from './prose'
 import { reveal } from './blocksInsert'
 import type { Row } from './markdownRows'
@@ -35,7 +36,7 @@ const extensions = [
 
 // Keep the spelling of untouched paragraphs and their separators, even
 // when the paragraph being edited changes length or splits in two.
-function write(doc: Node, type: string, before: Node, original: string) {
+function write(doc: Node, type: string, before: Node, original: string, fieldParagraphs = false) {
   const paragraphs: Paragraph[] = []
   doc.forEach((paragraph) => {
     const children: PhrasingContent[] = []
@@ -55,8 +56,9 @@ function write(doc: Node, type: string, before: Node, original: string) {
     })
     paragraphs.push({ type: 'paragraph', children })
   })
-  if (type === 'paragraph' && before.childCount > 1) {
-    const parts = original.split(/(\n(?:[ \t]*\n)+)/)
+  if (type === 'paragraph' && (fieldParagraphs || before.childCount > 1)) {
+    // In a text field every pair of newlines counts, including trailing empty paragraphs.
+    const parts = fieldParagraphs ? original.split(paragraphBreak) : original.split(/(\n(?:[ \t]*\n)+)/)
     const delta = doc.childCount - before.childCount
     let prefix = 0
     while (prefix < Math.min(doc.childCount, before.childCount) && doc.child(prefix).eq(before.child(prefix)))
@@ -70,10 +72,11 @@ function write(doc: Node, type: string, before: Node, original: string) {
       const index = i >= doc.childCount - suffix ? i - delta : i
       const keep = i < prefix || i >= doc.childCount - suffix ||
         (!delta && doc.child(i).eq(before.child(i)))
+      if (fieldParagraphs) return keep ? parts[index] : toMarkdown(paragraph).slice(0, -1)
       const gap = i === 0 ? '' : (!delta || i <= prefix || i >= doc.childCount - suffix)
         ? parts[2 * index - 1] ?? '\n\n' : '\n\n'
       return gap + (keep ? parts[2 * index] : toMarkdown(paragraph).slice(0, -1))
-    }).join('')
+    }).join(fieldParagraphs ? paragraphBreak : '')
   }
   const blocks = type === 'blockquote' ? [{ type: 'blockquote', children: paragraphs } as const] : paragraphs
   return toMarkdown({ type: 'root', children: blocks }).slice(0, -1)
@@ -140,6 +143,7 @@ export default function BlockText(props: Props) {
 }
 
 type InlineProps = {
+  paragraphs: boolean
   label: string
   focusKey?: string | undefined
   value: string
@@ -149,9 +153,9 @@ type InlineProps = {
 
 // Keep the live editor through its own keystrokes, including undo. A discard,
 // recovery or changed file must start fresh, with no old selection or history.
-export function InlineField({ label, focusKey, value, change, fallback }: InlineProps) {
+export function InlineField({ paragraphs, label, focusKey, value, change, fallback }: InlineProps) {
   function open(value: string, revision: number, previous?: string) {
-    return { value, start: readField(value), revision, previous }
+    return { value, start: readField(value, paragraphs), revision, previous }
   }
   const [field, setField] = useState(() => open(value, 0))
   if (field.value !== value) {
@@ -176,6 +180,7 @@ export function InlineField({ label, focusKey, value, change, fallback }: Inline
         label={label}
         added={false}
         inline
+        paragraphs={paragraphs}
         focusKey={focusKey}
         start={field.start}
         change={(raw, _text, safe) => {
@@ -194,10 +199,12 @@ function Prose({
   change,
   start,
   inline = false,
+  paragraphs = false,
   focusKey,
 }: Omit<Props, 'fallback'> & {
   start: NonNullable<ReturnType<typeof read>>
   inline?: boolean
+  paragraphs?: boolean
   focusKey?: string | undefined
 }) {
   const [original] = useState(row.raw)
@@ -205,8 +212,17 @@ function Prose({
     if (!text) return
     const { doc, selection } = view.state
     if (inline && /[\r\n]/.test(text)) {
-      // Preserve blank lines and let the existing source field handle the edit.
-      const source = (part: Node) => part.textContent ? write(part, 'paragraph', doc, '') : ''
+      const lines = text.replace(/\r\n?/g, '\n').split(paragraphBreak)
+      if (paragraphs && lines.every(line => !line.includes('\n'))) {
+        // Paste plain words, retaining blank paragraphs and the surrounding marks.
+        const { schema, tr } = view.state
+        const blocks = lines.map(line => schema.node('paragraph', null, line ? schema.text(line) : undefined))
+        view.dispatch(tr.replaceRange(position ?? selection.from, position ?? selection.to,
+          new Slice(Fragment.fromArray(blocks), 1, 1)).scrollIntoView())
+        return
+      }
+      // Preserve unsupported line breaks in the source field.
+      const source = (part: Node) => part.childCount ? write(part, 'paragraph', doc, row.raw, paragraphs) : ''
       const left = source(doc.cut(0, position ?? selection.from))
       const right = source(doc.cut(position ?? selection.to))
       change(left + text.replace(/\r\n?/g, '\n') + right, '', false)
@@ -222,10 +238,10 @@ function Prose({
     enablePasteRules: false,
     editorProps: {
       attributes: { role: 'textbox', 'aria-label': label, 'aria-multiline': 'true', 'data-slot': 'input' },
-      handleKeyDown: (_view, event) => inline && !event.isComposing && event.key === 'Enter',
+      handleKeyDown: (_view, event) => inline && !paragraphs && !event.isComposing && event.key === 'Enter',
       handleDOMEvents: {
         beforeinput(_view, event) {
-          if (!inline || !['insertParagraph', 'insertLineBreak'].includes(event.inputType)) return false
+          if (!inline || paragraphs || !['insertParagraph', 'insertLineBreak'].includes(event.inputType)) return false
           event.preventDefault()
           return true
         },
@@ -252,8 +268,8 @@ function Prose({
     onUpdate({ editor }) {
       const { doc, schema } = editor.state
       const before = schema.nodeFromJSON(start)
-      const raw = doc.eq(before) ? original : write(doc, row.type, before, original)
-      const parsed = inline ? readField(raw) : read(raw, row.type)
+      const raw = doc.eq(before) ? original : write(doc, row.type, before, original, paragraphs)
+      const parsed = inline ? readField(raw, paragraphs) : read(raw, row.type)
       const safe = !!parsed && doc.eq(schema.nodeFromJSON(parsed))
       change(raw, doc.firstChild?.textContent ?? '', safe)
     },

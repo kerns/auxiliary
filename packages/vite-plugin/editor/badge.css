@@ -76,7 +76,7 @@
   height: 38px;
   border-radius: 12px;
 }
-.drafts {
+.drafts:not(:first-child) {
   border-top: 1px solid var(--border);
   padding-top: 8px;
 }
@@ -93,8 +93,11 @@
   text-overflow: ellipsis;
 }
 .settings {
-  border-block: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   padding: 4px 10px;
+}
+.settings:not(:first-child) {
+  border-top: 1px solid var(--border);
 }
 .row,
 .settings .toggle {

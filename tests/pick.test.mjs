@@ -182,7 +182,7 @@ test('a source is checked when it is read, and names itself when it is wrong', a
   const pictures = [
     { id: 'a', label: 'A', image: '/a.webp', folder: 'Trips', kind: 'Image', width: 10 },
     { id: 'b', image: 'https://cdn.example/b.webp' },
-    { id: 'c', poster: '/covers/c.svg', editPage: '/c' },
+    { id: 'c', poster: '/covers/c.svg', alternate: { theme: 'dark', thumbnail: '/dark.svg' }, editPage: '/c' },
     { id: 'd', editPage: '/d' },
   ]
   const { picks } = await readPicks({ pictures: async () => pictures }, rules)
@@ -191,7 +191,7 @@ test('a source is checked when it is read, and names itself when it is wrong', a
     pictures: [
       { id: 'a', label: 'A', image: '/a.webp', folder: 'Trips', kind: 'Image' },
       { id: 'b', image: 'https://cdn.example/b.webp' },
-      { id: 'c', poster: '/covers/c.svg', editPage: '/c' },
+      { id: 'c', poster: '/covers/c.svg', alternate: { theme: 'dark', thumbnail: '/dark.svg' }, editPage: '/c' },
       { id: 'd', editPage: '/d' },
     ],
   })
@@ -205,6 +205,15 @@ test('a source is checked when it is read, and names itself when it is wrong', a
     [{ id: 'a', image: 'data:image/svg+xml,<svg/>' }],
     [{ id: 'a', image: '//elsewhere.example/a.png' }],
     [{ id: 'a', poster: 'javascript:alert(1)' }],
+    [{ id: 'a', alternate: { theme: 'dark', thumbnail: '/dark.svg' } }],
+    ...[
+      { theme: 'light' },
+      { theme: 'auto', thumbnail: '/alt.svg' },
+      { theme: 'dark', thumbnail: '/same.svg' },
+      { theme: 'dark', thumbnail: 'javascript:alert(1)' },
+      { theme: 'dark', thumbnail: '//elsewhere.example/a.png' },
+      { theme: 'dark', thumbnail: '/alt.svg', private: true },
+    ].map(alternate => [{ id: 'a', poster: '/same.svg', alternate }]),
     [{ id: 'a', poster: '//elsewhere.example/a.png' }],
     [{ id: 'a', kind: 'Script' }],
     [{ id: 'a', label: 5 }],

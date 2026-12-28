@@ -90,7 +90,8 @@ export async function liveModule(
     `export ${accepts && multi ? 'let' : 'const'} routes = Object.keys(data.pages)`)
   if (accepts) {
     lines.push(await readFile(new URL('./live-view.js', import.meta.url), 'utf8'),
-      `const { view, update } = createLive(data, ${multi})`, 'if (import.meta.hot) {')
+      `const { view, update, dispose } = createLive(data, ${multi})`, 'if (import.meta.hot) {',
+      'import.meta.hot.dispose(dispose)')
     for (const [key, name] of sources) {
       if (!name) continue
       const value = name === 'page' ? "{'/': next.default}" : 'next.default'

@@ -450,6 +450,7 @@ export default function Editor({ session, layout, inline = false }: Props) {
       )
     const prose = key === 'body' && !!disk.newline
     const mixed = prose && session.mixed
+    const article = !described && blocks && prose && !mixed
     const lineBreak = session.multiline(key)
     const control = {
       value: prose ? current.replace(/\r\n/g, '\n') : current,
@@ -457,7 +458,7 @@ export default function Editor({ session, layout, inline = false }: Props) {
       readOnly: mixed || locked,
       autoComplete: 'off',
     }
-    const formatted = described?.kind === 'text' && described.format === 'inline'
+    const formatted = described?.kind === 'text' && described.format
     const textarea = (onValueChange = control.onValueChange, undo?: () => void) => (
       <FocusTextArea
         key="control"
@@ -490,7 +491,7 @@ export default function Editor({ session, layout, inline = false }: Props) {
     )
     const source = (
       <Field.Root key={key} data-slot="field" data-aux-field={key}>
-        <Field.Label className={blocks && !mixed && (!label || label === field.group?.label) ? 'sr-only' : undefined}>
+        <Field.Label className={article ? 'sr-only' : undefined}>
           {label ?? (prose ? 'Markdown' : key === 'title' ? 'Title' : key)}
           <InputChangeDot changed={changed} />
         </Field.Label>
@@ -498,6 +499,7 @@ export default function Editor({ session, layout, inline = false }: Props) {
         {formatted && !locked ? (
           <Suspense fallback={<span role="status">Loading editor…</span>}>
             <InlineField
+              paragraphs={formatted === 'paragraphs'}
               key={disk.id + ':' + key}
               label={name}
               focusKey={inline ? undefined : key}
@@ -529,7 +531,7 @@ export default function Editor({ session, layout, inline = false }: Props) {
       </Field.Root>
     )
     if (described) return noted(key, source)
-    if (blocks && prose && !mixed)
+    if (article)
       return (
         <ArticleField
           key={disk.id}

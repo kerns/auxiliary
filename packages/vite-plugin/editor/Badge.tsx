@@ -1,7 +1,7 @@
 import { pushLayout } from '../src/push'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { EyeOff, PanelLeft, PanelRight, Pencil, X } from 'lucide-react'
+import { EyeOff, PanelLeft, PanelRight, Pencil } from 'lucide-react'
 import { ChangeDot } from './ChangeDot'
 import { listAdmin } from './Admin'
 import { adminPath, useEditorLocation, recordLabels } from './location'
@@ -9,6 +9,7 @@ import { draftRoutes, type DraftPage } from './recovery'
 import { auxiliaryMark } from './mark'
 import { Button } from './Button'
 import { Toggle } from './Options'
+import { choosePreview, previewMode } from './preview'
 import { Segments } from './Segments'
 import { Disk } from './Disk'
 import { ContextButton } from './ContextButton'
@@ -82,6 +83,7 @@ export function Badge({ panel, theme, context, editLinks, dirty, draftPages, sta
     return node.attachShadow({ mode: 'open' })
   })
   usePointerFocus(root.host)
+  const [mode, setMode] = useState(previewMode)
   const [supportsPush, setSupportsPush] = useState(false)
   const { open, mobile, settings, configure, disk } = panel
   const { edge, offset, buttons, push } = settings
@@ -182,7 +184,14 @@ export function Badge({ panel, theme, context, editLinks, dirty, draftPages, sta
   return createPortal(
     <>
       <style>{css}</style>
-      <div className="rail">
+      <div
+        className="rail"
+        style={open && !panel.full
+          ? mobile
+            ? { bottom: 'calc(50% + var(--pad))' }
+            : { [settings.side]: `calc(${panel.width}px + var(--pad))` }
+          : undefined}
+      >
         <Disk
           ref={disk}
           edge={edge}
@@ -212,18 +221,19 @@ export function Badge({ panel, theme, context, editLinks, dirty, draftPages, sta
           }
         }}
       >
-        <Button
-          variant="ghost"
-          onClick={(event) => {
-            menu.current?.hidePopover()
-            if (open) panel.hide(event.detail === 0)
-            else panel.show()
-          }}
-        >
-          {open ? <X /> : <Pencil />}
-          {open ? 'Close editor' : 'Edit this page'}
-          <ChangeDot changed={dirty} />
-        </Button>
+        {!open && (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              menu.current?.hidePopover()
+              panel.show()
+            }}
+          >
+            <Pencil />
+            Edit this page
+            <ChangeDot changed={dirty} />
+          </Button>
+        )}
         {context && <ContextButton context={context} showLabel />}
         {drafts.length > 0 && (
           <div className="drafts" role="group" aria-label="Unsaved changes in this browser">
@@ -247,6 +257,19 @@ export function Badge({ panel, theme, context, editLinks, dirty, draftPages, sta
           </div>
         )}
         <div className="settings">
+          <div className="row">
+            Preview
+            <Segments
+              compact
+              label="Preview"
+              options={['Drafts', 'Saved'] as const}
+              value={mode}
+              onChange={(choice) => {
+                setMode(choice)
+                choosePreview(choice)
+              }}
+            />
+          </div>
           <Toggle label="Show edit buttons" value={buttons} onChange={(buttons) => configure({ buttons })} />
           {editLinks && <Toggle label="Show edit links" value={panel.links} onChange={panel.setLinks} />}
           {!mobile && (
