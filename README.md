@@ -2,9 +2,11 @@
 
 Auxiliary is an agent-native, local-first CMS that shapes an editing interface around your content through conversation with your coding agent. It works with React, Vue, Svelte, Solid and other frameworks that use Vite. It also supports plain HTML sites built with Vite.
 
-Pages, collections, entries and shared settings work much as they do in other modern content management systems. You’ll also find a block editor, live previews, validation and draft recovery.
+It covers the essentials of a modern CMS, including pages, collections, entries, shared settings, a block editor, media management, live previews, validation and draft recovery.
 
-Where Auxiliary might differ is in the emphasis it places on agent experience (AX). In conversation with your coding agent, you can shape the editor’s layout and controls around almost any kind of content and adapt them as your content and needs change. Your agent uses the [CLI](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/CLI.md) to inspect your content and Auxiliary’s typed API to assemble existing controls or build new ones.
+What distinguishes Auxiliary is its focus on agent experience (AX). Your agent can inspect content and check references with the [CLI](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/CLI.md), then use the typed API to arrange fields, adapt existing controls or build new ones as your needs change.
+
+![The Soundings home page in dark mode beside the Auxiliary media library, with illustrations, live components and video](docs/soundings/media.png)
 
 That flexibility extends to what counts as editable content. Your agent can register a [live component](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#register-a-live-component) from your site as a first-class media asset with its own data and editing controls. You can then choose it from the library just as you would an image or video. If its appearance changes between [light and dark modes](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#light-and-dark-media), both previews belong to the same component. Auxiliary pairs images and colors in the same way, showing the version that matches the site’s current theme by default.
 
@@ -73,6 +75,10 @@ export default function App() {
 
 Start the site’s Vite dev server and open `/?aux_editor=panel`. Change **Heading**. The page should update immediately and the file should stay unchanged. Reload at the same origin to recover the draft. Choose **Save**, inspect the file diff, then run the site’s production build.
 
+![An unsaved headline in the Auxiliary editor and the same headline on the Soundings story page](docs/soundings/preview.png)
+
+[Watch a headline change in Soundings (15 seconds)](https://github.com/kerns/auxiliary/releases/download/v0.0.0-alpha.7/headline.mp4)
+
 For other setups, see [Vue](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#vue), [Svelte and Solid](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#svelte-and-solid), [SvelteKit](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#sveltekit), [TanStack Start](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/skills/auxiliary/templates/start/README.md) and [plain HTML](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#plain-html-sites).
 
 ## Core concepts
@@ -82,6 +88,8 @@ Auxiliary stores content in the site project as Markdown and JSON. The Vite conf
 ### Pages, collections and entries
 
 A **page** stores choices for a route. A **collection** groups related files. Each **entry** is one independently editable item. The [Soundings cover](https://github.com/kerns/auxiliary/blob/main/examples/soundings/content/issue.json) stores `"lead": "North Head"`. That’s the stable ID of [one story](https://github.com/kerns/auxiliary/blob/main/examples/soundings/content/stories/north-head.md). Its headline can change without breaking the cover’s reference.
+
+![The Soundings cover story picker showing four illustrated entries from the Journal collection](docs/soundings/cover.png)
 
 The site controls routes, rendering and publication. Keep fixed choices in the template. Put a choice that varies by use, such as a photo crop, on that placement. Keep the original media reusable.
 
@@ -123,9 +131,9 @@ pnpm --filter soundings dev
 
 Open `/?aux_editor=panel` at the address Vite prints. In Journal, edit **The long way north**. Save the entry and check its headline on the cover, in Journal and on the story page.
 
-![A headline draft in the Soundings editor and its live preview](https://raw.githubusercontent.com/kerns/auxiliary/main/docs/soundings/preview.png)
-
-[15-second video](https://github.com/kerns/auxiliary/releases/download/v0.0.0-alpha.7/headline.mp4) · [Cover picker](https://raw.githubusercontent.com/kerns/auxiliary/main/docs/soundings/cover.png) · [Media library](https://raw.githubusercontent.com/kerns/auxiliary/main/docs/soundings/media.png) · [Phone editor](https://raw.githubusercontent.com/kerns/auxiliary/main/docs/soundings/phone.png)
+<p align="center">
+  <img src="docs/soundings/phone.png" width="300" alt="The Auxiliary editing sheet below the Soundings story preview on a phone">
+</p>
 
 In another terminal, start at the repository root. Inspect the same entry, find its declared uses and preview a change without writing.
 

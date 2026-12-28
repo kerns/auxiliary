@@ -1,10 +1,10 @@
 # Auxiliary
 
-Auxiliary is an agent-native, local-first CMS for Vite sites.
+Auxiliary is an agent-native, local-first CMS that shapes an editing interface around your content through conversation with your coding agent. It works with React, Vue, Svelte, Solid and other frameworks that use Vite. It also supports plain HTML sites built with Vite.
 
-Pages, collections, entries and shared settings work much as they do in other modern content management systems. You’ll also find a block editor, live previews, validation and draft recovery.
+It covers the essentials of a modern CMS, including pages, collections, entries, shared settings, a block editor, media management, live previews, validation and draft recovery.
 
-Where Auxiliary might differ is in the emphasis it places on agent experience (AX). In conversation with your coding agent, you can shape the editor’s layout and controls around almost any kind of content and adapt them as your content and needs change. Your agent uses the [CLI](CLI.md) to inspect your content and Auxiliary’s typed API to assemble existing controls or build new ones.
+What distinguishes Auxiliary is its focus on agent experience (AX). Your agent can inspect content and check references with the [CLI](CLI.md), then use the typed API to arrange fields, adapt existing controls or build new ones as your needs change.
 
 That flexibility extends to what counts as editable content. Your agent can register a [live component](#register-a-live-component) from your site as a first-class media asset with its own data and editing controls. You can then choose it from the library just as you would an image or video. If its appearance changes between [light and dark modes](#light-and-dark-media), both previews belong to the same component. Auxiliary pairs images and colors in the same way, showing the version that matches the site’s current theme by default.
 
