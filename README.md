@@ -12,11 +12,17 @@ Your site owns the layout, routes and publication rules. Auxiliary supplies a de
 
 ## Install with a prompt
 
-**Alpha preview.** Choose a [GitHub release](https://github.com/kerns/auxiliary/releases) and attach its Auxiliary ZIP to your coding agent in the site project. The ZIP contains the built plugin and checksums. GitHub’s automatic source downloads require a build.
+**Alpha preview.** Auxiliary requires Node 22.18+ and Vite ^8.3.8. In your site project, give your coding agent this prompt.
 
-> Install Auxiliary from the attached ZIP. Verify the checksum. Keep the verified tarball inside the site repository and install it as a development dependency. Read the bundled site skill and inspect the existing setup. Make the home page headline editable with live preview. Preserve the design and URLs. Check the preview on desktop and phone. Test draft recovery, saving, direct file edits and a production build after a clean install from the site alone. Show me the changed files. Leave committing and publishing to me.
+> Install `vite-plugin-auxiliary@alpha` as a development dependency using this project’s package manager. Read the bundled site skill and inspect the existing setup. Make the home page headline editable with live preview. Preserve the design and URLs. Check the preview on desktop and phone. Test draft recovery, saving, direct file edits and a production build after a clean install. Show me the changed files. Leave committing and publishing to me.
 
-Include the tarball in version control alongside the lockfile. Check that ignore rules allow the file. Follow the guide bundled with your version. This checkout targets **Node 22.18+ and Vite ^8.3.8**. For a manual setup, start with [one heading](packages/vite-plugin/README.md#make-one-heading-editable).
+For a manual setup, install [Auxiliary from npm](https://www.npmjs.com/package/vite-plugin-auxiliary) and follow [Make one heading editable](packages/vite-plugin/README.md#make-one-heading-editable).
+
+```sh
+npm install -D vite-plugin-auxiliary@alpha
+```
+
+You can also install the verified ZIP from a [GitHub release](https://github.com/kerns/auxiliary/releases). Follow the release instructions and keep the extracted tarball in version control alongside the lockfile.
 
 ## Try the magazine
 
