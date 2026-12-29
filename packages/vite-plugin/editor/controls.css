@@ -18,6 +18,7 @@
   --gutter: 20px;
   --control-height: 44px;
   --button-size: 32px;
+  --button-group-gap: 0px;
   --control-inset: calc((var(--control-height) - var(--button-size)) / 2);
   --control-end: calc(var(--control-height) / 2);
   --focus-ring: 2px solid var(--muted-foreground);
@@ -149,6 +150,13 @@ textarea[data-slot='input'] {
     position: static;
     clip-path: none;
   }
+}
+
+/* Shared action rows. Keep spacing between buttons independent of their own padding. */
+.button-group {
+  display: flex;
+  align-items: center;
+  column-gap: var(--button-group-gap);
 }
 
 /* shadcn Base Nova button dimensions and inline icon markers. */
@@ -409,7 +417,6 @@ legend .change-dot,
 
 /* Ghost buttons stay the same size as in the block editor. */
 .picker-row {
-  --action-gap: 4px;
   position: relative;
   min-width: 0;
 }
@@ -417,7 +424,7 @@ legend .change-dot,
   padding-inline-end: var(--control-height);
 }
 .picker-row:has(.picker-actions > :nth-child(2)) > [data-slot='input'] {
-  padding-inline-end: calc(var(--control-height) + var(--button-size) + var(--action-gap));
+  padding-inline-end: calc(var(--control-height) + var(--button-size) + var(--button-group-gap));
 }
 .color-input > [data-slot='input'] {
   padding-inline-start: var(--control-height);
@@ -429,8 +436,6 @@ legend .change-dot,
 }
 .picker-actions {
   inset-inline-end: var(--control-inset);
-  display: flex;
-  gap: var(--action-gap);
 }
 .picker-row > .native-picker {
   inset-inline-start: var(--control-inset);
@@ -475,18 +480,20 @@ legend .change-dot,
 }
 /* Touch Safari can require a direct tap on the real native input. */
 @media (pointer: coarse) {
-  .picker-row {
-    --action-gap: calc(2 * var(--control-inset));
-  }
-  .picker-actions > .button,
-  .entry-control > .button {
+  .picker-actions > .button {
     position: relative;
   }
-  .picker-actions > .button::after,
-  .entry-control > .button::after {
+  .picker-actions > .button::after {
     content: '';
     position: absolute;
     inset: calc(-1 * var(--control-inset) - 1px);
+  }
+  /* Expand into the field inset only. Adjacent actions must never share a tap. */
+  .picker-actions > .button:not(:last-child)::after {
+    inset-inline-end: -1px;
+  }
+  .picker-actions > .button:not(:first-child)::after {
+    inset-inline-start: -1px;
   }
   .native-picker > input {
     inset: calc(-1 * var(--control-inset));
@@ -495,4 +502,51 @@ legend .change-dot,
     pointer-events: auto;
     font-size: 16px;
   }
+  .picker-actions > .native-picker:not(:last-child) > input {
+    width: calc(var(--control-height) - var(--control-inset));
+  }
 }
+
+.site-panel {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+.slider-title, .slider-pair {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.slider-title { min-height: var(--button-size) }
+.slider-pair > input {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-height);
+  margin: 0;
+  accent-color: var(--foreground);
+  touch-action: pan-y;
+}
+.slider-pair > span { position: relative; width: 90px }
+.slider-pair [data-slot=input] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding-right: 30px;
+  appearance: textfield;
+}
+.slider-pair input::-webkit-inner-spin-button { appearance: none }
+.slider-pair small {
+  pointer-events: none;
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--muted-foreground);
+}
+.site-panel, .site-panel .group { grid-template-columns: minmax(0, 1fr) }
+.site-panel .segments .button { min-width: 0; padding-inline: 5px }
+.site-panel [data-slot=input] { font-weight: 400 }
+.site-panel .slider-pair input:invalid { border-color: var(--error) }

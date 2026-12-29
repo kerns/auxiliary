@@ -11,10 +11,11 @@
 .changes-dialog :is(.changes-title, .review-save) {
   display: flex;
   align-items: center;
-  gap: 8px;
+  row-gap: 8px;
   padding: 12px var(--pad);
 }
 .changes-dialog .changes-title {
+  column-gap: 8px;
   border-bottom: 1px solid var(--border);
   padding-right: 10px;
 }
@@ -29,8 +30,6 @@
   border-radius: 999px;
 }
 .changes-dialog .file-heading {
-  display: flex;
-  align-items: center;
   padding-inline-end: var(--pad);
 }
 .changes-dialog .file-bar {

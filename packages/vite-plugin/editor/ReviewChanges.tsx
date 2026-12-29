@@ -52,7 +52,7 @@ export function ReviewChanges({
               <X />
             </Button>
           </div>
-          <div className="file-heading">
+          <div className="file-heading button-group">
             <Button className="file-bar" variant="ghost" aria-expanded={expanded}
               title={path} onClick={() => expand(!expanded)}>
               <ChevronDown aria-hidden="true" />
@@ -69,7 +69,7 @@ export function ReviewChanges({
                 <div className="review-fields">{children(layout === 'Patch')}</div>
               </div>
             )}
-            <div className="review-save">
+            <div className="review-save button-group">
               {discard}
               {error && <StatusNote>{error}</StatusNote>}
               <SaveButton saving={saving} saved={false} disabled={disabled}

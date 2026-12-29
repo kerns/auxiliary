@@ -1,4 +1,5 @@
 import { operationFailure } from './errors.js'
+import { fallbackName } from './page-name.js'
 import { placements } from './placements.js'
 import { checkReferences, reserved, resolveReference, checkLinkField, checkLinks, linkIdentity, type Destinations } from './inline-links.js'
 import type { openCollections } from './collections.js'
@@ -28,10 +29,13 @@ import { operation, record, withCaller } from './log.js'
 const base = '/__auxiliary/ui/'
 const loopback = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
 export type EditorPage = {
+  panel?: import('./structured.js').PanelOptions
   store: Pick<ReturnType<typeof pageStore>, 'path' | 'id' | 'markdown' | 'read' | 'save'> & {
     pathId?: string
   }
   label?: string | undefined
+  /** The admin submenu that holds this record. */
+  menu?: string
   target?: string
   publishable?: boolean
   trashable?: boolean
@@ -294,7 +298,8 @@ export async function mountEditor(
             current: entry === current,
             fields,
             ...(path && { path }),
-            title: title || (route === '/' ? 'Home' : route.slice(route.lastIndexOf(':') + 1)),
+            ...(entry.menu && { menu: entry.menu }),
+            title: title || fallbackName(route),
             draft: !!entry.draft,
           })
         }
@@ -365,6 +370,17 @@ export async function mountEditor(
         } catch (error) {
           next(error)
         }
+        return
+      }
+      const panelKey = /^\/__auxiliary\/panels\/([a-zA-Z][\w-]*)\.js$/.exec(path)?.[1]
+      if (panelKey) {
+        const panel = site.current().pages.get('@' + panelKey)?.panel
+        if (!panel || req.method !== 'GET') return send(404)
+        try {
+          const { panelModule } = await import('./panel-module.js')
+          const code = await panelModule(server.config.root, panel.module)
+          res.writeHead(200, { 'Content-Type': 'text/javascript', 'Cross-Origin-Resource-Policy': 'same-origin' }).end(code)
+        } catch { send(500) }
         return
       }
       if (path.startsWith(base)) {
@@ -533,6 +549,8 @@ export async function mountEditor(
           )
             return send(422)
           return send(200, {
+            ...(opened && { panels: Array.from(pages).flatMap(([route, target]) =>
+              route?.startsWith('@') && target.panel?.pick ? [{ record: route.slice(1), ...target.panel.pick }] : []) }),
             id: store.id,
             entry: identityOf(page),
             ...(admin && { target: page.target ?? body.page, route: routes.get(page) }),

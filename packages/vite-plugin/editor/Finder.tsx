@@ -2,7 +2,7 @@ import { Combobox } from '@base-ui/react/combobox'
 import { Search, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from './Button'
-import { PagePath, frontPageLabel } from './PagePath'
+import { pageDetail, pageName } from '../src/page-name'
 import { Dialog } from './Dialog'
 import { Input } from './Input'
 import type { AdminRow } from '../src/protocol'
@@ -43,14 +43,14 @@ export default function Finder({
         open
         autoHighlight
         items={rows}
-        itemToStringLabel={(row) => row.title}
+        itemToStringLabel={(row) => pageName(row.route, row.title)}
         itemToStringValue={(row) => row.route}
         filter={(row, query) =>
           [
             section(row),
-            row.title,
+            pageName(row.route, row.title),
             row.path,
-            row.path === '/' ? frontPageLabel : '',
+            row.route === '/' ? row.title : '',
             row.draft ? 'Draft' : '',
             changes.has(row.route) ? 'Unsaved changes' : '',
           ]
@@ -87,7 +87,7 @@ export default function Finder({
                 >
                   <span className="finder-name">
                     {label(row)}
-                    {row.path && <small><PagePath path={row.path} /></small>}
+                    {row.path && <small>{pageDetail(row)}</small>}
                   </span>
                   <small>{changes.get(row.route) || section(row)}</small>
                 </Combobox.Item>

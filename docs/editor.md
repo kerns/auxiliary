@@ -6,7 +6,13 @@ Use one editing session as the author moves between the dock, mobile sheet and f
 
 The site chooses [one stable wrapper](../packages/vite-plugin/README.md#push-and-overlay) before mounting. Auxiliary owns the temporary margin. A global body rule could replace site margins, and forcing the site to maintain editor CSS makes redesigns fragile. Check for a single marker when docking and when opening the menu. A custom layout takes priority so it never reserves the width twice. Keep the prepaint reservation and the mounted panel in sync. Test a host with its own margin reset and a host that mounts after hydration.
 
+## Button groups
+
+Give a horizontal row of related actions the `button-group` class. [Shared controls](../packages/vite-plugin/editor/controls.css) set the alignment and `--button-group-gap`. Buttons meet edge to edge and keep their own padding. Use `row-gap` when actions wrap. Leave space between the group and any neighboring label or field. For touch, expand into free space above and below each button and test both sides of the boundary between actions.
+
 ## Controls on the page
+
+The sheet shows the page title as a plain heading while you type. Use **Find content** or admin for site-wide edits. On sites without admin, the toolbar opens the single shared record or offers a **Shared settings** menu for several. Pages and search keep the saved title and mark pending edits. The front page keeps its headline under **Front page**.
 
 The floating menu controls **Show edit buttons** and **Preview** independently. Hiding buttons leaves the current preview and draft intact. Choosing **Saved** leaves the form editable. Check both with the panel open and closed.
 

@@ -7,12 +7,6 @@
 .media-collection .sortable:empty {
   display: none;
 }
-.placement,
-.collection-bar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
 .placement {
   padding-block: 4px;
 }
@@ -49,7 +43,6 @@
 }
 .placement-dialog .collection-bar:last-child {
   justify-content: flex-end;
-  gap: 8px;
 }
 .collection-body {
   padding: 4px 14px 14px;

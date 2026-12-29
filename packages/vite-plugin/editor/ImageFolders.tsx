@@ -389,7 +389,7 @@ export function ImageFolders({
               </div>
             ))}
           </div>
-          <div className="actions">
+          <div className="actions button-group">
             <Button variant="outline" onClick={cancel}>
               Close
             </Button>
@@ -418,7 +418,7 @@ export function ImageFolders({
             }}
           />
           {folder.note}
-          <div className="actions">
+          <div className="actions button-group">
             <Button variant="outline" onClick={cancel}>
               Cancel
             </Button>
@@ -581,7 +581,7 @@ function TrashSelection({
           {ready && <small>Save to apply this change. Direct links will still work.</small>}
         </>
       )}
-      <div className="actions">
+      <div className="actions button-group">
         {!blocked && images && !!skipped.length && (
           <ContextButton
             context={removalContext(images, skipped, labels, draft)}
@@ -751,7 +751,7 @@ function EditFolder({
             }}
           />
           {next.note}
-          <div className="actions">
+          <div className="actions button-group">
             <Button
               aria-label="Delete folder"
               title={members ? 'Only empty folders can be deleted' : 'Delete folder'}

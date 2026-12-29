@@ -1,9 +1,3 @@
-.md-link,
-.md-bubble {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
 .md-bubble {
   position: absolute;
   background: var(--foreground);
@@ -20,11 +14,12 @@
 .md-link {
   padding: 6px;
   flex-wrap: wrap;
-  gap: 4px;
+  row-gap: 4px;
   border-top: 1px solid var(--border);
   margin-bottom: -42px;
 }
 .md-link input {
+  margin-inline-end: 4px;
   flex: 1;
   min-width: 90px;
 }

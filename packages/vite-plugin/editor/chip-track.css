@@ -14,10 +14,7 @@
 }
 
 .chip-row {
-  display: flex;
-  align-items: center;
   width: max-content;
-  gap: 6px;
   padding: 4px var(--chip-inset, 4px);
 }
 .chip-row > * {

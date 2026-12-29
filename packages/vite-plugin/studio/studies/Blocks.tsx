@@ -218,7 +218,7 @@ export default function Blocks() {
           data-expanded={active || undefined}
           data-off={!block.on || undefined}
         >
-          <div className="block-head">
+          <div className="block-head button-group">
             <button
               type="button"
               data-toggle={key}

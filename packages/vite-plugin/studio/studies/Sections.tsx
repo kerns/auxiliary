@@ -173,7 +173,7 @@ export default function Sections() {
     const active = open === id
     return (
       <div className="section-row" data-expanded={active || undefined}>
-        <div className="section-head">
+        <div className="section-head button-group">
           <button type="button" data-toggle={id} aria-expanded={active} onClick={() => toggle(id)}>
             {picture(item) && <Print index={item.image} />}
             <span>
@@ -191,7 +191,7 @@ export default function Sections() {
         {active && (
           <>
             <Form item={item} base={get(id, saved)} update={update} />
-            <div className="section-actions">
+            <div className="section-actions button-group">
               <Button variant="ghost" disabled={!dirty(id)} onClick={() => update(get(id, saved))}>
                 Discard
               </Button>

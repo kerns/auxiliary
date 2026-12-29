@@ -53,7 +53,7 @@ A thumbnail identifies a component in the picker. A view controls how one placem
 
 Ask which uses should change together when ownership is unclear. Keep a shared setting in one [record](../auxiliary/SKILL.md#scaffold-component-settings), a page or entry choice in its own file, and transient visitor state in the component. Use the site’s existing reader. A direct import of a whole source file can expose private fields.
 
-Use [supported fields](../../README.md#describe-the-fields). For a [full-screen list](../../README.md#expand-a-list), set `expandable: true` on its entry in `editor.fields`. The shipped editor has no public mount for custom control panels or arbitrary nested JSON. Preserve existing controls and report the gap. Keep draft recovery and Save in Auxiliary. Avoid importing editor internals or adding a second writer.
+Use [supported fields](../../README.md#describe-the-fields). For a [full-screen list](../../README.md#expand-a-list), set `expandable: true` on its entry in `editor.fields`. For structured JSON that needs its own controls, use a trusted development-only [site panel](../../README.md#edit-structured-json-with-a-site-panel). Validate and project only public editable keys, preserve stable row IDs and test source diffs after reordering. Keep draft recovery and Save in Auxiliary. Avoid importing editor internals or adding a second writer.
 
 ## Verify the requested change
 

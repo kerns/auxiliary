@@ -406,11 +406,13 @@ The site decides which entries can appear and how to render them. If Home always
 
 ## Site administration
 
+When a page has an editable heading, declare its existing `title` field and use that value in the site template and [title format](#add-a-shared-setting). Pages and search show saved titles beside the path. The sheet follows the current draft. For an untitled fixed page the editor makes the path readable, so `/field-notes` appears as **Field notes**. The editor calls `/` **Front page** and keeps its headline searchable. Changing a title leaves fixed paths and link labels alone.
+
 Set `admin: true` alongside `pages` to reserve `/admin` during development, or use a custom path such as `admin: '/desk'`. Only enable it on an unused path. The plugin checks fixed pages, collection routes and files at startup. Check client routes and custom middleware yourself. The editor currently requires Vite base `/`. Keep the development server private.
 
 A collection can expose selected records with no public page. For example, declare `routeFields: ['slug', 'publication']`, return a path or `'list'` only for published records, and add `draft: ({ data }) => data.publication === 'draft'`. Return false from this predicate for public entries. With publication controls enabled it must agree with the state on every entry. It receives the permanent ID and the same read-only metadata as the route function. Return false for trashed and other hidden records. Each editable record still needs editor fields. An editable `title` supplies the list label when present.
 
-- The horizontal bar lists Pages, collections and shared records. On a narrow screen, swipe to reveal more sections. Collection badges count their editable items. The **Media** count excludes saved Trash. **Unsaved** counts records with edits in this browser. Open one row at a time and choose its title again to collapse it.
+- The horizontal bar lists Pages, collections and shared records. Give shared records the same `menu`, such as `menu: 'Components'`, to group them in one submenu. On a narrow screen, swipe to reveal more sections. Collection badges count their editable items. The **Media** count excludes saved Trash. **Unsaved** counts records with edits in this browser. Open one row at a time and choose its title again to collapse it.
 - Choose **Unsaved** in the editor footer to compare this file. **Discard** in the editor or the review asks for confirmation and names the file. Confirming clears only this draft and its browser recovery copy. Closing the review keeps your edits. **Unified** shows changes by field. **Patch** numbers lines within each changed field. In admin, open **Unsaved → Review changes** to work through available edits. **Save and continue** writes just the displayed file, then opens the next review. Edits in another tab and captions awaiting **Apply** still need attention separately.
 - In the page editor, **Auxiliary** opens the current record in admin. Choose **Find content** or press Ctrl K or ⌘ K in either view. Search by title, path, section, Draft or Unsaved changes. Use the arrow keys and Enter to open a result. Search uses the site's editable pages, collection routes and shared records. It works without a router or a separate menu configuration. In the sheet, search stays inside the panel. Selecting a page follows its registered path and keeps the editor open. Shared records open over the current page. Items without a public route or sheet editor open in admin. Searching from admin keeps you there. Escape cancels. In formatted text, the link shortcut takes priority.
 - **Inbox** appears with a media library and `photoImport`. Choose or drop one supported image to review it in the tab. Cancel leaves the files alone. **Add image** uses the existing library import. The library itself still imports drops immediately. Inbox has no persistent queue or private storage.
@@ -555,11 +557,52 @@ To offer **Delete**, use `publication: { draft: 'private', trash: 'archived' }` 
 
 With Vite, accept updates for each imported `virtual:aux/entries`, `virtual:aux/pages`, `virtual:aux/links` and `virtual:aux/records` module to update open views. A host without accepting importers or with a fixed client route table may need a fresh visit. Restart Vite after changing membership or routes by hand. If a change could not be confirmed, check the file and restart before retrying.
 
+## Edit structured JSON with a site panel
+
+This experimental option is for one shared JSON object with its own controls. Register the trusted module in the site's Vite configuration. Keep the module out of visitor imports. For example, a lighting editor could use this record inside the development `records` map.
+
+```ts
+lighting: {
+  file: 'content/lighting.json',
+  label: 'Lighting',
+  fields: ['document'],
+  editor: { field: 'document' },
+  panel: {
+    module: 'src/editor/Lighting.tsx',
+    project(input: unknown) {
+      if (!input || typeof input !== 'object' || !('intensity' in input) ||
+          typeof input.intensity !== 'number' || !(input.intensity >= 0 && input.intensity <= 100))
+        throw Error('Expected a light intensity from 0 to 100')
+      return { intensity: input.intensity }
+    },
+  },
+},
+```
+
+The module default-exports a React component. Its controls use the editor's React runtime. Group adjacent actions in a `<div className="button-group">` so they use the editor’s spacing and alignment. Keep styles scoped to the panel. Use a single bundled module without asset imports. Reload after changing the module.
+
+```tsx
+import type { PanelProps } from 'vite-plugin-auxiliary/panel'
+
+export default function Lighting({ ui: { Slider }, value, onChange }: PanelProps) {
+  if (!value || typeof value !== 'object' || !('intensity' in value) ||
+      typeof value.intensity !== 'number') return <p>Check the lighting settings</p>
+  return <Slider label="Intensity" min={0} max={100} step={1} unit="%"
+    value={value.intensity} onChange={intensity => onChange({ intensity })} />
+}
+```
+
+- The site validates the full object and returns only the editable public keys in a consistent order. Keep nesting, values, object IDs and array order intact. No filtering, renaming or defaults. Sort the keys of any map that gains and loses keys, such as amounts by year, so clearing and setting one again still matches the file. Omit private keys and settings the panel should leave alone. Arrays of objects need unique stable string `id` values. Rows move within one array. Removing a row removes its contents, including any extra properties.
+- Call `onChange` with the complete projected model. Auxiliary preserves other source ranges and unexposed properties on retained rows. The model is one draft and conflict unit. Keep the encoded save request under 64 KiB. Direct file edits still work. The CLI does not load the site projection.
+- In development the record's `document` is a JSON string. Decode, narrow and pass it to the live renderer. Keep production independent by registering the record only during serve and projecting the saved file in your build. A production record would expose its projection in the shared records module.
+- Add `pick: { from: 'components', id: 'lamp' }` inside `panel` to put an Edit Lighting pencil in a matching single pick. The shared record also appears in search. Save and Discard belong to Auxiliary.
+- Use `ui.Sortable` for collapsed rows and pass its grip through unchanged. Use `ui.Section` for collapsible fields. See the installed `PanelProps` declaration for all controls.
+
 ## Edit settings from several pages
 
 In a site with a `pages` map, add a `records` map alongside it. Each record has a label, a file, a list of public fields and an optional editor. For example, `records: { site: { label: 'Site settings', file: 'content/site.json', fields: ['footerLabel'], editor: { fields: ['footerLabel'] } } }`. Register each file once.
 
-Import `records` from `virtual:aux/records` and use `records.site.footerLabel` in the site. Open **Site settings** in admin, use **Find content** in the sheet, or add `aux_record=site` to the development URL. Without admin, a single shared record keeps its shortcut in the sheet header. The record has one browser draft across pages and no public route.
+Import `records` from `virtual:aux/records` and use `records.site.footerLabel` in the site. Open **Site settings** in admin, use **Find content** in the sheet, or add `aux_record=site` to the development URL. Without admin, the toolbar opens a single shared record directly or lists several under **Shared settings**. The record has one browser draft across pages and no public route.
 
 ### Group context and image previews
 

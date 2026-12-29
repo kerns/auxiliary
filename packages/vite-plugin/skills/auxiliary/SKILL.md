@@ -98,7 +98,7 @@ records: {
 
 In React, read `useRecord('chart').caption` inside the provider. In a custom integration, import `records` from `virtual:aux/records` and render `records.chart.caption`. For [live preview](../../README.md#make-one-heading-editable), use `detail.values.caption` only when `detail.record === 'chart'`. Keep the site's renderer and interactions. Expose only public fields. A direct import of the whole JSON file can put private notes in the visitor bundle.
 
-Use the installed [field types](../../README.md#describe-the-fields). Arbitrary nested JSON and mounting a custom panel are outside this interface. Preserve existing controls and report any gap. Keep browser recovery and Save with Auxiliary. A shared record has no independent Publish action.
+Use the installed [field types](../../README.md#describe-the-fields). For structured JSON that needs its own controls, use a trusted development-only [site panel](../../README.md#edit-structured-json-with-a-site-panel). Validate and project only public editable keys, preserve stable row IDs and test source diffs after reordering. Keep browser recovery and Save with Auxiliary. A shared record has no independent Publish action.
 
 On a disposable copy, open `?aux_editor=panel&aux_record=chart` on the first page. Edit, reload before Save and verify recovery with the file unchanged. Save once, check the exact file diff and open the second page. Verify private fields are absent from the build. For an agent preview, run `node_modules/.bin/aux set content/chart.json caption "Rain by month" --dry-run --json --actor agent`. The file CLI cannot see browser drafts or Vite-only rules.
 

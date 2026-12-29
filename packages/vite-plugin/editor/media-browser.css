@@ -211,12 +211,12 @@
   padding-block: 6px;
   margin-block: -6px;
 }
-.folder-toolbar .media-tools,
-.folder-toolbar .image-bar {
+.folder-toolbar .media-tools {
   flex-wrap: nowrap;
   gap: 4px;
 }
 .folder-toolbar .image-bar {
+  flex-wrap: nowrap;
   flex: none;
 }
 @container browser (max-width: 375px) {
@@ -242,7 +242,6 @@
   z-index: 4;
   display: flex;
   align-items: center;
-  gap: 4px;
   margin-inline: auto;
   width: max-content;
   max-width: calc(100% - 24px);
@@ -270,7 +269,6 @@
   width: min(358px, 100% - 20px);
   display: grid;
   grid-template-columns: 1.2fr repeat(3, 1fr);
-  gap: 3px;
   border-radius: 17px;
 }
 .toolbar-actions > [role='status'],

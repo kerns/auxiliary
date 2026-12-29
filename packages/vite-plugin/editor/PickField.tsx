@@ -23,6 +23,8 @@ type Props = {
   changed: boolean
   disabled: boolean
   onChange: (value: string) => void
+  /** A control for the chosen item, kept apart from changing or clearing it. */
+  action?: ReactNode
 }
 
 let serial = 0
@@ -53,7 +55,7 @@ const choices = (items: readonly PickItem[]): MediaItem[] => items.map(item => (
 }))
 
 // A single entry has no staging step. Keep the search anchored to its field.
-function EntryPick({ label, rule, value, items, disabled, onChange }: Props & { items: readonly PickItem[] }) {
+function EntryPick({ label, rule, value, items, disabled, onChange, action }: Props & { items: readonly PickItem[] }) {
   const anchor = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const container = useRef<HTMLElement | null>(null)
@@ -68,7 +70,7 @@ function EntryPick({ label, rule, value, items, disabled, onChange }: Props & { 
   const clearable = value && !rule.required && !disabled
   return (
     <Popover.Root open={opening !== undefined} onOpenChange={open => setOpening(open ? value : undefined)}>
-      <div className="entry-control" ref={anchor}>
+      <div className="entry-control button-group" ref={anchor}>
         <Popover.Trigger
           className="entry-trigger"
           ref={(node: HTMLButtonElement | null) => {
@@ -83,9 +85,10 @@ function EntryPick({ label, rule, value, items, disabled, onChange }: Props & { 
           {value && <span>{title}{gone && <small> Not in the library</small>}</span>}
           {!clearable && !disabled && <ChevronDown size={16} aria-hidden="true" />}
         </Popover.Trigger>
+        {action}
         {item?.alternate && preview.toggle(value, title)}
         {clearable && (
-          <Button size="icon" variant="ghost" aria-label={'Remove ' + title} onClick={() => {
+          <Button size="icon" variant="ghost" className="touch-target" aria-label={'Remove ' + title} onClick={() => {
             setOpening(undefined)
             onChange('')
             trigger.current?.focus({ preventScroll: true })
@@ -135,7 +138,7 @@ export default function PickField(props: Props) {
   )
 }
 
-function LibraryPick({ label, rule, value, items, disabled, onChange }: Props) {
+function LibraryPick({ label, rule, value, items, disabled, onChange, action }: Props) {
   const many = rule.kind === 'list'
   const strict = many ? listRows(value, rule) : undefined
   const refs = many ? (strict ?? []).filter((row) => typeof row === 'string') : value ? [value] : []
@@ -200,7 +203,7 @@ function LibraryPick({ label, rule, value, items, disabled, onChange }: Props) {
     // Only a library that was read can say an ID is not in it.
     const gone = !item && items !== undefined
     return (
-      <div className="placement" data-pick={key}>
+      <div className="placement button-group" data-pick={key}>
         {grip}
         <button
           type="button"
@@ -215,6 +218,7 @@ function LibraryPick({ label, rule, value, items, disabled, onChange }: Props) {
             {gone && <small> Not in the library</small>}
           </span>
         </button>
+        {!many && action}
         {item?.alternate && preview.toggle(id, title)}
         {!frozen && (many || !rule.required) && (
           <Button variant="ghost" size="icon" aria-label={'Remove ' + title} onClick={() => remove(key)}>
@@ -313,7 +317,7 @@ export function Picker({
         if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault()
       }}
     >
-      <div className="collection-bar">
+      <div className="collection-bar button-group">
         <strong className="media-text" title={label}>
           {label}
         </strong>
@@ -336,7 +340,7 @@ export function Picker({
         />
       </div>
       {multiple && (
-        <div className="collection-bar">
+        <div className="collection-bar button-group">
           <Button variant="ghost" onClick={close}>
             Cancel
           </Button>

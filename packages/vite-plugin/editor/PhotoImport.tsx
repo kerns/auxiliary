@@ -433,7 +433,7 @@ export function PhotoImport({
             </div>
           </div>
           {(error || reason) && <StatusNote>{error || reason}</StatusNote>}
-          <div className="actions">
+          <div className="actions button-group">
             <Button data-dialog-focus disabled={busy} variant="outline" onClick={cancel}>Cancel</Button>
             <Button disabled={busy || !!reason} onClick={() => add(picked.file, picked.to)}>
               {busy ? 'Adding…' : 'Add image'}

@@ -15,7 +15,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--action-gap);
+  gap: 4px;
   padding-inline-end: var(--control-inset);
   cursor: pointer;
 }
@@ -40,9 +40,8 @@
   gap: 12px;
 }
 .link-actions {
-  display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  row-gap: 6px;
 }
 .link-actions > :last-child {
   margin-inline-start: auto;

@@ -111,7 +111,7 @@ export function FrameEditor({
   }
   return (
     <div className="framing" style={{ '--original': width / height } as CSSProperties}>
-      <div className="frame-tools">
+      <div className="frame-tools button-group">
         <ScrollingSegments
           label="Aspect ratio"
           options={Object.keys(sizes) as Ratio[]}
@@ -188,7 +188,7 @@ export function FrameEditor({
       </div>
       {(!w || !h) && <span role="alert">Enlarge the crop to include at least one pixel</span>}
       {onSave && (
-        <div className="frame-actions">
+        <div className="frame-actions button-group">
           <Button className="touch-target" variant="ghost" onClick={onCancel}>
             Cancel
           </Button>

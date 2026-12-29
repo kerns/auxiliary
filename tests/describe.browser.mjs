@@ -379,7 +379,16 @@ test('native pickers keep raw spelling and each color keeps its own draft and fo
     assert.equal(first.height, 32)
     assert.equal(first.y - field.y, 6)
     assert.ok(Math.abs(field.x + field.width - end.x - end.width - 6) < 1)
-    if (clear) assert.ok(first.x + first.width < end.x)
+    if (clear) {
+      assert.equal(first.x + first.width, end.x, 'buttons meet without a spacer')
+      await clear.scrollIntoViewIfNeeded()
+      assert.ok(await clear.evaluate(button => {
+        const { left, top, height } = button.getBoundingClientRect()
+        const previous = button.previousElementSibling
+        const at = x => document.elementFromPoint(x, top + height / 2)
+        return previous.contains(at(left - 1)) && button.contains(at(left + 1))
+      }), 'the native picker and clear each own their side of the seam')
+    }
     const column = await input.evaluate(el => el.closest('[data-width]').getBoundingClientRect().width)
     assert.ok(Math.abs(field.width - column) < 1, 'the picker fills its column')
   }

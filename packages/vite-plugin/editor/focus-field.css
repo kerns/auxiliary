@@ -67,13 +67,11 @@
 
 .focus-bar {
   flex: none;
-  display: flex;
-  align-items: center;
-  gap: 4px;
   padding: max(10px, env(safe-area-inset-top)) 14px 10px var(--gutter);
   border-bottom: 1px solid var(--border);
 }
 .focus-bar strong {
+  margin-inline-end: 4px;
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -81,9 +79,6 @@
   white-space: nowrap;
   font-size: 14px;
   font-weight: 550;
-}
-.focus-bar > .button:last-child {
-  margin-inline-start: 6px;
 }
 .focus-bar [aria-disabled='true'] {
   opacity: 0.5;

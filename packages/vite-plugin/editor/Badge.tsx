@@ -1,4 +1,5 @@
 import { pushLayout } from '../src/push'
+import { fallbackName } from '../src/page-name'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { EyeOff, PanelLeft, PanelRight, Pencil } from 'lucide-react'
@@ -59,11 +60,9 @@ function SiteIcon() {
   )
 }
 
-function pageName(route: string) {
-  if (route.startsWith(':')) return route.slice(route.indexOf(':', 1) + 1)
+function draftName(route: string) {
   if (route.startsWith('@')) return recordLabels.get(route.slice(1)) ?? route.slice(1)
-  const name = route.split('/').pop()?.replace(/[-_]/g, ' ') || 'Home'
-  return name.charAt(0).toUpperCase() + name.slice(1)
+  return fallbackName(route)
 }
 
 type Props = {
@@ -250,7 +249,7 @@ export function Badge({ panel, theme, context, editLinks, dirty, draftPages, sta
                 }}
               >
                 <ChangeDot changed />
-                <span className="draft-name">{current ? 'This page' : pageName(route)}</span>
+                <span className="draft-name">{current ? 'This page' : draftName(route)}</span>
                 {status && <small>{status}</small>}
               </Button>
             ))}

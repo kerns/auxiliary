@@ -28,7 +28,7 @@ export function MediaActions({
     { to: trashDrop, label: 'Delete', title: 'Delete', icon: Trash2, ref: deleteButton },
   ]
   return (
-    <div className="media-dock toolbar-actions" role="group" aria-label="Media actions" data-drag={!!drag || undefined}>
+    <div className="media-dock toolbar-actions button-group" role="group" aria-label="Media actions" data-drag={!!drag || undefined}>
       {drag ? (
         <span role="status"><Images />{count} selected</span>
       ) : (

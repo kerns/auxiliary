@@ -46,7 +46,7 @@ export default function Sequence() {
           value={items}
           onChange={change}
         />
-        <div className="collection-bar">
+        <div className="collection-bar button-group">
           <Button
             variant="ghost"
             disabled={!previous}

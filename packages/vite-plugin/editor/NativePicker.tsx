@@ -68,9 +68,9 @@ export function NativePicker({ kind, label, value, required, readOnly, onValueCh
   return (
     <div className={color ? 'picker-row color-input' : 'picker-row'}>
       {color && picker}
-      <Input ref={text} value={value} onValueChange={onValueChange} readOnly={readOnly} autoComplete="off"
+      <Input ref={text} aria-label={label} value={value} onValueChange={onValueChange} readOnly={readOnly} autoComplete="off"
         placeholder={color ? (required ? 'Hex or HSL' : 'Default') : 'YYYY-MM-DD'} />
-      <span className="picker-actions">
+      <span className="picker-actions button-group">
         {color ? mode?.toggle : picker}
         {!required && value !== '' && !readOnly && (
           <Button variant="ghost" size="icon" aria-label={clear} title={clear}

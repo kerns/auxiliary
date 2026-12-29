@@ -49,7 +49,7 @@ export function isPublicationPreview(v: unknown): v is PublicationPreview {
   return object(v) && (v.route === null || text(v.route)) && (v.token === null || hash(v.token)) && isImpact(v)
 }
 
-export type AdminRow = LocatedPage & { trashRevision?: string; trashable?: boolean; publishable?: boolean; impact?: boolean; title: string; draft: boolean; path?: string; count?: number }
+export type AdminRow = LocatedPage & { trashRevision?: string; trashable?: boolean; publishable?: boolean; impact?: boolean; title: string; draft: boolean; path?: string; menu?: string; count?: number }
 function draftPage(page: Record<string, unknown>) {
   return hash(page.id) && text(page.route) && typeof page.current === 'boolean' &&
     array(page.fields) && page.fields.every(text)
@@ -72,12 +72,14 @@ export function isAdminList(v: unknown): v is AdminRow[] {
         (item.impact === undefined || typeof item.impact === 'boolean') &&
         typeof item.draft === 'boolean' &&
         (item.path === undefined || text(item.path)) &&
+        (item.menu === undefined || text(item.menu)) &&
         (item.count === undefined ||
           (typeof item.count === 'number' && Number.isSafeInteger(item.count) && item.count >= 0)),
     )
   )
 }
 export type RecordState = {
+  panels?: { record: string; from: string; id: string }[]
   links?: Destinations | undefined
   entry?: EntryIdentity | undefined
   target?: string | undefined
@@ -195,6 +197,8 @@ export function isRecordState(v: unknown): v is RecordState {
   const keys = v.fields.flatMap(f => object(f) && text(f.key) ? [f.key] : [])
   const fields = v.values
   return (
+    (v.panels === undefined || (array(v.panels) && v.panels.every(p =>
+      object(p) && text(p.record) && text(p.from) && text(p.id)))) &&
     validEntry(v.entry) &&
     (v.target === undefined || text(v.target)) &&
     (v.route === undefined || text(v.route)) &&
@@ -211,6 +215,8 @@ export function isRecordState(v: unknown): v is RecordState {
       (f: unknown): f is ResolvedField =>
         object(f) &&
         text(f.key) &&
+        (f.panel === undefined || (text(f.panel) && /^[a-zA-Z][\w-]*$/.test(f.panel) &&
+          f.key === 'document' && keys.length === 1 && text(fields[f.key]))) &&
         Object.hasOwn(fields, f.key) &&
         (f.label === undefined || text(f.label)) &&
         (f.choices === undefined || (Array.isArray(f.choices) && f.choices.every(text))) &&

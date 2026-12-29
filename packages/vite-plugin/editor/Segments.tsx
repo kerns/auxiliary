@@ -4,6 +4,7 @@ import { Button } from './Button'
 export function Segments<T extends string>({
   label,
   options,
+  optionLabel,
   compact,
   disabled,
   icons,
@@ -13,6 +14,7 @@ export function Segments<T extends string>({
 }: {
   label: string
   options: readonly T[]
+  optionLabel?(key: T): string
   compact?: boolean
   disabled?: T | undefined
   roving?: boolean
@@ -70,7 +72,7 @@ export function Segments<T extends string>({
           tabIndex={roving && choice !== value ? -1 : undefined}
           onClick={() => onChange(choice)}
         >
-          {icons?.[choice] ?? choice}
+          {icons?.[choice] ?? optionLabel?.(choice) ?? choice}
         </Button>
       ))}
     </div>

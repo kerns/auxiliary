@@ -12,14 +12,8 @@
   gap: 12px;
   align-items: center;
 }
-.frame-tools,
-.frame-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
 .frame-tools .scrolling-segments {
+  margin-inline-end: 8px;
   flex: 1;
 }
 .frame-tools > .button[aria-pressed='true'] {

@@ -5,9 +5,7 @@
   gap: 10px;
 }
 .image-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  row-gap: 6px;
   flex-wrap: wrap;
 }
 .image-bar[data-empty] {
@@ -19,6 +17,7 @@
 }
 .image-bar strong {
   margin-inline-end: auto;
+  padding-inline-end: 6px;
 }
 .image-field > .framed {
   width: min(100%, calc(40dvh * var(--ratio)));
@@ -40,6 +39,9 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
+}
+.media-heading > .button-group:empty {
+  display: none;
 }
 .media-details,
 .media-info {

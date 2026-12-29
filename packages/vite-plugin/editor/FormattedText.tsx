@@ -98,7 +98,7 @@ export function FormattedText({
         <BubbleMenu
           editor={editor}
           pluginKey="writing-menu"
-          className="md-bubble"
+          className="md-bubble button-group"
           role="group"
           aria-label="Format selection"
           updateDelay={0}

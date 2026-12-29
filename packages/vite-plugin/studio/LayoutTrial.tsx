@@ -39,7 +39,7 @@ function LayoutTrial() {
       session={session}
       layout={(controls) => (
         <>
-          <div className="trial-actions">
+          <div className="trial-actions button-group">
             <small>{arranging ? 'Layout lasts until reload' : 'Save writes to sample.md'}</small>
             {reason && <small className="trial-reason">{reason}</small>}
             {arranging && (

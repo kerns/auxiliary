@@ -162,7 +162,7 @@ export function MediaCollection({
           const target = href && (reserved(href) ? resolveReference(href, links)?.href ?? 'Unavailable destination' : href)
           const label = view ? title(item) + ' · ' + view.label : title(item)
           return (
-            <div className="placement">
+            <div className="placement button-group">
               {grip}
               <button
                 type="button"
@@ -322,7 +322,7 @@ function Chooser({
         if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault()
       }}
     >
-      <div className="collection-bar">
+      <div className="collection-bar button-group">
         {admin && action.type === 'text' && editing && source ? (
           <div className="admin-use">
             <span className="media-thumb">{thumbnail(source, editing.frame, preview.themeFor(source.id))}</span>
@@ -373,7 +373,7 @@ function Chooser({
             Replace {source?.label ?? editing?.ref} with {replacement.label}? This clears any custom caption, alt text, crop or view.
             {editing?.destination && ' The destination stays the same.'}
           </div>
-          <div className="collection-bar">
+          <div className="collection-bar button-group">
             <Button variant="ghost" onClick={() => confirm(undefined)}>
               Cancel
             </Button>
@@ -430,7 +430,7 @@ function Chooser({
             </PickerImport>
           </div>
           {multiple && (
-            <div className="collection-bar">
+            <div className="collection-bar button-group">
               <Button variant="ghost" disabled={uploading} onClick={close}>
                 Cancel
               </Button>
@@ -549,12 +549,14 @@ function PlacementText({
             {linked && <p>Saved destination · {item.destination ?? 'None'}</p>}
             <p>Saved caption · {item.caption ?? entry.caption ?? 'None'}</p>
             <p>Saved alt text · {item.alt ?? 'None'}</p>
-            <Button variant="outline" onClick={() => accept(record.revision)}>
-              Keep my edit
-            </Button>
-            <Button variant="ghost" onClick={close}>
-              Use saved version
-            </Button>
+            <div className="button-group conflict-actions">
+              <Button variant="outline" onClick={() => accept(record.revision)}>
+                Keep my edit
+              </Button>
+              <Button variant="ghost" onClick={close}>
+                Use saved version
+              </Button>
+            </div>
           </div>
         )}
         {linked && (
@@ -629,7 +631,7 @@ function PlacementText({
           </Button>
         )}
       </div>
-      <div className="collection-bar">
+      <div className="collection-bar button-group">
         <Button variant="ghost" onClick={close}>
           Cancel
         </Button>

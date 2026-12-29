@@ -21,6 +21,7 @@ type Props = {
 
 export function Section({
   label,
+  heading,
   changed = false,
   required = false,
   reveal,
@@ -32,6 +33,7 @@ export function Section({
   children,
 }: {
   label: string
+  heading?: ReactNode
   changed?: boolean
   required?: boolean
   reveal?: URL | undefined
@@ -76,7 +78,7 @@ export function Section({
     <Collapsible.Root className="field-section" open={open} onOpenChange={setOpen}>
       <header className="section-bar">
         <Collapsible.Trigger className="field-heading" disabled={required}>
-          {label}
+          {heading ?? label}
           {marker}
           {!required && <ChevronDown size={16} aria-hidden="true" />}
         </Collapsible.Trigger>

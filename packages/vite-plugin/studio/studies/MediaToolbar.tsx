@@ -129,7 +129,7 @@ export default function MediaToolbar() {
                   value={name} onValueChange={rename} maxLength={80} />
                 {folder.note}
               </>}
-              <div className="actions">
+              <div className="actions button-group">
                 <Button variant="outline" onClick={close}>Cancel</Button>
                 <Button type="submit" disabled={panel === newFolderDrop && !folder.value}>
                   {panel === newFolderDrop ? 'Create folder' : 'Delete'}

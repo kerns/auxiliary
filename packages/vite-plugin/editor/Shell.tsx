@@ -1,4 +1,5 @@
-import { useAdmin, AdminLink, AdminContext } from './Admin'
+import { useAdmin, AdminLink, AdminContext, RecordMenu } from './Admin'
+import { pageName } from '../src/page-name'
 import { ScrollArea } from '@base-ui/react/scroll-area'
 import { createPortal } from 'react-dom'
 import {
@@ -10,7 +11,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react'
-import { ChevronDown, Maximize2, Minimize2, Images, Settings2, X } from 'lucide-react'
+import { Maximize2, Minimize2, Images, Settings2, X } from 'lucide-react'
 import type { DraftPage } from './recovery'
 import { Badge } from './Badge'
 import { EditAction, EditButtons } from './EditAction'
@@ -42,7 +43,7 @@ function RecordHeading({
   return (
     <BackHeading
       label={title ? 'Back to page · ' + title : 'Back to page'}
-      destination={title || 'Page'}
+      destination={title.startsWith(recordLabels.get(record) + ' · ') ? 'Page' : title || 'Page'}
       disabled={disabled}
       onClick={back}
     >
@@ -56,7 +57,7 @@ const LibrarySlot = createContext<HTMLDivElement | null>(null)
 // Only the live library has a page heading. Other layouts keep their toolbar.
 export function LibraryActions({ children, inert }: { children: ReactNode; inert: boolean }) {
   const slot = useContext(LibrarySlot)
-  const actions = <div className="image-bar" inert={inert}>{children}</div>
+  const actions = <div className="image-bar button-group" inert={inert}>{children}</div>
   return slot ? createPortal(actions, slot) : actions
 }
 
@@ -69,6 +70,7 @@ export function FooterAction({ children }: { children: ReactNode }) {
 
 type ShellProps = {
   children: ReactNode
+  title?: string | undefined
   context?: AgentContext | undefined
   dirty: boolean
   draftPages?: DraftPage[] | undefined
@@ -82,6 +84,7 @@ type ShellProps = {
 
 export function Shell({
   children,
+  title,
   context,
   dirty,
   draftPages,
@@ -151,34 +154,21 @@ export function Shell({
       {list?.entryMenu}
       {apart}
       <div className="footer-slot" ref={setFooter} />
-      <div className="actions">{typeof actions === 'function' ? actions(list?.publish) : actions}</div>
+      <div className="actions button-group">{typeof actions === 'function' ? actions(list?.publish) : actions}</div>
     </footer>
   )
   // Keep the site preview and editing session alive without changing the URL or preferences.
   if (panel.dismissed) return <EditButtons value={false}>{preview?.(panel.show, false)}</EditButtons>
-  const records = [...recordLabels].filter(([key]) => key !== library)
-  const single = !adminPath && records.length === 1 ? records[0] : undefined
+  // Admin and Find content already provide site-wide navigation.
+  const records = adminPath ? [] : [...recordLabels].filter(([key]) => key !== library)
+  const single = records.length === 1 ? records[0] : undefined
   const selectRecord = (key: string) => setView(full ? 'full' : 'panel', undefined, { record: key })
+  const heading = page && !record ? pageName(page, title) : undefined
   // Leave the sheet header stable while editing a shared record.
   const recordNav = record ? (
     <RecordHeading record={record} disabled={stayOnPage} back={() => selectRecord('')} />
-  ) : records.length > 1 ? (
-    <span className="record-picker" onPointerDown={(event) => event.stopPropagation()}>
-      <select
-        aria-label="Editing"
-        value=""
-        disabled={stayOnPage}
-        onChange={(event) => selectRecord(event.target.value)}
-      >
-        <option value="">This page</option>
-        {records.map(([key, label]) => (
-          <option key={key} value={key}>
-            {label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown size={16} aria-hidden="true" />
-    </span>
+  ) : heading ? (
+    <h2 className="page-heading current-name" title={heading}>{heading}</h2>
   ) : null
   const expandLabel = full ? 'Exit full screen' : 'Full screen'
   const content = (
@@ -274,7 +264,7 @@ export function Shell({
               />
             )}
             {adminPath ? <AdminLink /> : (recordNav ?? <strong>Auxiliary</strong>)}
-            <nav onMouseDown={(e) => e.preventDefault()}>
+            <nav className="button-group" onMouseDown={(e) => e.preventDefault()}>
               {navigation?.trigger}
               {library && (
                 <Button
@@ -288,6 +278,11 @@ export function Shell({
                 >
                   <Images />
                 </Button>
+              )}
+              {records.length > 1 && (
+                <RecordMenu title="Shared settings" icon={<Settings2 />}
+                  rows={records.map(([route, title]) => ({ route, title }))}
+                  current={record ?? ''} disabled={stayOnPage} choose={selectRecord} />
               )}
               {single && (
                 <Button

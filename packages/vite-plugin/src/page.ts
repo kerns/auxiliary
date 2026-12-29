@@ -33,11 +33,12 @@ export function pageStore(
   selection: readonly string[] | { publication: string },
   described?: Rules,
   fixed?: ReadonlySet<string>,
+  project?: import('./structured.js').PanelOptions['project'],
 ) {
   // Only the collection's publication workflow opens this single-field store.
   const publication = 'publication' in selection ? selection.publication : undefined
   const fields = 'publication' in selection ? [selection.publication] : selection
-  const { path, format, checkFile, read } = sourceFile(root, file, fields, described)
+  const { path, format, checkFile, read } = sourceFile(root, file, fields, described, project)
   const referencesFor = (changes: Values) => checkReferences(root, path, changes, publication)
 
   function checkTarget() {
@@ -106,7 +107,7 @@ export function pageStore(
     const rules = await imageRules(root)
     const media = mediaKey(rules?.collections, path)
     const optional = optionalFields(rules, path)
-    const { field, text, bom, tree, newline, others } = decode(bytes, format, media, optional, described)
+    const { field, text, bom, tree, newline, others } = decode(bytes, format, media, optional, described, project)
     if (format === '.md') hiddenBlocks(String(changes.body ?? field('body').value))
     const additions: string[] = []
     const cleared = new Set<number>()
@@ -200,7 +201,7 @@ export function pageStore(
       boundary = edit.from
     }
     const content = bom + result
-    const next = decode(Buffer.from(content), format, media, optional, described)
+    const next = decode(Buffer.from(content), format, media, optional, described, project)
     const changed = new Set(entries.map(([key]) => key))
     if (
       entries.some(([key, value]) => !sameValue(described?.get(key), next.field(key).value, value)) ||
@@ -322,7 +323,7 @@ export function pageStore(
       operation(root, 'check', path, async () => {
         checkTarget()
         await checkFile()
-        const { field, revision } = decode(await readFile(file), format, ...(await shape()), described)
+        const { field, revision } = decode(await readFile(file), format, ...(await shape()), described, project)
         for (const key of fields) {
           const missing = fieldProblem(key, field(key), described?.get(key))
           if (missing) throw Error(missing)

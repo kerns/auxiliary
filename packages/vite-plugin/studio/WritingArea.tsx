@@ -224,7 +224,7 @@ export default function WritingArea({ value, change, changed }: Props) {
         )}
         <div ref={mount} />
         {position && link === null && (
-          <div className="md-bubble" role="group" aria-label="Format selection" style={position}>
+          <div className="md-bubble button-group" role="group" aria-label="Format selection" style={position}>
             {command('Bold', (e) => format(e, 'bold'), <Bold />, !markable)}
             {command('Italic', (e) => format(e, 'italic'), <Italic />, !markable)}
             {command('List', list, <List />)}

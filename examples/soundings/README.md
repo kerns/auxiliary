@@ -78,13 +78,15 @@ Select words in a paragraph or quote, choose **Link** and search by title. Selec
 
 ## Admin
 
+Open `/journal/?aux_editor=panel` and change **Title** in a disposable copy. The heading and browser tab follow the draft. The navigation link stays **Journal**. Save and find the new title in **Pages**. The cover appears as **Front page** with the saved **Masthead** underneath. Search for either name.
+
 Open `/journal/?aux_editor=panel` and choose **Auxiliary**. In **Pages**, find Journal, Coast and Islands. In **Stories**, open **The long way north** and scroll through the article. Its title and Save stay in reach. Choose the title to collapse it. Try **Outer harbor** under Stories. It lives alongside the published stories in [outer-harbor.md](content/stories/outer-harbor.md) and has no public page. Editing it adds a dot beside its Draft badge. Save updates the Markdown file. Press Ctrl K or ⌘ K, type “Site settings” and press Enter. Expand **Open Graph** and choose **Replace** to browse the image library. Return to the journal with **Return to page**.
 
 Choose **Appears in** on **The long way north**. The cover requires North Head. Coast selects it and Journal remembers its position even when sorting by date. Compare the dialog with `./node_modules/.bin/aux refs stories "North Head" --json` in an installed copy. [The declaration](auxiliary.refs.json) also checks internal links in About and all story bodies, including private drafts. The CLI reports saved references. The editor also checks the Journal and Islands lists for automatic membership. Publish Outer harbor on a disposable copy to see both in **Appears in** without changing either list. Media and unsaved edits are outside this check. The site reads each story’s `state` to decide whether it has a public address. A duplicate starts in `draft`.
 
 ## Shared settings
 
-Toggle **Site settings** in the editor header, or open `/?aux_editor=panel&aux_record=site`. The button stays pressed while settings are open. Click it again or use the back arrow to return to the page.
+Choose **Find content** in the sheet and search for **Site settings**, or open `/?aux_editor=panel&aux_record=site`. Use the back arrow to return to the page.
 
 Try changing the footer link and reloading before saving. Follow Journal. The editor now follows the page. Reopen settings to resume the draft. Discard asks for confirmation. If the browser cannot store a draft, save or discard before leaving.
 

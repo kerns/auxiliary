@@ -58,6 +58,7 @@ export type EditorGroup = GroupOptions & { fields: readonly (string | EditorFiel
 
 // Only the editor needs grouping. File operations always address individual keys.
 export type ResolvedField = FieldOptions & {
+  panel?: string
   blocks?: boolean
   width?: Width
   group?: { index: number } & GroupOptions

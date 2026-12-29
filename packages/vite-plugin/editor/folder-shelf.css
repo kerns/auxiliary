@@ -9,7 +9,6 @@
   margin-block: -8px;
 }
 .folder-shelf .chip-row {
-  gap: 8px;
   padding: 8px 0;
 }
 .folder-shelf .chip-row button[data-drop] {

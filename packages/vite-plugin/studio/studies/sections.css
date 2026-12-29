@@ -29,9 +29,6 @@
 }
 .section-head,
 .section-actions {
-  display: flex;
-  align-items: center;
-  gap: 2px;
   position: relative;
   background: var(--muted);
   padding: 0 12px;

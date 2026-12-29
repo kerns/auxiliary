@@ -24,7 +24,7 @@ export function ConfirmAction({ label, question, description, variant = 'ghost',
         <Dialog title={question} descriptionId={description ? detail : undefined} alert cancel={() => setOpen(false)}>
           <strong>{question}</strong>
           {description && <p id={detail}>{description}</p>}
-          <div className="actions">
+          <div className="actions button-group">
             <Button data-dialog-focus variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>

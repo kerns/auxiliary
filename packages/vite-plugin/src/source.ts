@@ -1,4 +1,5 @@
 export { Conflict } from './errors.js'
+import { structured, type PanelOptions } from './structured.js'
 import { folderKey, readFolders } from './folders.js'
 import { parseJson } from './json.js'
 import { placements, rejectDuplicates } from './placements.js'
@@ -158,6 +159,7 @@ export function decode(
   media?: string,
   optional?: ReadonlySet<string>,
   rules?: Rules,
+  project?: PanelOptions['project'],
 ) {
   const raw = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
   const bom = raw.startsWith('\uFEFF') ? '\uFEFF' : ''
@@ -174,6 +176,11 @@ export function decode(
       : { ...markdownFields(text, rules), tree: undefined }
   return {
     field(key: string) {
+      if (project) {
+        if (key !== 'document' || !source.tree) throw Error('Expected a structured JSON record')
+        const target: Target = structured(text, source.tree, project)
+        return target
+      }
       const target = source.field(key)
       if (optional?.has(key) && target.problem) throw Error(target.problem)
       return target
@@ -218,7 +225,7 @@ export function projectFile(root: string, file: string) {
   return { path: path.split(sep).join('/'), checkFile }
 }
 
-export function sourceFile(root: string, file: string, fields: readonly string[], rules?: Rules) {
+export function sourceFile(root: string, file: string, fields: readonly string[], rules?: Rules, project?: PanelOptions['project']) {
   const format = extname(file).toLowerCase()
   if (!['.json', '.md', '.mdx'].includes(format)) throw Error('Choose a .json, .md or .mdx page')
   // An MDX body can contain executable code. Leave it entirely to its host.
@@ -237,7 +244,7 @@ export function sourceFile(root: string, file: string, fields: readonly string[]
 
   async function read(media?: string, optional?: ReadonlySet<string>) {
     await checkFile()
-    const source = decode(await readFile(file), format, media, optional, rules)
+    const source = decode(await readFile(file), format, media, optional, rules, project)
     const values: [string, Value][] = []
     const locked: Record<string, string> = {}
     const problems: string[] = []

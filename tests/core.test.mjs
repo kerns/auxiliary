@@ -33,7 +33,7 @@ test('strict types and the core writer boundary apply to new modules', async () 
   const readers = new Set(['readFile', 'lstat', 'readdir', 'readlink', 'realpath', 'existsSync', 'realpathSync'])
   const adapters = ['src/cli.ts', 'src/cli-help.ts', 'src/index.ts', 'src/server.ts']
   const manifest = JSON.parse(await readFile(join(pkg, 'package.json'), 'utf8'))
-  assert.deepEqual(Object.keys(manifest.exports).sort(), ['.', './files', './media', './react', './text', './theme'])
+  assert.deepEqual(Object.keys(manifest.exports).sort(), ['.', './files', './media', './panel', './react', './text', './theme'])
   assert.equal(manifest.peerDependenciesMeta.react.optional, true)
   assert.deepEqual(Object.keys(manifest.bin), ['aux'])
   const checked = new Set()
@@ -86,7 +86,8 @@ test('strict types and the core writer boundary apply to new modules', async () 
         if (node.type === 'CallExpression')
           assert.ok(!['require', 'createRequire'].includes(node.callee.name), problem)
         if (node.type === 'ImportExpression' && typeof node.source.value !== 'string')
-          return assert.equal(file, 'src/server.ts', problem)
+          return assert.ok(file === 'src/server.ts' ||
+            (file === 'editor/SitePanel.tsx' && node.source.name === 'url'), problem)
         const id = node.source?.value
         if (typeof id !== 'string') return
         if (/^(node:)?(child_process|module)$/.test(id)) assert.fail(problem)
@@ -103,6 +104,12 @@ test('strict types and the core writer boundary apply to new modules', async () 
           assert.ok(['src/page.ts', 'src/catalog.ts', 'src/collections.ts', 'src/scaffold.ts', 'src/declarations.ts'].includes(file), problem)
         // Only the optional visitor adapter may import React. Keep its dependency
         // graph one-way, so the shared reader and other hosts stay framework-free.
+        if (file === 'src/panel.ts') {
+          assert.equal(node.importKind, 'type', problem)
+          assert.equal(id, 'react', problem)
+          return
+        }
+        if (file === 'src/panel-module.ts' && id === 'vite') return
         if (file === 'src/react.ts') {
           assert.ok(['react', './text.js'].includes(id), problem)
           return
@@ -612,4 +619,59 @@ test('publication checks a pinned state-only edit and rechecks optional uses und
   await assert.rejects(collision.publication(key, {
     intent: 'publish', revision: (await z.store.read()).revision,
   }, () => {}), /Duplicate route/)
+})
+
+test('structured records preserve source slices on nested edits, moves and stale saves', async t => {
+  const { pageStore } = await import('../packages/vite-plugin/dist/page.js')
+  const root = await project(t)
+  const file = join(root, 'seats.json')
+  const a = '{"id":"a","time":{"2025-06":4, "2026":3.00}, "extra":9007199254740993}'
+  const b = '{"id":"b","time":{"2026":2}}'
+  const source = (first, second) => '\uFEFF{\r\n\t"seats": [' + first + ',\r\n\t' + second + '], "private":true\r\n}\r\n'
+  await writeFile(file, source(a,b))
+  function projectSeats(input) {
+    return { seats: input.seats.map(({ id, time }) => {
+      if (Object.values(time).some(n => typeof n !== 'number' || n > 5)) throw Error('Bad amount')
+      return { id, time }
+    }) }
+  }
+  const store = pageStore(root, file, ['document'], undefined, undefined, projectSeats)
+  const { data, revision } = await store.read()
+  assert.doesNotMatch(data.document, /private|extra/)
+  const next = JSON.parse(data.document)
+  const save = () => store.save({document: JSON.stringify(next)}, revision)
+  next.seats[0].time['2025-06'] = 7
+  await assert.rejects(save, /settings/)
+  next.seats[0].time['2025-06'] = 1
+  const preview = await store.preview({document: JSON.stringify(next)}, revision)
+  assert.notEqual(preview.nextRevision, revision)
+  assert.equal(await readFile(file, 'utf8'), source(a,b))
+  await save()
+  const changed = a.replace('06":4', '06":1')
+  assert.equal(await readFile(file, 'utf8'), source(changed,b))
+  next.seats.reverse()
+  await assert.rejects(save)
+  const current = await store.read()
+  await store.save({document: JSON.stringify(next)}, current.revision)
+  assert.equal(await readFile(file, 'utf8'), source(b,changed))
+  const latest = await store.read()
+  await assert.rejects(store.save({ document: JSON.stringify({...next, private:false}) }, latest.revision))
+  assert.equal(await readFile(file, 'utf8'), source(b,changed))
+})
+
+test('a sorted map can clear and set a key again before a structured save', async t => {
+  const { pageStore } = await import('../packages/vite-plugin/dist/page.js')
+  const root = await project(t)
+  const file = join(root, 'rain.json')
+  const before = '{"style": {"ink": "#123"}, "days": {"2024-07": 1, "2025-02": 4, "2025-06": 2}}\n'
+  await writeFile(file, before)
+  const sorted = ({ days }) => ({ days: Object.fromEntries(Object.entries(days).sort(([a], [b]) => a < b ? -1 : 1)) })
+  const store = pageStore(root, file, ['document'], undefined, undefined, sorted)
+  const { data, revision } = await store.read()
+  assert.doesNotMatch(data.document, /style/)
+  const next = JSON.parse(data.document)
+  delete next.days['2024-07']
+  next.days['2024-07'] = 3
+  await store.save({ document: JSON.stringify(sorted(next)) }, revision)
+  assert.equal(await readFile(file, 'utf8'), before.replace('07": 1', '07": 3'))
 })

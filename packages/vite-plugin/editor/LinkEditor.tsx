@@ -62,7 +62,7 @@ function InlineAddress({ initial, close, apply }: Extract<Props, { mode?: never 
   }
   return (
     <Field.Root
-      className="md-link"
+      className="md-link button-group"
       onKeyDown={(e) => {
         if (e.key !== 'Escape') return
         e.stopPropagation()
@@ -203,14 +203,16 @@ function LinkSearch(props: Props & { destinations: Destinations }) {
               }
             }}
           />
-          {!mode && initial && (
-            <Button aria-label="Remove link" title="Remove link" variant="ghost" size="icon" onClick={() => pick(null)}>
-              <Link2Off />
+          <div className="button-group">
+            {!mode && initial && (
+              <Button aria-label="Remove link" title="Remove link" variant="ghost" size="icon" onClick={() => pick(null)}>
+                <Link2Off />
+              </Button>
+            )}
+            <Button aria-label="Cancel link" variant="ghost" size="icon" onClick={close}>
+              <X />
             </Button>
-          )}
-          <Button aria-label="Cancel link" variant="ghost" size="icon" onClick={close}>
-            <X />
-          </Button>
+          </div>
         </div>
         <Combobox.Empty>{input && 'No matches. '}{suggestion}</Combobox.Empty>
         <Combobox.List className="finder-results">
@@ -255,7 +257,7 @@ function LinkSearch(props: Props & { destinations: Destinations }) {
             </label>
           )}
           {props.stale && <StatusNote>This field changed. Copy your edits and reopen it.</StatusNote>}
-          <div className="link-actions">
+          <div className="link-actions button-group">
             {canAnchor && (
               <Button variant="ghost" aria-expanded={showAnchor} onClick={() => {
                 if (showAnchor) select(ref)

@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from 'react'
 import { Menu } from '@base-ui/react/menu'
-import { ArrowUpRight, ArrowRight, ChevronRight, EllipsisVertical, Search } from 'lucide-react'
+import { ArrowUpRight, ArrowRight, Check, ChevronDown, ChevronRight, EllipsisVertical, Globe, Search } from 'lucide-react'
 import { ThemeButton } from './ThemeButton'
 import type { Appearance } from './useSiteTheme'
 import {
@@ -26,7 +26,7 @@ import { request } from './session'
 import { readBuffer } from './placementBuffer'
 import { draftRoutes } from './recovery'
 import { object } from '../src/json'
-import { PagePath } from './PagePath'
+import { pageDetail, pageName } from '../src/page-name'
 import { Dialog } from './Dialog'
 import { isAdminList, isImpact, isPublicationPreview, savedRevision, type Impact, type PublicationRequest, type AdminRow } from '../src/protocol'
 import './icon-select.css'
@@ -249,7 +249,7 @@ function EntryActions({ row, revision, mode, duplicate, hasChanges, sources = []
               <EntryUses draft={row.draft} report={report} change={change} sources={sources} visit={source => {
                 if (source.id === row.id || navigateAdmin(adminURL(source.route)) !== false) close()
               }} />}
-          <div className="actions">
+          <div className="actions button-group">
             <Button data-dialog-focus variant={change ? 'outline' : 'default'} disabled={busy} onClick={close}>
               {change && preview?.token && !error && !stale ? 'Cancel' : 'Done'}
             </Button>
@@ -259,6 +259,44 @@ function EntryActions({ row, revision, mode, duplicate, hasChanges, sources = []
         </Dialog>
       )}
     </>
+  )
+}
+
+// The bar names the group once. Each record keeps its own address and Save.
+export function RecordMenu<T extends { route: string; title: string }>({
+  title, icon, rows, current, changes, disabled, label, choose,
+}: {
+  title: string
+  icon?: ReactNode
+  rows: T[]
+  current: string
+  changes?: Map<string, string>
+  disabled: boolean | undefined
+  label?: (row: T) => ReactNode
+  choose: (route: string) => void
+}) {
+  const active = rows.find(row => row.route === current)
+  return (
+    <Menu.Root>
+      <Menu.Trigger disabled={disabled} aria-label={active ? title + ': ' + active.title : title}
+        aria-current={active ? 'location' : undefined} render={<Button variant="ghost" size={icon ? 'icon' : 'default'} title={icon ? title : undefined} />}>
+        {icon ?? <>{title}<ChevronDown aria-hidden="true" /></>}
+        {changes && rows.some(row => changes.has(row.route)) && <ChangeDot changed />}
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner className="icon-select-position" side="bottom" align={icon ? 'end' : 'start'} sideOffset={4} collisionPadding={8}>
+          <Menu.Popup className="icon-select-popup entry-menu" aria-label={title}>
+            {rows.map(row => (
+              <Menu.Item key={row.route} className="icon-select-item" aria-current={row === active ? 'page' : undefined}
+                onClick={() => choose(row.route)}>
+                {label ? label(row) : row.title}
+                {row === active && <Check size={16} aria-hidden="true" />}
+              </Menu.Item>
+            ))}
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   )
 }
 
@@ -580,6 +618,7 @@ export function useAdmin(
   }, [browsing, rows, dirty, currentRoute, removed])
   if (!adminPath) return
   const tabs = new Map<string, string>()
+  const menus = new Map<string, AdminRow[]>()
   const counts = new Map<string, number>()
   if (inboxLibrary) tabs.set('inbox', 'Inbox')
   tabs.set('pages', 'Pages')
@@ -590,8 +629,16 @@ export function useAdmin(
     tabs.set(key, key.charAt(1).toUpperCase() + key.slice(2))
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }
-  for (const { route, title, count } of rows) {
+  for (const row of rows) {
+    const { route, title, count, menu } = row
     if (!route.startsWith('@')) continue
+    // Records that share a menu name take one place in the bar.
+    if (menu) {
+      const key = 'menu:' + menu
+      tabs.set(key, menu)
+      menus.set(key, [...(menus.get(key) ?? []), row])
+      continue
+    }
     tabs.set(route, title)
     if (count !== undefined) counts.set(route, count)
   }
@@ -652,7 +699,10 @@ export function useAdmin(
   function label(row: AdminRow) {
     return (
       <span className="admin-label">
-        <span className="admin-title">{row.title}</span>
+        <span className={row.route === '/' ? 'admin-title front-page-label' : 'admin-title'}>
+          {row.route === '/' && <Globe aria-hidden="true" />}
+          {pageName(row.route, row.title)}
+        </span>
         {row.draft && <Draft />}
         {changes.has(row.route) && (
           <>
@@ -681,7 +731,7 @@ export function useAdmin(
       >
         {label(row)}
         <small>
-          {status || (row.path ? <PagePath path={row.path} /> : section(row.route) !== tab ? tabs.get(section(row.route)) : '')}
+          {status || pageDetail(row) || (section(row.route) !== tab ? tabs.get(section(row.route)) ?? row.menu : '')}
         </small>
         <ChevronRight aria-hidden="true" />
       </Button>
@@ -699,7 +749,7 @@ export function useAdmin(
           changes={changes}
           status={status}
           label={label}
-          section={(row) => (row.route.startsWith('@') ? 'Shared' : (tabs.get(section(row.route)) ?? ''))}
+          section={(row) => (row.route.startsWith('@') ? row.menu ?? 'Shared' : (tabs.get(section(row.route)) ?? ''))}
           close={close}
           choose={(row) => {
             flushSync(close)
@@ -722,10 +772,16 @@ export function useAdmin(
       </Suspense>
     ),
     header: (
-      <header className="admin-nav">
+      <header className="admin-nav button-group">
         <nav aria-label="Site content">
           <ChipTrack label="Sections" ref={track}>
-            {[...tabs].map(([key, title]) => (
+            {[...tabs].map(([key, title]) => menus.has(key) ? (
+              <RecordMenu key={key} title={title} rows={menus.get(key) ?? []} current={tab}
+                changes={changes} disabled={disabled} label={label}
+                choose={route => {
+                  if (route !== tab || target) navigateAdmin(destination(route))
+                }} />
+            ) : (
               <Button
                 key={key}
                 variant="ghost"
@@ -780,6 +836,7 @@ export function useAdmin(
             ['aux_record', 'aux_page', 'aux_collection', 'aux_id'].includes(key),
           ) && <p role="alert">This link doesn’t identify a record</p>}
         {failed && status}
+        {active?.menu && !listed && <h1 className="record-title">{active.title}</h1>}
         {!page && collection && available && (
           <>
             {problem && <p role="alert">{problem}</p>}

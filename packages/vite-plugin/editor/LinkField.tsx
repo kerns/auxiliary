@@ -32,7 +32,7 @@ export function LinkControl({ link, many, remove, save, destination = false }: C
             <Link2 size={16} aria-hidden="true" />
           </button>
           {remove && (
-            <span className="picker-actions">
+            <span className="picker-actions button-group">
               <Button variant="ghost" size="icon" aria-label={destination ? 'Remove destination' : 'Remove link'} title={destination ? 'Remove destination' : 'Remove link'} onClick={remove}>
                 <X />
               </Button>

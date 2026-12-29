@@ -1,3 +1,5 @@
+import { parseJson } from '../src/json'
+import { Pencil } from 'lucide-react'
 import { LinkContext } from './LinkContext'
 import { AdminContext, nextReview } from './Admin'
 import { mediaRows } from '../src/article-media'
@@ -18,7 +20,7 @@ import { Button } from './Button'
 import type { Comparison } from './DraftDiff'
 import { ReviewChanges } from './ReviewChanges'
 import { ConfirmAction } from './ConfirmAction'
-import { adminURL, library, navigateAdmin, recordLabels, useEditorLocation } from './location'
+import { setView, adminURL, library, navigateAdmin, recordLabels, useEditorLocation } from './location'
 import { MediaLoading } from './Spinner'
 import { ChangeDot } from './ChangeDot'
 import { FieldLayout, InputChangeDot, Section } from './FieldLayout'
@@ -70,6 +72,11 @@ function MissingUse({ session }: Props) {
   )
 }
 
+function panelLines(value: string) {
+  try { return JSON.stringify(parseJson(value), null, 2) }
+  catch { return value }
+}
+
 function PlainDiff({ before, after, heading }: Comparison) {
   return (
     <>
@@ -82,6 +89,7 @@ function PlainDiff({ before, after, heading }: Comparison) {
 const DraftDiff = lazy<ComponentType<Comparison>>(() =>
   import('./DraftDiff').catch(() => ({ default: PlainDiff })),
 )
+const SitePanel = lazy(() => import('./SitePanel'))
 const CollectionField = lazy(() => import('./CollectionField'))
 const InlineField = lazy(() => import('./BlockText').then(module => ({ default: module.InlineField }))
   .catch(() => ({ default: ({ fallback, change }: Parameters<typeof import('./BlockText').InlineField>[0]) => <>{fallback(change)}</> })))
@@ -175,7 +183,7 @@ function Unsaved() {
 export default function Editor({ session, layout, inline = false }: Props) {
   const [entryBusy, setEntryBusy] = useState(false)
   const checkArticle = useRef<() => boolean>(null)
-  const { record, url, admin, page } = useEditorLocation()
+  const { record, url, admin, page, mode } = useEditorLocation()
   const { disk, draft, conflict, saving, error, values } = session
   const queue = !inline && admin && url.searchParams.get('aux_section') === 'changes' &&
     !readBuffer(disk?.id) && !session.withheld?.length
@@ -259,9 +267,11 @@ export default function Editor({ session, layout, inline = false }: Props) {
           invalid && <p role="alert">{invalid}</p>
         )}
         {(stuck || why || invalid) && (
-          <ScopedContext subject="field issue" context={{ fields: [key], issue: stuck ? 'stranded' : why ? 'locked' : 'validation' }} />
+          <div className="button-group">
+            <ScopedContext subject="field issue" context={{ fields: [key], issue: stuck ? 'stranded' : why ? 'locked' : 'validation' }} />
+            {(stuck || (!why && invalid && discard)) && discardField(key)}
+          </div>
         )}
-        {(stuck || (!why && invalid && discard)) && discardField(key)}
       </Fragment>
     )
   }
@@ -322,6 +332,9 @@ export default function Editor({ session, layout, inline = false }: Props) {
     const name = label ?? key
     const changed = current !== disk.values[key]
     const locked = !!session.locked(key) || session.stranded(key)
+    if (field.panel && typeof current === 'string') return noted(key,
+      <Suspense fallback={<MediaLoading />}><SitePanel key={disk.id} name={field.panel} value={current} saved={String(disk.values[key])}
+        disabled={locked} edit={next => session.edit(key, next)} /></Suspense>)
     if (orderBy && described?.kind === 'list' && described.from && !session.stranded(key)) {
       if (inline) return <p key={key}>Open this page to manage {name}</p>
       const ids = listRows(current, described)
@@ -361,6 +374,17 @@ export default function Editor({ session, layout, inline = false }: Props) {
             changed={changed}
             disabled={locked}
             onChange={(v) => session.edit(key, v)}
+            action={!inline && described.kind === 'text' && disk.panels?.map(panel => {
+              if (panel.from !== described.from || panel.id !== current || !recordLabels.has(panel.record)) return null
+              const action = 'Edit ' + recordLabels.get(panel.record)
+              return (
+                <Button key={panel.record} variant="ghost" size="icon" className="touch-target" aria-label={action} title={action}
+                  disabled={session.stayOnPage}
+                  onClick={() => setView(mode === 'full' ? 'full' : 'panel', undefined, { record: panel.record })}>
+                  <Pencil aria-hidden="true" />
+                </Button>
+              )
+            })}
           />
         </Suspense>,
       )
@@ -442,8 +466,10 @@ export default function Editor({ session, layout, inline = false }: Props) {
           {session.unavailable?.key === key && (
             <>
               <p role="alert">Choose a current option for {name}</p>
-              <ScopedContext subject="field issue" context={{ issue: 'unavailable choice' }} />
-              {discardField(key)}
+              <div className="button-group">
+                <ScopedContext subject="field issue" context={{ issue: 'unavailable choice' }} />
+                {discardField(key)}
+              </div>
             </>
           )}
         </div>
@@ -475,13 +501,15 @@ export default function Editor({ session, layout, inline = false }: Props) {
           ) : lineBreak && (
             <div className="line-break">
               <span role="alert">Use one line</span>
-              <ScopedContext subject="field issue" context={{ issue: 'line break' }} />
-              <Button
-                variant="outline"
-                onClick={() => session.edit(key, current.replace(/[\r\n]+/g, ' '))}
-              >
-                Join lines
-              </Button>
+              <div className="button-group">
+                <ScopedContext subject="field issue" context={{ issue: 'line break' }} />
+                <Button
+                  variant="outline"
+                  onClick={() => session.edit(key, current.replace(/[\r\n]+/g, ' '))}
+                >
+                  Join lines
+                </Button>
+              </div>
             </div>
           )
         }
@@ -577,7 +605,7 @@ export default function Editor({ session, layout, inline = false }: Props) {
             : fieldValue(draft.value, key)
         const rule = field.described
         const asText = (value: string | boolean) =>
-          typeof file !== typeof proposed
+          field.panel && typeof value === 'string' ? panelLines(value) : typeof file !== typeof proposed
             ? JSON.stringify(value)
             : rule?.kind === 'list'
               ? listLines(value, rule)
@@ -680,7 +708,7 @@ export default function Editor({ session, layout, inline = false }: Props) {
               </Section>
             )}
             {conflict && (
-              <div className="draft-actions">
+              <div className="draft-actions button-group">
                 {discardChanges}
                 <Button
                   variant="outline"
@@ -711,7 +739,7 @@ export default function Editor({ session, layout, inline = false }: Props) {
       }
     }}>
       {linked}
-      <div className="entry-actions">
+      <div className="entry-actions button-group">
         {!conflict && discardChanges}
         <Button onClick={save} disabled={!draft || saving || conflict || !!error || !!session.blocked}>
           {saving ? 'Saving' : session.saved ? 'Entry saved' : 'Save entry'}
@@ -720,6 +748,7 @@ export default function Editor({ session, layout, inline = false }: Props) {
     </div>
   ) : (
     <Shell
+      title={typeof values.title === 'string' ? values.title : undefined}
       context={agent}
       dirty={!!draft}
       draftPages={disk?.draftPages}

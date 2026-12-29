@@ -1,3 +1,5 @@
+@import './touch-target.css';
+
 .pick-field .sortable {
   list-style: none;
   margin: 0;
@@ -7,8 +9,6 @@
   color: var(--muted-foreground);
 }
 .entry-control {
-  display: flex;
-  align-items: center;
   border: 1px solid var(--field-border);
   border-radius: var(--radius);
   font-weight: 400;
@@ -39,7 +39,7 @@
 .entry-trigger > .field-chip[data-empty] {
   grid-column: 2;
 }
-.entry-control > .button.icon {
+.entry-control > .button.icon:last-child {
   margin-inline-end: calc(var(--control-inset) - 1px);
 }
 .entry-control > button:disabled {

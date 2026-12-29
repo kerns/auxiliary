@@ -321,8 +321,10 @@ export default function ImageField({ session, view, inline = false }: { session:
         >
           {label}
         </BackHeading>
-        {entry.alternate && preview.toggle(entry.id, label)}
-        <ScopedContext subject={label} context={image ? imageContext(entry) : sourceContext(entry)} />
+        <div className="button-group">
+          {entry.alternate && preview.toggle(entry.id, label)}
+          <ScopedContext subject={label} context={image ? imageContext(entry) : sourceContext(entry)} />
+        </div>
         <Segments
           label="Media details"
           options={['Metadata', 'Edit'] as const}
@@ -406,7 +408,7 @@ export default function ImageField({ session, view, inline = false }: { session:
   }
   if (empty && !picking)
     return (
-      <div className="image-bar" data-empty>
+      <div className="image-bar button-group" data-empty>
         <strong>{label} <ChangeDot changed={changed(key)} /></strong>
         <Button ref={action} variant="outline" onClick={e => openPicker(e.currentTarget)}>Choose image</Button>
       </div>
@@ -509,10 +511,12 @@ export default function ImageField({ session, view, inline = false }: { session:
             <div className="inbox-added">
               {source(added, true).render()}
               <span role="status">Image added</span>
-              <ScopedContext subject={title(added)} context={imageContext(added)} />
-              <Button variant="outline" onClick={() => go(added.key)}>
-                View in library
-              </Button>
+              <div className="button-group">
+                <ScopedContext subject={title(added)} context={imageContext(added)} />
+                <Button variant="outline" onClick={() => go(added.key)}>
+                  View in library
+                </Button>
+              </div>
             </div>
           )}
         </div>
@@ -555,7 +559,7 @@ export default function ImageField({ session, view, inline = false }: { session:
         }}
       >
         {key && (
-          <div className="image-bar">
+          <div className="image-bar button-group">
             <strong>{label}</strong>
             {(asset || empty) && (
               <Button ref={action} disabled={uploading} variant="ghost" onClick={() => go()}>
@@ -625,7 +629,7 @@ export default function ImageField({ session, view, inline = false }: { session:
       {!key ? (
         libraryHeading(asset)
       ) : (
-        <div className="image-bar">
+        <div className="image-bar button-group">
           <strong className="media-name" title={title(asset)}>
             <span>{title(asset)}</span> <ChangeDot changed={changed(name)} />
           </strong>

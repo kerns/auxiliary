@@ -147,7 +147,7 @@ export default function RecordOrder({ label, name, items, entryPages, orderField
         label={title(id)}
         marker={<ChangeDot changed={changed} />}
         tools={
-          <span className="entry-tools">
+          <span className="entry-tools button-group">
             {!open && grip}
             {editable && (
               <Button size="icon" variant="ghost" aria-label={'Remove ' + title(id) + ' from ' + label}

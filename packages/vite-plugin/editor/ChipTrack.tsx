@@ -52,7 +52,7 @@ export function ChipTrack({ label, children, ref, className }: Props) {
         className="chip-track"
         style={{ overflowY: 'hidden' }}
       >
-        <ScrollArea.Content className="chip-row">{children}</ScrollArea.Content>
+        <ScrollArea.Content className="chip-row button-group">{children}</ScrollArea.Content>
       </ScrollArea.Viewport>
     </ScrollArea.Root>
   )

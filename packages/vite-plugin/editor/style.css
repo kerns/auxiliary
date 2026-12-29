@@ -37,10 +37,8 @@ body {
   border-radius: 20px 20px 0 0;
   border-top: 1px solid var(--border);
 }
-.shell > header,
-.editor-actions,
-.shell > header > nav,
-.actions {
+.shell > header:not(.button-group),
+.editor-actions {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -182,28 +180,11 @@ body {
     gap: 2px;
   }
 }
-.record-picker {
-  position: relative;
+.page-heading {
+  margin: 0;
   min-width: 0;
-}
-.record-picker select {
-  appearance: none;
-  background: transparent;
-  border: 0;
-  color: inherit;
   font: inherit;
   font-weight: 550;
-  padding: 5px 22px 5px 0;
-  max-width: 100%;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-.record-picker svg {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
 }
 .shell > header strong {
   font-weight: 550;
@@ -213,7 +194,6 @@ body {
   margin-left: auto;
 }
 .shell > header > nav {
-  gap: 1px;
   color: var(--muted-foreground);
 }
 .shell > header .button[aria-pressed='true'] {
@@ -254,6 +234,9 @@ body {
   background: var(--muted);
   border-radius: var(--radius);
 }
+.conflict-actions {
+  flex-wrap: wrap;
+}
 .conflict small {
   overflow-wrap: anywhere;
 }
@@ -282,11 +265,14 @@ body {
 }
 .draft-actions,
 .diff-legend {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px;
+  row-gap: 6px;
+}
+.diff-legend {
+  display: flex;
+  align-items: center;
+  column-gap: 6px;
 }
 .diff-legend,
 .diff-field {

@@ -1,3 +1,4 @@
+import type { PanelOptions } from './structured.js'
 import { readFile } from 'node:fs/promises'
 import { declarationFile, declarations, shape, verifyDeclarations, writeDeclarations } from './declarations.js'
 import { liveModule, reader } from './live.js'
@@ -81,7 +82,7 @@ type Options = { types?: boolean; mediaDestinations?: import('./server.js').Medi
       inlineLinks?: InlineLinks
       pages: Record<string, PageOptions | DescribedPageOptions>
       collections?: Record<string, CollectionOptions | DescribedCollectionOptions>
-      records?: Record<string, (PageOptions | DescribedPageOptions) & { label: string }>
+      records?: Record<string, (PageOptions | DescribedPageOptions) & { label: string; panel?: PanelOptions; menu?: string }>
       /** Opt in to local photo import with the site's Sharp. Read the catalog in your Vite config. */
       photoImport?: { sharp: import('./media.js').Sharp }
       /** What a pick field chooses from: for each name, a function that returns the items there are now. */
@@ -105,7 +106,7 @@ type ListedOptions = { types?: boolean } & (
       inlineLinks?: InlineLinks
       pages: Record<string, PageOptions>
       collections?: Record<string, CollectionOptions>
-      records?: Record<string, PageOptions & { label: string }>
+      records?: Record<string, PageOptions & { label: string; panel?: PanelOptions; menu?: string }>
       /** Opt in to local photo import with the site's Sharp. Read the catalog in your Vite config. */
       photoImport?: { sharp: import('./media.js').Sharp }
       file?: never
@@ -370,7 +371,7 @@ export function auxiliary(options: Options): Plugin {
           files.clear()
           pageRules.clear()
           const picking = new Set<string>()
-          function register(key: string, page: PageOptions | DescribedPageOptions, label?: string) {
+          function register(key: string, page: PageOptions | DescribedPageOptions, label?: string, panel?: PanelOptions, menu?: string) {
             const file = normalizePath(resolve(config.root, page.file))
             if (multi) {
               // On case-insensitive macOS volumes, native realpath returns the on-disk spelling.
@@ -380,14 +381,20 @@ export function auxiliary(options: Options): Plugin {
             }
             const { keys, rules, readonly, fields } = pageFields(page)
             for (const name of sourcesOf(rules?.values() ?? [])) picking.add(name)
-            const store = pageStore(config.root, file, keys, rules, readonly)
+            if (panel) {
+              if (rules || !file.endsWith('.json') || keys.length !== 1 || keys[0] !== 'document' ||
+                !fields[0] || fields.length !== 1 || typeof panel.project !== 'function')
+                throw Error('Use a JSON record with one editable document field and a projection')
+              fields[0] = { key: 'document', panel: key, ...(label && { label }) }
+            }
+            const store = pageStore(config.root, file, keys, rules, readonly, panel?.project)
             pageRules.set(store.path, rules)
             const target = label ? '@' + key : key
             const destination = label ? records : stores
             destination.set(key, store)
             checkBodyLayout(fields, store.markdown)
             if (fields.length && config.command === 'serve') {
-              editors.set(multi ? target : undefined, { store, fields, label })
+              editors.set(multi ? target : undefined, { store, fields, label, ...(panel && { panel }), ...(menu && { menu }) })
               if (label) labels.set(key, label)
             }
           }
@@ -402,7 +409,9 @@ export function auxiliary(options: Options): Plugin {
               !record.label.trim()
             )
               throw Error('Use a record key such as site and a nonempty label')
-            register(key, record, record.label)
+            if (record.menu !== undefined && (typeof record.menu !== 'string' || !record.menu.trim()))
+              throw Error('Use a nonempty menu name such as Components')
+            register(key, record, record.label, record.panel, record.menu?.trim())
           }
           const images = await imageRules(rootDir)
           for (const { fields, store } of editors.values()) {

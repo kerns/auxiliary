@@ -405,7 +405,7 @@ function Cards({
                   data-expanded={active || undefined}
                   data-moving={insert.moving?.key === row.key || undefined}
                 >
-                  <div className="block-head">
+                  <div className="block-head button-group">
                     <button
                       type="button"
                       aria-expanded={active}

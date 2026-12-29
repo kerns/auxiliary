@@ -4,6 +4,8 @@ Use [Soundings](../../examples/soundings/README.md) to show how one magazine is 
 
 ## Start with the issue
 
+- **Trace a title.** Use the page's own `title` for the heading and the site's title format for metadata. The About link says “About the magazine” while the heading reads “A journal of the coast”. Inferring headings from links would conflate those two choices. An extra editor name would give the author another value to maintain. Check the saved headline and path in search, a draft in the sheet, and the site's short navigation label after a rename. Keep the shared record menu available on sites without admin.
+
 - **Make room for the editor.** The body opts into [Push](../../packages/vite-plugin/README.md#push-and-overlay). Keep the magazine's container queries. Check both docks, resizing, Overlay and closing the panel. On a phone the sheet should leave the page full width.
 - **Change the accent.** Set independent light and dark colors for the main horizontal rules and quotation bars. Clearing a color restores the ink for that theme. Keep logo, type and paper colors under the designer's control. Test preview, saving, reloading and a direct edit. Exercise independent theme overrides in the [picker tests](../../tests/describe.browser.mjs).
 - **Follow one story.** Change the cover headline, edit its publication date and try Blocks and Markdown on the same draft. Check the original file, cover, Journal and story page. Check recovery and a conflicting direct edit. The filename sets the address. The catalog resolves the stable story ID to that address.

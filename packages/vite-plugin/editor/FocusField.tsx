@@ -282,7 +282,7 @@ export function FocusField({ label, panel, copy, children, focusKey, message }: 
           </div>
         )}
         {open && (
-          <div className="focus-bar" onMouseDown={(event) => event.preventDefault()}>
+          <div className="focus-bar button-group" onMouseDown={(event) => event.preventDefault()}>
             <strong>{title}</strong>
             {!panel && (
               <>
