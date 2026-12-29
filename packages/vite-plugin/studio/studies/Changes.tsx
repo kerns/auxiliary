@@ -87,7 +87,7 @@ export function FileReview({ file, layout }: { file: ReturnType<typeof sample>[n
       {open && (layout === 'Patch' ? <Patch {...file} /> : (
         <div className="review-body">
           {split && groups.length > 1 && (
-            <ChipTrack label="Changed fields" ref={track} className="field-list">
+            <ChipTrack label="Changed fields" spacing="standard" ref={track} className="field-list">
               {groups.map(({ title, edits }, i) => (
                 <Button key={title} variant="ghost" aria-pressed={selected === i} onClick={() => focus(i)}>
                   {title}<span>{edits.length}</span>

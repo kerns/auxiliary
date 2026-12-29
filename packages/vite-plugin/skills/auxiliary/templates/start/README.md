@@ -99,6 +99,6 @@ For dynamic routes, check `routes.includes(location.pathname)` inside the route'
 
 Visit `/?aux_editor=panel`, type without saving and check that only your browser preview changes. If an entry also appears in a list, follow a client link there and compare **Drafts** and **Saved** in the floating menu. Read card values from [`useContent().pages`](../../../../README.md#react-live-preview). Return to the entry and reload to check draft recovery. Save and compare the file, the open page and a fresh HTML response again.
 
-Verify one panel on the editable route and none on an unconfigured route. If the site has [inline Edit links](../../../../README.md#inline-edit-links), check that the badge hides them and that they stay hidden after navigation. Restore only your test edits.
+Verify one panel on the editable route and none on an unconfigured route. If the site has [inline Edit links](../../../../README.md#inline-edit-links), mark those anchors with `data-aux-edit`. Check that turning off **Page follows editor** keeps the listing visible when editing an entry. Check that the badge hides Edit links and that they stay hidden after navigation. Restore only your test edits.
 
 Run the production build. Check the client and server output for a known draft marker, `/__auxiliary/` and editor markup. Never import the development UI or copy its iframe attributes. The mount function does nothing during server rendering and in production.

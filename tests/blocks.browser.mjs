@@ -27,7 +27,7 @@ test('Markdown source keeps its custom name without drawing a label inside the b
   })
   await server.listen()
   browser = await (process.env.WEBKIT ? webkit : chromium).launch()
-  const page = await browser.newPage({ baseURL: server.resolvedUrls.local[0] })
+  const page = await browser.newPage({ baseURL: server.resolvedUrls.local[0], colorScheme: 'dark' })
   page.setDefaultTimeout(5000)
   const frame = page.frameLocator('iframe')
   const button = name => frame.getByRole('button', { name, exact: true })
@@ -35,8 +35,11 @@ test('Markdown source keeps its custom name without drawing a label inside the b
   const height = () => frame.locator('[data-aux-field="body"] label').evaluate(el => el.getBoundingClientRect().height)
   for (const path of ['/standalone', '/grouped']) {
     await page.goto(path + '?aux_editor=panel')
+    const switchWidth = () => button('Markdown').evaluate(el => el.parentElement.offsetWidth)
+    const width = await switchWidth()
     await button('Markdown').click()
     assert.equal(await source.inputValue(), 'Notes\n')
+    assert.equal(await switchWidth(), width, 'Switching article views should keep both buttons in place')
     assert.ok(await height() <= 1, path + ' should not repeat the label below the mode switch')
     await button('Expand ' + label).click()
     await frame.getByRole('dialog', { name: label, exact: true }).waitFor()
@@ -407,6 +410,22 @@ test('article blocks and Markdown share one draft and preserve the rest of the s
   assert.doesNotMatch(await page.locator('article').innerText(), /First boat|Second boat|aux-off/)
   assert.equal(await show('First boat').getAttribute('aria-checked'), 'false')
   assert.equal(await show('Second boat').getAttribute('aria-checked'), 'false')
+
+  // An extra Enter inside a Text block is Markdown spacing, not lost content.
+  await button('Markdown').click()
+  const lead = 'One&#x20;\n\n**Two** and [three](/about)'
+  const sibling = '\n\n## End\n'
+  await source.fill(lead + sibling)
+  await button('Blocks').click()
+  await frame.locator('.block-head button[aria-expanded]').first().click()
+  await text.locator('p').nth(1).waitFor()
+  await text.focus()
+  await text.locator('p').first().evaluate(el => window.getSelection().collapse(el, el.childNodes.length))
+  await text.press('Enter')
+  await text.locator('p').nth(2).waitFor()
+  await button('Save').click()
+  await button('Saved').waitFor()
+  assert.equal(await readFile(article, 'utf8'), crlf(header + lead.replace('\n\n', '\n\n\n\n') + sibling))
 })
 
 test('lifting a block from the phone toolbar keeps the nested story and its drop target still', async t => {
@@ -445,6 +464,11 @@ test('lifting a block from the phone toolbar keeps the nested story and its drop
   })
   const top = () => list.evaluate(node => node.closest('main').scrollTop)
   const before = await top()
+  await frame.getByRole('group', { name: 'Add a block' }).evaluate(strip => {
+    const buttons = [...strip.querySelectorAll('button[data-add]')].map(button => button.getBoundingClientRect())
+    if (buttons.length < 2 || buttons.slice(1).some((box, i) => Math.abs(box.left - buttons[i].right - 6) > 1))
+      throw Error('The block insertion buttons should keep 6px between them at phone width')
+  })
   const pill = await button('Add heading').boundingBox()
   const quote = await frame.locator('[data-block]').nth(1).boundingBox()
   const x = Math.round(pill.x + pill.width / 2)
@@ -476,10 +500,9 @@ test('lifting a block from the phone toolbar keeps the nested story and its drop
   await add('paragraph')
   await add('media')
   await frame.locator('.block-body .media-collection > .button').evaluate(button => {
-    const area = button.closest('.block-body').getBoundingClientRect()
-    const box = button.getBoundingClientRect()
-    if (Math.abs(box.left + box.right - area.left - area.right) > 1)
-      throw Error('The first Add media action should be centered in the empty block')
+    const area = button.closest('.media-collection').getBoundingClientRect()
+    if (Math.abs(button.getBoundingClientRect().left - area.left) > 1)
+      throw Error('Add media should align with the start of the collection')
   })
   await add('blockquote')
   await frame.getByRole('textbox', { name: 'Quote', exact: true }).waitFor()
@@ -540,12 +563,21 @@ test('lifting a block from the phone toolbar keeps the nested story and its drop
   await list.evaluate(list => {
     const field = list.closest('.article-field')
     const header = field.querySelector('.article-tools')
-    const footer = field.querySelector('.block-strip')
     const bar = header.getBoundingClientRect()
-    const toggle = header.querySelector('.segments').getBoundingClientRect()
-    if (getComputedStyle(header).backgroundColor !== getComputedStyle(footer).backgroundColor ||
+    const group = header.querySelector('.segments')
+    const toggle = group.getBoundingClientRect()
+    const surface = getComputedStyle(header).backgroundColor
+    const behind = surface === 'rgba(0, 0, 0, 0)' ? getComputedStyle(field).backgroundColor : surface
+    if (getComputedStyle(group).backgroundColor === behind ||
         Math.abs(toggle.left + toggle.right - bar.left - bar.right) > 1)
-      throw Error('The view switch should stay centered on a bar matching the block footer')
+      throw Error('The view switch should be centered with a distinct track behind the inactive option')
+    for (const button of group.querySelectorAll('button')) {
+      const box = button.getBoundingClientRect()
+      for (const dy of [-21, 21]) {
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2 + dy)
+        if (!button.contains(hit)) throw Error('Compact view buttons need full-height touch targets')
+      }
+    }
   })
   const height = (await list.boundingBox()).height
   await button('Add heading').press('ArrowUp')

@@ -77,6 +77,7 @@ export function useSession(entryPage?: string) {
   const record = entryPage ? undefined : location.record
   const { admin } = location
   const hostPath = window.frameElement?.hasAttribute('data-aux-router') ? pathname(location.url) : undefined
+  const parentPage = entryPage ? location.page : !record && hostPath !== page ? hostPath : undefined
   const [previous, setPrevious] = useState({ page, hostPath })
   const [disk, setDisk] = useState<RecordState>()
   const [draft, setDraft] = useState<Draft | null>(null)
@@ -189,7 +190,7 @@ export function useSession(entryPage?: string) {
         }
         if (
           disk &&
-          (disk.id !== record.id || JSON.stringify(disk.fields) !== JSON.stringify(record.fields))
+          (disk.id !== record.id || disk.collection !== record.collection || JSON.stringify(disk.fields) !== JSON.stringify(record.fields))
         ) {
           setError('Page changed. Reload to switch pages')
           return
@@ -318,13 +319,15 @@ export function useSession(entryPage?: string) {
     !!draft &&
     Object.entries(draft.value).some(([key, v]) => typeof disk.values[key] !== typeof v || stranded(key))
   useEffect(() => {
-    if (!entryPage || admin) return
+    // Release the active overlay when the panel changes entries without a site
+    // navigation. The catalogue still retains eligible draft fields.
+    if (admin || record || (!entryPage && !hostPath)) return
     return () => {
       window.parent.dispatchEvent(new CustomEvent('auxiliary:preview', {
-        detail: { page: entryPage, parentPage: location.page, values: {} },
+        detail: { page, parentPage, values: {} },
       }))
     }
-  }, [entryPage, admin, location.page])
+  }, [page, parentPage, admin, record, entryPage, hostPath])
   useEffect(() => {
     function preview() {
       if (!disk || !recovery || (admin && !record && !disk.route)) return
@@ -359,14 +362,14 @@ export function useSession(entryPage?: string) {
       }
       window.parent.dispatchEvent(
         new CustomEvent('auxiliary:preview', {
-          detail: entryPage ? { ...detail, page, parentPage: location.page } : record ? { ...detail, record } : page ? { ...detail, page } : detail,
+          detail: parentPage ? { ...detail, page, parentPage } : record ? { ...detail, record } : page ? { ...detail, page } : detail,
         }),
       )
     }
     preview()
     window.parent.addEventListener('auxiliary:refresh', preview)
     return () => window.parent.removeEventListener('auxiliary:refresh', preview)
-  }, [page, record, disk, draft, recovery, typeChanged, conflict, error, saved, admin, entryPage, location.page])
+  }, [page, record, disk, draft, recovery, typeChanged, conflict, error, saved, admin, parentPage])
 
   const body = disk?.values.body
   const mixed = !!disk?.newline && typeof body === 'string' && mixedEndings(body)

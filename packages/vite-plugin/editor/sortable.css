@@ -1,12 +1,7 @@
-/* Center the first action, then align it with the rows it extends. */
 :is(.media-collection, .list-field, .record-order) > .button {
-  justify-self: center;
-}
-:is(.media-collection, .list-field, .record-order) > .sortable:not(:empty) ~ .button {
   justify-self: start;
 }
 .list-empty {
-  text-align: center;
   opacity: 0.7;
 }
 .sortable {

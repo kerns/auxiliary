@@ -9,12 +9,16 @@ import { captureContext, install } from './site.mjs'
 async function checkStoryEdges(frame) {
   const order = frame.getByRole('combobox', { name: 'Story order' })
   await frame.locator('[data-entry]').first().waitFor()
-  await order.evaluate(select => {
-    const field = select.getBoundingClientRect()
+  const layout = frame.getByRole('combobox', { name: 'Story layout' })
+  await layout.or(order).evaluateAll(([layout, order]) => {
+    const left = layout.getBoundingClientRect()
+    const right = order.getBoundingClientRect()
+    if (left.top !== right.top || Math.abs(left.width - right.width) > 1 || right.left <= left.right)
+      throw Error('Story layout and order should share a row')
     for (const row of document.querySelectorAll('.record-order [data-entry]')) {
       const box = row.getBoundingClientRect()
-      if (Math.abs(box.left - field.left) > 1 || Math.abs(box.right - field.right) > 1)
-        throw Error('Story edges ' + [box.left, box.right] + ' should match Story order ' + [field.left, field.right])
+      if (Math.abs(box.left - left.left) > 1 || Math.abs(box.right - right.right) > 1)
+        throw Error('Story edges should match the layout and order controls')
     }
   })
 }
@@ -260,7 +264,8 @@ test('shared settings survive navigation and story layout and order stay local t
     if (view.getBoundingClientRect().top < 0 || window.scrollY)
       throw Error('Opening an entry scrolled the editor navigation out of view')
     const parent = story.closest('[data-admin-item]')?.querySelector(':scope > header')
-    const top = parent ? parent.getBoundingClientRect().bottom : view.getBoundingClientRect().top
+    const pinned = parent ?? view.querySelector('.entry-heading[data-unsaved]')
+    const top = pinned ? pinned.getBoundingClientRect().bottom : view.getBoundingClientRect().top
     const title = story.getBoundingClientRect()
     const trigger = section.querySelector('.field-heading')
     const heading = trigger.getBoundingClientRect()
@@ -743,7 +748,7 @@ test('Coast chooses existing stories without changing their files or Journal', a
   const edit = button('Edit ' + north)
   await edit.click()
   await frame.getByRole('textbox', { name: 'Headline' }).fill('Unfinished')
-  await button('Discard entry edits').click()
+  await button('Discard changes').click()
   const discard = frame.getByRole('alertdialog')
   await discard.getByText('content/stories/north-head.md', { exact: true }).waitFor()
   await discard.getByRole('button', { name: 'Cancel' }).click()
@@ -976,6 +981,8 @@ test('Publish and Unpublish refresh open views without losing a draft or rewriti
   const read = path => readFile(file(path), 'utf8')
   const story = 'content/stories/outer-harbor.md'
   const original = await read(story)
+  await writeFile(file('vite.config.ts'), (await read('vite.config.ts')).replace('admin: true,',
+    "admin: true, publicOrigin: 'https://example.org/',"))
   const about = await read('content/about.md') + '\nFollow [the harbor](/_ref/stories/outer-harbor).\n'
   await writeFile(file('content/about.md'), about)
   await writeFile(file('paths.js'), "export { routes } from 'virtual:aux/react'")
@@ -1025,7 +1032,17 @@ test('Publish and Unpublish refresh open views without losing a draft or rewriti
   }
   const route = id => '/admin?aux_collection=stories&aux_id=' + encodeURIComponent(id)
   await admin.goto(route('North Head'))
-  for (const action of ['Unpublish', 'Delete']) {
+  const publicLink = (await entryMenu(frame)).getByRole('menuitem', { name: 'Open on example.org' })
+  assert.equal(await publicLink.getAttribute('href'), 'https://example.org/journal/north-head')
+  assert.equal(await publicLink.getAttribute('target'), '_blank')
+  assert.equal(await publicLink.getAttribute('rel'), 'noopener noreferrer')
+  await frame.locator('.entry-commands').evaluate(menu => {
+    const icons = Array.from(menu.querySelectorAll('[role=menuitem] > svg'))
+    if (icons.length < 3 || new Set(icons.map(icon => icon.getBoundingClientRect().left)).size !== 1)
+      throw Error('Entry action icons must share one leading edge')
+  })
+  await publicLink.press('Escape')
+  for (const action of ['Unpublish', 'Move to trash']) {
     const blocked = await open(action)
     await dialog.getByText('Choose a different entry for “Cover story” on Soundings first.').waitFor()
     assert.equal(await blocked.count(), 0)
@@ -1044,6 +1061,7 @@ test('Publish and Unpublish refresh open views without losing a draft or rewriti
   await checkAction('Publish', otherEditor)
   await entryMenu(otherEditor)
   await command('Appears in (1)', otherEditor).waitFor()
+  assert.equal(await command('Open on example.org', otherEditor).count(), 0)
   await otherEditor.getByRole('menu').press('Escape')
   await admin.goto(route('outer-harbor'))
   const headline = frame.getByRole('textbox', { name: 'Headline' })
@@ -1053,7 +1071,7 @@ test('Publish and Unpublish refresh open views without losing a draft or rewriti
   assert.equal(await button('Publish').count(), 0)
   await entryMenu(frame)
   assert.equal(await command('Publish').count(), 0)
-  assert.ok(await command('Delete').isDisabled())
+  assert.ok(await command('Move to trash').isDisabled())
   await frame.getByRole('menu').press('Escape')
   await button('Discard').click()
   await button('Discard changes').click()
@@ -1092,7 +1110,7 @@ test('Publish and Unpublish refresh open views without losing a draft or rewriti
   assert.equal(await read('content/about.md'), about)
   assert.equal(await unsaved.inputValue(), 'A different headline in another tab')
   await entryMenu(frame)
-  assert.ok(await command('Delete').isDisabled())
+  assert.ok(await command('Move to trash').isDisabled())
   await frame.getByRole('menu').press('Escape')
   await other.reload()
   await unsaved.waitFor()
@@ -1107,7 +1125,7 @@ test('Publish and Unpublish refresh open views without losing a draft or rewriti
   await entryMenu(frame)
   await frame.getByRole('menuitem', { name: /^Appears in/ }).waitFor({ state: 'detached' })
   await frame.getByRole('menu').press('Escape')
-  await open('Delete')
+  await open('Move to trash')
   assert.doesNotMatch(await dialog.innerText(), /public page/)
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await (await open('Publish')).click()
@@ -1125,7 +1143,7 @@ test('Publish and Unpublish refresh open views without losing a draft or rewriti
   const { id, revision } = await (await post({ action: 'read' })).json()
   const freshFile = 'content/stories/' + fresh + '.md'
   const before = await read(freshFile)
-  const remove = await open('Delete')
+  const remove = await open('Move to trash')
   await dialog.getByText(/This removes the public page/).waitFor()
   await remove.click()
   await freshCard.waitFor({ state: 'detached' })
@@ -1233,7 +1251,7 @@ test('Journal and its live story remain separate, cover follows saved identity',
   t.diagnostic('Save page and Save entry wrote only the intended bytes, separate homepage updated')
   await headline.fill('Unsaved words')
   await match(card, 'Unsaved words')
-  await button('Discard entry edits').click()
+  await button('Discard changes').click()
   await frame.getByRole('alertdialog').getByRole('button', { name: 'Discard changes', exact: true }).click()
   await match(card, 'The January light')
   await journal.locator('.cards[data-layout=List]').waitFor()

@@ -68,7 +68,7 @@ export function Segments<T extends string>({
           aria-label={icons ? label + ' ' + choice : undefined}
           disabled={choice === disabled}
           aria-pressed={choice === value}
-          className={roving ? 'touch-target' : undefined}
+          className="touch-target"
           tabIndex={roving && choice !== value ? -1 : undefined}
           onClick={() => onChange(choice)}
         >

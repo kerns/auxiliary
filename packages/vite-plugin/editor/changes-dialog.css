@@ -25,10 +25,6 @@
   letter-spacing: -0.02em;
   outline: none;
 }
-.changes-dialog .segments {
-  background: var(--muted);
-  border-radius: 999px;
-}
 .changes-dialog .file-heading {
   padding-inline-end: var(--pad);
 }

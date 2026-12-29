@@ -10,7 +10,7 @@
 }
 .image-bar[data-empty] {
   display: grid;
-  justify-items: center;
+  justify-items: start;
 }
 .image-bar > .media-name {
   flex: 1;

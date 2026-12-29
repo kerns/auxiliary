@@ -7,6 +7,7 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -14,6 +15,7 @@ import {
 import { Maximize2, Minimize2, Images, Settings2, X } from 'lucide-react'
 import type { DraftPage } from './recovery'
 import { Badge } from './Badge'
+import { ContextButton } from './ContextButton'
 import { EditAction, EditButtons } from './EditAction'
 import { FocusSurface } from './FocusField'
 import { BackHeading, Button } from './Button'
@@ -61,6 +63,13 @@ export function LibraryActions({ children, inert }: { children: ReactNode; inert
   return slot ? createPortal(actions, slot) : actions
 }
 
+const NoticeSlot = createContext<HTMLDivElement | null>(null)
+
+export function EntryNotice({ children }: { children: ReactNode }) {
+  const slot = useContext(NoticeSlot)
+  return slot && createPortal(children, slot)
+}
+
 const FooterSlot = createContext<HTMLDivElement | null>(null)
 
 export function FooterAction({ children }: { children: ReactNode }) {
@@ -102,10 +111,15 @@ export function Shell({
   const navigation = useAdmin(dirty, stayOnPage, appearance, mobile)
   const list = admin ? navigation : undefined
   const loaded = !!useContext(AdminContext)
+  const restored = useRef(false)
   useLayoutEffect(() => {
-    const origin = returnPoint()
+    if (admin) restored.current = false
     if (!loaded) return
     const restore = requestAnimationFrame(() => {
+      // Panel replacements keep the history entry. Reopening its project later
+      // must not replay the scroll position or selection from an earlier return.
+      const origin = restored.current ? undefined : returnPoint()
+      if (!admin) restored.current = true
       const returning = !admin && origin?.href === window.parent.location.href
       const key = returning ? origin.field : focus
       if (key && !document.querySelector('dialog[open]')) {
@@ -131,6 +145,7 @@ export function Shell({
     return () => cancelAnimationFrame(restore)
   }, [admin, page, focus, loaded])
   const [librarySlot, setLibrarySlot] = useState<HTMLDivElement | null>(null)
+  const [notice, setNotice] = useState<HTMLDivElement | null>(null)
   const [footer, setFooter] = useState<HTMLDivElement | null>(null)
   const { theme } = appearance
   usePointerFocus()
@@ -152,7 +167,7 @@ export function Shell({
   const bar = (
     <footer className="editor-actions">
       {list?.entryMenu}
-      {apart}
+      <NoticeSlot.Provider value={notice}>{apart}</NoticeSlot.Provider>
       <div className="footer-slot" ref={setFooter} />
       <div className="actions button-group">{typeof actions === 'function' ? actions(list?.publish) : actions}</div>
     </footer>
@@ -178,6 +193,12 @@ export function Shell({
           <div className="library-heading">
             {recordNav}
             <div className="library-actions" ref={setLibrarySlot} />
+          </div>
+        ) : heading ? (
+          <div className="entry-heading" data-unsaved={dirty || undefined}>
+            {recordNav}
+            <div className="entry-notice" ref={setNotice} />
+            {context && <ContextButton key={page} subject={heading} context={context} />}
           </div>
         ) : recordNav)}
         <LibrarySlot.Provider value={librarySlot}>

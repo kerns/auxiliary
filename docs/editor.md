@@ -8,15 +8,23 @@ The site chooses [one stable wrapper](../packages/vite-plugin/README.md#push-and
 
 ## Button groups
 
-Give a horizontal row of related actions the `button-group` class. [Shared controls](../packages/vite-plugin/editor/controls.css) set the alignment and `--button-group-gap`. Buttons meet edge to edge and keep their own padding. Use `row-gap` when actions wrap. Leave space between the group and any neighboring label or field. For touch, expand into free space above and below each button and test both sides of the boundary between actions.
+Give a horizontal row of related actions the `button-group` class. [Shared controls](../packages/vite-plugin/editor/controls.css) set the alignment and spacing. Compact groups use `--button-group-gap` (0px by default) for adjacent icons and tabs. Choose `data-spacing="standard"` for separate actions such as the block buttons (6px) or `data-spacing="spacious"` for items such as media folders (8px). [ChipTrack](../packages/vite-plugin/editor/ChipTrack.tsx) requires an explicit `spacing` choice.
+
+Use `row-gap` when actions wrap. Leave space between the group and any neighboring label or field. For touch, expand into free space above and below each button and test both sides of the boundary between actions.
+
+Use [Segments](../packages/vite-plugin/editor/Segments.tsx) for a short choice and `ScrollingSegments` when the labels may overflow. Choose `compact` for a smaller text switch. Keep the track distinct from its surroundings and let the shared control set the shape, spacing and selection colors. Leave room for a 44px touch target.
 
 ## Controls on the page
 
 The sheet shows the page title as a plain heading while you type. Use **Find content** or admin for site-wide edits. On sites without admin, the toolbar opens the single shared record or offers a **Shared settings** menu for several. Pages and search keep the saved title and mark pending edits. The front page keeps its headline under **Front page**.
 
+With admin enabled, the sparkle opposite the sheet title copies context for the entire entry. While the entry has unsaved changes the title stays in view above the fields. Check that **Unsaved** opens the same comparison from the title and footer, including after reload. Conflicts keep their separate review controls.
+
 The floating menu controls **Show edit buttons** and **Preview** independently. Hiding buttons leaves the current preview and draft intact. Choosing **Saved** leaves the form editable. Check both with the panel open and closed.
 
 The site places and styles [inline Edit links](../packages/vite-plugin/README.md#inline-edit-links). The editor exposes their visibility through the iframe’s `data-aux-edit-buttons` marker. Keep hidden links out of the tab order. Test the pencil and label against the actual background on hover and keyboard focus, including inside rows with their own link styles.
+
+On a client router, **Page follows editor** starts on. Turn it off and use two `data-aux-edit` links on a listing. Check that the listing stays in view, each preview updates its own card and saving writes only the selected entry. Changing panel size keeps the selection. Closing the panel clears it. Switch back on to follow the next Edit link.
 
 While editing beside a page, [paired media and colors](../packages/vite-plugin/README.md#site-theme) follow that page. In standalone admin they follow the editor. Switching a poster preview leaves the site's theme and the selected ID alone. Keep a focused color input visible through a theme change.
 
@@ -44,7 +52,8 @@ The same wrapper worked around the Workflow Evolution timeline in a disposable b
 
 ## Interaction checks
 
-- Center the first Add or Choose action in an empty field. Align further additions with the items above them. Keep field labels aligned with neighboring labels.
+- Align Add and Choose actions with the start of the field, directly below its label when empty. Keep the same leading edge as items are added.
+- Show **Select an item** at the start of an empty single-entry picker. Reserve the slashed empty swatch for color fields.
 - Use the default switch for form fields. In block headers use [Switch](../packages/vite-plugin/editor/Options.tsx) with `size="xs"` and leave room for its full touch target beside the drag handle.
 - Keep keyboard order consistent with the visible form. Return focus to the initiating control after a dialog. Keep control labels and paths unselectable while swiping. Preserve ordinary touch scrolling and native text selection in inputs, textareas, rich text and draft recovery text. Limit long-press blocking to drag handles.
 - Give drag targets clear feedback. Cancellation leaves content in place. Provide a keyboard or menu alternative to dragging.

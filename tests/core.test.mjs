@@ -1,3 +1,4 @@
+import { auxiliary } from '../packages/vite-plugin/dist/index.js'
 import { writeDeclarations } from '../packages/vite-plugin/dist/declarations.js'
 import { writeFileSync } from 'node:fs'
 import { parseCatalog } from '../packages/vite-plugin/dist/images.js'
@@ -125,6 +126,14 @@ test('strict types and the core writer boundary apply to new modules', async () 
       })
     }
   }
+})
+
+test('admin links accept only a public site origin without credentials or a path', () => {
+  for (const publicOrigin of ['file:///tmp', 'https://@site.test', 'https://u:p@site.test', 'https://site.test/a',
+    'https://site.test/?q', 'https://site.test/#', '//site.test', 'https://site.test\\other']) {
+    assert.throws(() => auxiliary({ pages: {}, admin: true, publicOrigin }), /publicOrigin/)
+  }
+  assert.throws(() => auxiliary({ file: 'demo.json', fields: ['name'], publicOrigin: 'https://site.test' }), /publicOrigin/)
 })
 
 test('the wire format keeps unusual keys and rejects incomplete save and recovery replies', () => {

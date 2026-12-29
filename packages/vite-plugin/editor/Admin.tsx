@@ -11,11 +11,11 @@ import {
   type ReactNode,
 } from 'react'
 import { Menu } from '@base-ui/react/menu'
-import { ArrowUpRight, ArrowRight, Check, ChevronDown, ChevronRight, EllipsisVertical, Globe, Search } from 'lucide-react'
+import { ArrowUpRight, ArrowRight, Check, ChevronDown, ChevronRight, Copy, Ellipsis, ExternalLink, EyeOff, Globe, Link2, Search, Trash2 } from 'lucide-react'
 import { ThemeButton } from './ThemeButton'
 import type { Appearance } from './useSiteTheme'
 import {
-  adminPath, adminURL, draftCollections, inboxLibrary, navigateAdmin, recordLabels, returnPoint, setView, useEditorLocation,
+  adminPath, adminURL, draftCollections, inboxLibrary, navigateAdmin, publicOrigin, recordLabels, returnPoint, setView, useEditorLocation,
 } from './location'
 import { ChipTrack, useActiveTrack } from './ChipTrack'
 import { BackLabel, Button } from './Button'
@@ -76,7 +76,7 @@ export async function listAdmin(page?: string, includeTrash = false) {
 
 type EntryChange = PublicationRequest['intent']
 const actionLabels = {
-  publish: 'Publish', unpublish: 'Unpublish', trash: 'Delete', restore: 'Restore as Draft',
+  publish: 'Publish', unpublish: 'Unpublish', trash: 'Move to trash', restore: 'Restore as Draft',
 }
 
 function EntryUses({ report, change, sources, visit, draft }: {
@@ -138,7 +138,7 @@ function EntryActions({ row, revision, mode, duplicate, hasChanges, sources = []
   sources?: AdminRow[]
   row: AdminRow
   revision: string | undefined
-  mode?: 'menu' | 'buttons' | 'publish'
+  mode?: 'menu' | 'publish'
   duplicate?: (() => void) | undefined
   hasChanges?: boolean
   onChange: (intent: EntryChange) => void
@@ -148,6 +148,7 @@ function EntryActions({ row, revision, mode, duplicate, hasChanges, sources = []
   const change = open?.change
   const title = change ? actionLabels[change] : 'Appears in'
   const question = change === 'restore' ? 'Restore “' + row.title + '” as a draft?'
+    : change === 'trash' ? 'Move “' + row.title + '” to trash?'
     : change ? title + ' “' + row.title + '”?' : title
   const [report, setReport] = useState<Impact>()
   const [summary, summarize] = useState<{ row: AdminRow; count: number | undefined }>()
@@ -198,29 +199,46 @@ function EntryActions({ row, revision, mode, duplicate, hasChanges, sources = []
       fail(reason instanceof Error ? reason.message : 'Check the entry before trying again')
     } finally { working(false) }
   }
-  function item(label: string, disabled: boolean, select: () => void) {
+  function action(intent?: EntryChange) {
+    const disabled = !!intent && (!revision || (intent === 'trash' && !!hasChanges))
+    const label = intent ? actionLabels[intent] : count === undefined ? 'Appears in' : 'Appears in (' + count + ')'
+    function select() {
+      setReport(undefined)
+      fail('')
+      show({ change: intent, revision })
+    }
     return mode === 'menu' ? (
-      <Menu.Item className="icon-select-item" disabled={disabled} onClick={select}>{label}</Menu.Item>
+      <Menu.Item className="icon-select-item" data-destructive={intent === 'trash' || undefined}
+        disabled={disabled} onClick={select}>
+        {intent === 'trash' ? <Trash2 /> : intent === 'unpublish' ? <EyeOff /> : <Link2 />}
+        {label}
+      </Menu.Item>
     ) : (
       <Button variant={mode === 'publish' ? 'default' : 'outline'} disabled={disabled} onClick={select}>{label}</Button>
     )
   }
-  function action(intent?: EntryChange) {
-    const disabled = !!intent && (!revision || (intent === 'trash' && !!hasChanges))
-    const uses = count === undefined ? 'Appears in' : 'Appears in (' + count + ')'
-    return item(intent ? actionLabels[intent] : uses, disabled, () => {
-      setReport(undefined)
-      fail('')
-      show({ change: intent, revision })
-    })
-  }
   const unpublish = row.publishable && !row.draft
-  if (mode === 'menu' && !open && count === 0 && !unpublish && !duplicate && !row.trashable) return null
+  const uses = row.impact && count !== 0
+  const page = mode === 'menu' && publicOrigin && row.path && !row.draft && !row.trashRevision
+    ? new URL(row.path, publicOrigin) : undefined
+  const link = page?.origin === publicOrigin ? page : undefined
+  const other = uses || link || unpublish || duplicate
+  if (mode === 'menu' && !open && !other && !row.trashable) return null
   const commands = mode === 'publish' ? action('publish') : row.trashRevision ? action('restore') : (
     <>
-      {row.impact && count !== 0 && action()}
+      {uses && action()}
+      {link && (
+        <Menu.LinkItem className="icon-select-item" href={link.href} target="_blank" rel="noopener noreferrer" closeOnClick>
+          <ExternalLink />Open on {link.host}
+        </Menu.LinkItem>
+      )}
       {unpublish && action('unpublish')}
-      {duplicate && item('Duplicate entry', !revision, duplicate)}
+      {duplicate && (
+        <Menu.Item className="icon-select-item" disabled={!revision} onClick={duplicate}>
+          <Copy />Duplicate entry
+        </Menu.Item>
+      )}
+      {row.trashable && !!other && <Menu.Separator />}
       {row.trashable && action('trash')}
     </>
   )
@@ -228,13 +246,13 @@ function EntryActions({ row, revision, mode, duplicate, hasChanges, sources = []
     <>
       {mode === 'menu' ? (
         <Menu.Root>
-          <Menu.Trigger ref={trigger} aria-label="Entry actions"
+          <Menu.Trigger ref={trigger} aria-label="Entry actions" title="Entry actions"
             render={<Button size="icon" variant="ghost" className="touch-target" />}>
-            <EllipsisVertical />
+            <Ellipsis />
           </Menu.Trigger>
           <Menu.Portal>
             <Menu.Positioner className="icon-select-position" side="top" align="start" sideOffset={6}>
-              <Menu.Popup className="icon-select-popup entry-menu" aria-label="Entry actions" finalFocus={!open}>
+              <Menu.Popup className="icon-select-popup entry-menu entry-commands" aria-label="Entry actions" finalFocus={!open}>
                 {commands}
               </Menu.Popup>
             </Menu.Positioner>
@@ -681,8 +699,8 @@ export function useAdmin(
   const publish = available && active?.draft && active.publishable && (
     <EntryActions key={active.id} row={active} mode="publish" revision={actionRevision} onChange={() => changed()} />
   )
-  const entryActions = available && active && (collection || active.impact || (!active.draft && active.publishable) || active.trashable) && (
-    <EntryActions key={active.id} row={active} mode={mobile ? 'menu' : 'buttons'}
+  const entryActions = available && active && (
+    <EntryActions key={active.id} row={active} mode="menu"
       revision={actionRevision}
       duplicate={collection ? create : undefined}
       sources={trash.length ? [...rows, ...trash] : rows}
@@ -740,7 +758,7 @@ export function useAdmin(
   return {
     mainRef,
     publish,
-    entryMenu: mobile && entryActions,
+    entryMenu: entryActions,
     trigger,
     finder: finding && (
       <Suspense fallback={null}>
@@ -774,7 +792,7 @@ export function useAdmin(
     header: (
       <header className="admin-nav button-group">
         <nav aria-label="Site content">
-          <ChipTrack label="Sections" ref={track}>
+          <ChipTrack label="Sections" spacing="compact" ref={track}>
             {[...tabs].map(([key, title]) => menus.has(key) ? (
               <RecordMenu key={key} title={title} rows={menus.get(key) ?? []} current={tab}
                 changes={changes} disabled={disabled} label={label}
@@ -805,28 +823,30 @@ export function useAdmin(
             ))}
           </ChipTrack>
         </nav>
-        {trigger}
-        <ThemeButton appearance={appearance} />
-        <Button
-          variant="ghost"
-          className="admin-return touch-target"
-          size={mobile ? 'icon' : 'default'}
-          aria-label={returnLabel}
-          title={mobile ? returnLabel : undefined}
-          disabled={disabled}
-          onClick={() =>
-            navigateAdmin(new URL(origin?.href ?? active?.path ?? '/', window.parent.location.origin))
-          }
-        >
-          {mobile ? (
-            <ArrowRight aria-hidden="true" />
-          ) : (
-            <>
-              {returnLabel}
-              <ChevronRight data-icon="inline-end" aria-hidden="true" />
-            </>
-          )}
-        </Button>
+        <div className="admin-tools button-group">
+          {trigger}
+          <ThemeButton appearance={appearance} />
+          <Button
+            variant="ghost"
+            className="admin-return touch-target"
+            size={mobile ? 'icon' : 'default'}
+            aria-label={returnLabel}
+            title={mobile ? returnLabel : undefined}
+            disabled={disabled}
+            onClick={() =>
+              navigateAdmin(new URL(origin?.href ?? active?.path ?? '/', window.parent.location.origin))
+            }
+          >
+            {mobile ? (
+              <ArrowRight aria-hidden="true" />
+            ) : (
+              <>
+                {returnLabel}
+                <ChevronRight data-icon="inline-end" aria-hidden="true" />
+              </>
+            )}
+          </Button>
+        </div>
       </header>
     ),
     before: (
@@ -888,7 +908,6 @@ export function useAdmin(
               <div className="document-body" inert={!expanded}>
                 {open && content}
                 {open && row && problem && <p role="alert">{problem}</p>}
-                {open && row && !mobile && entryActions && <div className="review-start">{entryActions}</div>}
               </div>
             </div>
           </div>

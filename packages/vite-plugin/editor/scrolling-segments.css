@@ -1,12 +1,10 @@
-@import './touch-target.css';
-
 .scrolling-segments {
   min-width: 0;
-  margin-block: -6px;
+  margin-block: -8px;
 }
 .scrolling-segments .chip-row {
   min-width: 100%;
-  padding: 6px 0;
+  padding: 8px 0;
 }
 .scrolling-segments .segments {
   flex: 1;

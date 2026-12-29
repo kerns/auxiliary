@@ -1,7 +1,7 @@
 import { isDestinations, type Destinations } from './inline-links.js'
 import { array, object, text } from './json.js'
 import { validGroupOptions, validCards, validPickers, type ResolvedField, type Values } from './fields.js'
-import { isDescribed, isValueOf } from './describe.js'
+import { isDescribed, isValueOf, validName } from './describe.js'
 import { isMediaSourceKind, validViews, validAlternateImage, validAlternatePoster, type ImageView } from './image-fields.js'
 import { isOrders, isPicks, type Orders, type Picks } from './picks.js'
 
@@ -85,7 +85,8 @@ export type RecordState = {
   target?: string | undefined
   route?: string | undefined
   images?: ImageView | undefined
-  /** The items of each source a field here picks from. */
+  collection?: string
+  /** The items of each source used by the editor. */
   picks?: Picks | undefined
   orders?: Orders | undefined
   id: string
@@ -206,6 +207,7 @@ export function isRecordState(v: unknown): v is RecordState {
     (v.newline === undefined || v.newline === '\n' || v.newline === '\r\n') &&
     (v.images === undefined || imageView(v.images)) &&
     (v.links === undefined || isDestinations(v.links)) &&
+    (v.collection === undefined || validName(v.collection)) &&
     (v.picks === undefined || isPicks(v.picks)) &&
     (v.orders === undefined || (v.picks !== undefined && isOrders(v.orders, v.picks))) &&
     (v.locked === undefined || (object(v.locked) && Object.values(v.locked).every(text))) &&
@@ -219,6 +221,11 @@ export function isRecordState(v: unknown): v is RecordState {
           f.key === 'document' && keys.length === 1 && text(fields[f.key]))) &&
         Object.hasOwn(fields, f.key) &&
         (f.label === undefined || text(f.label)) &&
+        (f.emptyLabel === undefined || (text(f.emptyLabel) && !!f.emptyLabel.trim() &&
+          object(f.described) && f.described.kind === 'choice' && !f.described.required)) &&
+        (f.disabledWhen === undefined || (object(f.disabledWhen) && text(f.disabledWhen.field) &&
+          Object.hasOwn(fields, f.disabledWhen.field) && text(f.disabledWhen.equals) &&
+          object(f.described) && f.described.kind === 'choice' && !f.described.required)) &&
         (f.choices === undefined || (Array.isArray(f.choices) && f.choices.every(text))) &&
         (f.wrap === undefined || typeof f.wrap === 'boolean') &&
         (f.blocks === undefined || typeof f.blocks === 'boolean') &&

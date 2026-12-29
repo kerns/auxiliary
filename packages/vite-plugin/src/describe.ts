@@ -37,6 +37,7 @@ export class Refused extends Error {
 }
 
 // __proto__ can't be an ordinary key of a plain object, so a field by that name would vanish.
+export { name as validName }
 const name = (v: unknown): v is string => text(v) && !!v.trim() && !/[\r\n]/.test(v) && v !== '__proto__'
 const flag = (v: unknown) => v === undefined || typeof v === 'boolean'
 const label = (v: unknown) => v === undefined || name(v)

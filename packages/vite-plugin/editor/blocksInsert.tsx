@@ -296,7 +296,7 @@ export function AddStrip<K extends string>({
   return (
     <>
       <div className="block-strip" data-aux-grip>
-        <ChipTrack ref={insert.strip} label="Add a block">
+        <ChipTrack ref={insert.strip} label="Add a block" spacing="standard">
           {(Object.keys(kinds) as K[])
             .filter((kind) => !kinds[kind].hidden)
             .map((kind) => (

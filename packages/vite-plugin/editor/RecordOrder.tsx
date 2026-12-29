@@ -18,17 +18,19 @@ import './record-order.css'
 type Entry = PickItem & { editPage: string }
 type Props = {
   label: string
-  name: string
   items: PickItem[]
-  orderField: string | undefined
   from: string
   entryPages: LocatedPage[] | undefined
-  saved: string[]
-  curated: boolean
-  manual: boolean
-  disabled: boolean
-  changed: boolean
-  onChange: (ids: string[]) => void
+  order?: {
+    name: string
+    orderField: string | undefined
+    saved: string[]
+    curated: boolean
+    manual: boolean
+    disabled: boolean
+    changed: boolean
+    onChange: (ids: string[]) => void
+  }
   onBusy: (busy: boolean) => void
   render: (session: ReturnType<typeof useSession>) => ReactNode
 }
@@ -46,12 +48,13 @@ function EntryFields({ entry, report, render }: {
   return render(session)
 }
 
-export default function RecordOrder({ label, name, items, entryPages, orderField, from, saved, curated, manual, disabled, changed, onChange, onBusy, render }: Props) {
+export default function RecordOrder({ label, items, entryPages, from, order, onBusy, render }: Props) {
+  const { name, orderField, saved = [], curated = false, manual = false, disabled = false, changed = false, onChange } = order ?? {}
   const parent = useContext(CopyScope)
   const pages = new Map(entryPages?.map(page => [page.route, page]))
   const [choosing, choose] = useState(false)
   const addButton = useRef<HTMLButtonElement>(null)
-  const picker = 'auxiliary:picker:list:' + JSON.stringify([parent?.file, name])
+  const picker = 'auxiliary:picker:list:' + JSON.stringify(name ? [parent?.file, name] : [parent?.file, null, from])
   const [open, expand] = useState<Entry | undefined>(() => {
     const id = uploadedEntry(picker)
     if (!id) return
@@ -119,7 +122,7 @@ export default function RecordOrder({ label, name, items, entryPages, orderField
   function remove(id: string) {
     const index = sequence.indexOf(id)
     focus.current = sequence[index + 1] ?? sequence[index - 1] ?? null
-    onChange(saved.filter(other => other !== id))
+    onChange?.(saved.filter(other => other !== id))
   }
   // Keep the open editor alive if an external change moves this story to another list.
   const removed = open && !sequence.includes(open.id)
@@ -132,7 +135,7 @@ export default function RecordOrder({ label, name, items, entryPages, orderField
     // Preserve references outside the current view, including retired items.
     let index = 0
     const order = saved.map(id => byId.has(id) ? (next[index++] ?? id) : id)
-    onChange([...order, ...next.slice(index)])
+    onChange?.([...order, ...next.slice(index)])
   }
   function row(id: string, grip?: ReactNode) {
     const item = byId.get(id)
@@ -140,7 +143,7 @@ export default function RecordOrder({ label, name, items, entryPages, orderField
     const active = open?.id === id
     const page = item.editPage && pages.get(item.editPage)
     const changed = !!item.editPage && dirty.has(item.editPage)
-    const listing = { file: parent?.file, field: name, from, id }
+    const listing = { file: parent?.file, field: name, orderField, from, id }
     return (
       <AdminSection
         entry={item}
@@ -188,10 +191,7 @@ export default function RecordOrder({ label, name, items, entryPages, orderField
   }
   return (
     <div className="record-order" data-aux-field={name} ref={root} role="group" aria-label={label}>
-      <div className="order-heading">
-        <span className="field-label">{label} <ChangeDot changed={changed} /></span>
-        <ScopedContext subject={label} context={{ fields: orderField ? [name, orderField] : [name], from, curated, manual }} />
-      </div>
+      <span className="field-label">{label} <ChangeDot changed={changed} /></span>
       {repeated && <p role="alert">Check duplicate IDs in this list before editing</p>}
       {!sequence.length ? <small className="list-empty">No entries</small> : manual && !disabled && !repeated ? (
         <Sortable items={sequence} name={title} onChange={move}>{row}</Sortable>
@@ -217,7 +217,7 @@ export default function RecordOrder({ label, name, items, entryPages, orderField
           done={ids => {
             choose(false)
             focus.current = ids.length === available.length ? ids[0] ?? null : null
-            onChange([...saved, ...ids])
+            onChange?.([...saved, ...ids])
           }} />
       )}
     </div>

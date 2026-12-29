@@ -29,11 +29,6 @@
   object-fit: cover;
   border-radius: 5px;
 }
-.order-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
 .entry-tools .button {
   position: relative;
 }
@@ -68,6 +63,17 @@
   display: grid;
   gap: var(--section-gap);
   min-width: 0;
+}
+/* The outer inset frames nested cards. Plain fields line up with the row label. */
+.record-order .entry-fields:not(:has(> .field-section)) {
+  padding: calc(var(--panel-pad) - var(--section-gap)) var(--section-pad) 0;
+  gap: 16px;
+}
+.entry-fields:not(:has(> .field-section)) > .entry-actions {
+  padding-inline: 0;
+}
+.entry-fields:has(> .field-section) > .layout-grid {
+  padding: 8px var(--section-pad);
 }
 .entry-actions {
   justify-content: flex-end;

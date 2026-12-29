@@ -3,7 +3,8 @@ import { ScrollArea } from '@base-ui/react/scroll-area'
 import './chip-track.css'
 
 type Props = {
-  label: string
+  label?: string
+  spacing: 'compact' | 'standard' | 'spacious'
   children: ReactNode
   ref?: Ref<HTMLDivElement>
   className?: string
@@ -42,17 +43,17 @@ export function useActiveTrack(value: string) {
 }
 
 // Forward the scrolling element so a caller can pan it or reveal an added chip.
-export function ChipTrack({ label, children, ref, className }: Props) {
+export function ChipTrack({ label, spacing, children, ref, className }: Props) {
   return (
     <ScrollArea.Root className={className}>
       <ScrollArea.Viewport
         ref={ref}
-        role="group"
+        role={label ? 'group' : undefined}
         aria-label={label}
         className="chip-track"
         style={{ overflowY: 'hidden' }}
       >
-        <ScrollArea.Content className="chip-row button-group">{children}</ScrollArea.Content>
+        <ScrollArea.Content className="chip-row button-group" data-spacing={spacing}>{children}</ScrollArea.Content>
       </ScrollArea.Viewport>
     </ScrollArea.Root>
   )

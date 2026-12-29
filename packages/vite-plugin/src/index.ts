@@ -22,7 +22,7 @@ import { operation, record, flushLog, withCaller } from './log.js'
 import { pageStore } from './page.js'
 import { pushLayout } from './push.js'
 import { mountEditor, type EditorPage, type EditorView } from './server.js'
-import { sourcesOf, type Rules } from './describe.js'
+import { sourcesOf, validName, type Rules } from './describe.js'
 import { checkSources, type PickSources } from './picks.js'
 export type { PickItem, PickSource, PickSources } from './picks.js'
 
@@ -77,6 +77,8 @@ type Options = { types?: boolean; mediaDestinations?: import('./server.js').Medi
   | {
       /** Reserve a development-only path. True selects /admin. */
       admin?: true | string
+      /** Public site origin for the admin's Open on link. */
+      publicOrigin?: string
       /** Use manual when the app mounts the editor at its router root. Admin always mounts automatically. */
       editorMount?: 'auto' | 'manual'
       inlineLinks?: InlineLinks
@@ -101,6 +103,8 @@ type ListedOptions = { types?: boolean } & (
   | {
       /** Reserve a development-only path. True selects /admin. */
       admin?: true | string
+      /** Public site origin for the admin's Open on link. */
+      publicOrigin?: string
       /** Use manual when the app mounts the editor at its router root. Admin always mounts automatically. */
       editorMount?: 'auto' | 'manual'
       inlineLinks?: InlineLinks
@@ -190,6 +194,13 @@ export function auxiliary(options: Options): Plugin {
     checkRoute(admin)
     if (admin === '/' || /^\/__auxiliary(?:\/|$)/i.test(admin)) throw Error('Choose a separate admin path')
   }
+  let publicOrigin: string | undefined
+  if ('publicOrigin' in options && options.publicOrigin !== undefined) {
+    const value = options.publicOrigin
+    if (!admin || typeof value !== 'string' || !/^https?:\/\/[^\s/@?#\\]+\/?$/i.test(value) || !URL.canParse(value))
+      throw Error('Use publicOrigin with admin and a site origin such as https://example.com')
+    publicOrigin = new URL(value).origin
+  }
   if (multi && 'file' in options) throw Error('Choose a page or a map of pages')
   if (!multi && (options.records || options.collections))
     throw Error('Use records and collections with a map of pages')
@@ -228,6 +239,7 @@ export function auxiliary(options: Options): Plugin {
       title: 'Auxiliary',
       src: '/__auxiliary/ui/',
       ...(admin && { 'data-aux-admin': admin }),
+      ...(publicOrigin && { 'data-aux-public-origin': publicOrigin }),
       ...(admin && catalog?.creatable.length && { 'data-aux-create': catalog.creatable.join(' ') }),
       ...(admin && multi && options.photoImport && library && { 'data-aux-inbox': library }),
       ...(library && labels.has(library) && { 'data-aux-library': library }),
@@ -381,6 +393,12 @@ export function auxiliary(options: Options): Plugin {
             }
             const { keys, rules, readonly, fields } = pageFields(page)
             for (const name of sourcesOf(rules?.values() ?? [])) picking.add(name)
+            const collection = page.editor && 'collection' in page.editor ? page.editor.collection : undefined
+            if (collection !== undefined) {
+              if (!multi || label || !fields.length || !validName(collection))
+                throw Error('Use editor.collection with a named source on an editable listing page')
+              picking.add(collection)
+            }
             if (panel) {
               if (rules || !file.endsWith('.json') || keys.length !== 1 || keys[0] !== 'document' ||
                 !fields[0] || fields.length !== 1 || typeof panel.project !== 'function')
@@ -394,7 +412,7 @@ export function auxiliary(options: Options): Plugin {
             destination.set(key, store)
             checkBodyLayout(fields, store.markdown)
             if (fields.length && config.command === 'serve') {
-              editors.set(multi ? target : undefined, { store, fields, label, ...(panel && { panel }), ...(menu && { menu }) })
+              editors.set(multi ? target : undefined, { store, fields, label, ...(collection && { collection }), ...(panel && { panel }), ...(menu && { menu }) })
               if (label) labels.set(key, label)
             }
           }

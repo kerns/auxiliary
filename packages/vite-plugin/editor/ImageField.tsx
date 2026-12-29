@@ -1,6 +1,6 @@
 import { usePickerSession } from './PickerSession'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronRight, Crop, X } from 'lucide-react'
+import { ChevronRight, Crop, Replace, X } from 'lucide-react'
 import {
   frameKeys,
   mediaSourceFields,
@@ -631,19 +631,22 @@ export default function ImageField({ session, view, inline = false }: { session:
       ) : (
         <div className="image-bar button-group">
           <strong className="media-name" title={title(asset)}>
-            <span>{title(asset)}</span> <ChangeDot changed={changed(name)} />
+            <span>{card ? title(asset) : label}</span> <ChangeDot changed={changed(name)} />
           </strong>
           {(!card || crop) && switchPreview}
           <ScopedContext subject={title(asset) + ' placement'} context={imageContext(asset, key)} />
           <Button
             ref={action}
-            variant="outline"
+            variant="ghost"
+            size="icon"
+            title="Replace"
+            aria-label="Replace"
             onClick={e => openPicker(e.currentTarget)}
           >
-            Replace
+            <Replace />
           </Button>
           <Button
-            variant="outline"
+            variant="ghost"
             size="icon"
             title="Adjust for this use"
             aria-label="Adjust for this use"

@@ -14,6 +14,7 @@ import { operation } from './log.js'
 import { Conflict, pageStore, type PublicLists } from './page.js'
 
 export interface CollectionOptions extends Omit<PageOptions, 'file'> {
+  editor?: PageOptions['editor'] & { collection?: never }
   /** All matching files in this directory and its subdirectories belong to the collection. */
   directory: string
   extension: '.md' | '.mdx' | '.json'
@@ -50,6 +51,7 @@ export async function openCollections(
     const { directory, extension, identity = 'id', routeFields = [] } = options
     if (!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(name) || !identity || !['.md', '.mdx', '.json'].includes(extension))
       throw Error('Check collection name, identity and extension')
+    if (options.editor?.collection !== undefined) throw Error('Use editor.collection on a listing page')
     const keys = [identity, ...routeFields]
     if (
       typeof options.route !== 'function' ||

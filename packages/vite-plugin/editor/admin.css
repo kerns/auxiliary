@@ -124,11 +124,15 @@
   --bar-height: calc(1px + 12px + 32px + max(12px, env(safe-area-inset-bottom)));
 }
 .shell[data-admin] > .admin-nav {
-  padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, (100% - var(--list-width))/2);
+  /* Center the sections in the window. Give up the left gutter before scrolling. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(max-content, 1fr);
+  padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
   border-bottom: 0;
   box-shadow: inset 0 -1px var(--border);
 }
 .shell > .admin-nav > nav {
+  grid-column: 2;
   display: block;
   min-width: 0;
   margin-left: 0;
@@ -174,8 +178,9 @@
     color: contrast-color(var(--unsaved));
   }
 }
-.admin-nav .find-button {
-  margin-left: auto;
+.admin-tools {
+  justify-self: end;
+  padding-left: 6px;
 }
 .button.admin-return {
   flex: none;
@@ -484,21 +489,10 @@
   border-top-color: var(--divider);
   box-shadow: inset 0 -1px var(--border);
 }
-/* The desktop entry commands follow Save inside the same card. */
-.document-body > .review-start {
-  margin: 0 1px;
-  padding: 12px var(--row-pad);
-}
-.document-body > .review-start:empty {
-  display: none;
-}
-.document-body > .editor-actions:has(+ .review-start:not(:empty)) {
-  --bottom-radius: 0;
-}
 .shell[data-mobile][data-admin] > .admin-nav {
   padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
 }
-.shell[data-mobile][data-admin] .chip-row .button:where(:not(.block-strip *)) {
+.shell[data-mobile][data-admin] .admin-nav .chip-row .button {
   padding-inline: 10px;
   height: 48px;
 }
@@ -623,8 +617,28 @@
 .entry-menu .icon-select-item {
   display: flex;
 }
-.entry-menu .icon-select-item > svg {
+.entry-menu:not(.entry-commands) .icon-select-item > svg {
   margin-inline-start: auto;
+}
+.entry-commands {
+  min-width: min(208px, var(--available-width));
+}
+.entry-commands .icon-select-item {
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.entry-commands .icon-select-item > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.entry-commands [role='separator'] {
+  margin-block: 4px;
+  border-top: 1px solid var(--border);
+}
+.entry-commands [data-destructive]:not([data-disabled]) {
+  color: var(--error);
 }
 .record-title {
   margin: 0;

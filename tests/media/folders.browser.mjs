@@ -694,6 +694,12 @@ test('organize installed pictures without changing originals, IDs, uses or unrel
   }
   const first = strip.getByTitle('First long folder name', { exact: true })
   await first.click()
+  // The folder actions sit inside the selected chip. Keep the next folder separate.
+  const gap = await strip.evaluate((view) => {
+    const [first, second] = view.querySelectorAll('button[data-drop]')
+    return second.getBoundingClientRect().left - first.getBoundingClientRect().right
+  })
+  assert.ok(Math.abs(gap - 8) < 1, `Expected 8px between folders, got ${gap}px`)
   async function checkEnd(label, height) {
     await strip.getByTitle(label, { exact: true }).waitFor()
     await page.setViewportSize({ width: 360, height })

@@ -43,6 +43,19 @@
   height: 8px;
   box-shadow: 0 0 0 2px var(--background);
 }
+.disk .page-pin {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: 0 0 0 2px var(--background);
+}
 .disk img {
   width: 82%;
   height: 82%;
@@ -108,6 +121,11 @@
   width: 100%;
   font-size: 13px;
   font-weight: 500;
+}
+@media (pointer: coarse) {
+  .settings .row {
+    min-height: 44px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .track > span {

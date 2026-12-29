@@ -96,9 +96,9 @@ test('a field picks from the library a site hands over, and stores IDs', async (
   await dialog.getByRole('searchbox').fill('')
   await dialog.locator('[data-media-id="notes"]').click()
   await media.getByRole('button', { name: 'Remove Harbor' }).click()
-  // The first choice is centered. Further additions line up with existing rows.
+  // Empty and populated pickers share the same starting edge.
   const alignment = group => group.locator('.pick-add').evaluate(button => getComputedStyle(button).justifySelf)
-  assert.equal(await alignment(group('Cover')), 'center')
+  assert.equal(await alignment(group('Cover')), 'start')
   assert.equal(await alignment(media), 'start')
   // Cancel leaves the pick as it was.
   await group('Cover').getByRole('button', { name: 'Choose' }).click()
@@ -207,7 +207,15 @@ test('a pick keeps its meaning when its library changes, fails or is swapped for
     }, body)
   await page.goto('/?aux_editor=panel')
   const cover = group('Cover')
-  await cover.getByRole('button', { name: 'Choose' }).waitFor()
+  const empty = cover.getByRole('button', { name: 'Select an item for Cover' })
+  await empty.waitFor()
+  const prompt = empty.getByText('Select an item', { exact: true })
+  assert.equal(await empty.locator('.field-chip').count(), 0)
+  assert.ok(await prompt.evaluate(node => {
+    const trigger = node.closest('button')
+    return Math.abs(node.getBoundingClientRect().left - trigger.getBoundingClientRect().left -
+      parseFloat(getComputedStyle(trigger).paddingInlineStart)) < 1
+  }))
 
   // A library that can't be read closes its own field and says why. It never calls the ID missing.
   const sound = group('Sound')
@@ -215,7 +223,12 @@ test('a pick keeps its meaning when its library changes, fails or is swapped for
   assert.equal(await sound.getByText('Not in the library').count(), 0)
   await frame.getByText('The source "sounds" could not be read').first().waitFor()
   // And it is not in the way of a pick from another library.
-  await cover.getByRole('button', { name: 'Choose' }).click()
+  await empty.click()
+  await frame.getByRole('dialog', { name: 'Cover' }).locator('[data-media-id="harbor"]').click()
+  await cover.getByRole('button', { name: 'Remove Harbor' }).click()
+  await empty.and(frame.locator(':focus')).waitFor()
+  await prompt.waitFor()
+  await empty.press('Enter')
   await frame.getByRole('dialog', { name: 'Cover' }).locator('[data-media-id="harbor"]').click()
   // One way to replace a row, named once.
   assert.equal(await cover.getByRole('button', { name: 'Change Harbor' }).count(), 1)

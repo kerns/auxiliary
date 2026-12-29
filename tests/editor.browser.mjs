@@ -599,6 +599,8 @@ test('installed magazine keeps two tabs, saves and recovered fields on their own
   }
   const first = await visit('/journal/north-head/?read=1&read=2&editor=site&aux_other=x#start')
   const other = await visit('/journal/last-boat/')
+  const notice = first.editor.getByRole('button', { name: 'Review unsaved changes' })
+  assert.equal(await notice.count(), 0)
   const original = await readFile(file('content/stories/north-head.md'), 'utf8')
   await first.title.fill('Still writing')
   await first.page.getByRole('heading', { name: 'Still writing' }).waitFor()
@@ -632,6 +634,7 @@ test('installed magazine keeps two tabs, saves and recovered fields on their own
   await other.editor.getByRole('button', { name: 'Save', exact: true }).click()
   await refreshed
   await other.editor.getByRole('button', { name: 'Saved', exact: true }).waitFor()
+  assert.equal(await other.editor.locator('.entry-heading[data-unsaved]').count(), 0)
   assert.equal(
     await readFile(second, 'utf8'),
     before
@@ -654,12 +657,38 @@ test('installed magazine keeps two tabs, saves and recovered fields on their own
   await first.page.reload()
   await first.editor.getByRole('button', { name: 'Done' }).click()
   await first.page.waitForURL((url) => !url.searchParams.has('aux_focus'))
+  // The recovered draft is visible at the title, even far down the sheet.
+  await notice.waitFor()
+  const token = first.editor.getByRole('button', { name: 'Copy context for Still writing', exact: true })
+  const readEntry = await captureContext(token)
+  await token.click()
+  const entryContext = await readEntry()
+  assert.equal(entryContext.file, 'content/stories/north-head.md')
+  assert.ok(entryContext.fields.includes('title') && entryContext.fields.includes('body'))
+  assert.equal(entryContext.unsavedChanges, true)
+  assert.doesNotMatch(JSON.stringify(entryContext), /Still writing/)
+  await notice.evaluate(button => {
+    const main = button.closest('main')
+    main.scrollTop = main.scrollHeight
+    const heading = button.closest('.entry-heading').getBoundingClientRect()
+    if (main.scrollTop < 50 || Math.abs(heading.top - main.getBoundingClientRect().top) > 1)
+      throw Error('The unsaved entry notice must stay above the scrolling fields')
+  })
+  await notice.click()
+  const diff = first.editor.getByRole('dialog', { name: 'Unsaved changes' })
+  await diff.getByRole('region', { name: 'Changed fields' }).waitFor()
+  await diff.getByRole('button', { name: 'Patch' }).click()
+  await diff.getByRole('button', { name: 'Close changes' }).click()
+  await first.editor.getByRole('button', { name: 'View changes', exact: true }).click()
+  await diff.locator('[aria-pressed=true]').filter({ hasText: 'Patch' }).waitFor()
+  await diff.getByRole('button', { name: 'Close changes' }).click()
   const journal = first.page.getByRole('navigation').getByText('Journal')
   assert.equal(await journal.getAttribute('href'), '/journal/?aux_editor=panel')
   const shell = await first.editor.locator('form').elementHandle()
   await journal.click()
   const intro = first.editor.getByRole('textbox', { name: 'Introduction' })
   await intro.waitFor()
+  assert.equal(await notice.count(), 0)
   assert.ok(await shell.evaluate((form) => form.isConnected))
 
   // The badge switches the whole preview without changing the open form or its recovery copy.
@@ -824,13 +853,19 @@ test('installed magazine keeps two tabs, saves and recovered fields on their own
   const actions = await frame.locator('footer').boundingBox()
   assert.ok(Math.abs(heading.y - viewport.y) < 1)
   assert.ok(Math.abs(actions.y + actions.height - viewport.y - viewport.height) < 1)
-  // Desktop commands must have clearance below Save and share its right edge.
-  await frame.locator('.editor-document .document-body > .review-start').evaluate(row => {
-    const save = row.parentElement.querySelector('footer .save').getBoundingClientRect()
-    const last = row.lastElementChild.getBoundingClientRect()
-    if (row.firstElementChild.getBoundingClientRect().top <= row.getBoundingClientRect().top ||
-        Math.abs(last.right - save.right) > 1)
-      throw Error('Entry actions touch the Save bar or extend beyond Save')
+  // The secondary actions belong in the same pinned footer as Save.
+  const footer = frame.locator('.editor-document footer')
+  const more = footer.getByRole('button', { name: 'Entry actions' })
+  const discard = footer.getByRole('button', { name: 'Discard', exact: true })
+  assert.ok(await discard.isDisabled())
+  assert.ok((await more.boundingBox()).x < (await discard.boundingBox()).x)
+  await more.press('Enter')
+  const menu = frame.getByRole('menu', { name: 'Entry actions' })
+  await menu.getByRole('menuitem', { name: 'Unpublish' }).waitFor()
+  assert.equal(await menu.getByRole('menuitem', { name: /^Open on/ }).count(), 0)
+  await menu.press('Escape')
+  await more.evaluate(button => {
+    if (button !== document.activeElement) throw Error('Return focus to the entry menu')
   })
   // Scroll a block behind the pinned toolbar. Its text must not show through above Save.
   await frame.locator('.block-strip').waitFor()
@@ -968,7 +1003,20 @@ test('installed magazine keeps two tabs, saves and recovered fields on their own
   await theme.click()
   await frame.getByRole('button', { name: /^Editor theme · Auto/ }).waitFor()
   await frame.locator('html[data-theme="light"]').waitFor()
+  await journey.setViewportSize({ width: 2000, height: 800 })
+  const sections = frame.getByRole('group', { name: 'Sections', exact: true })
+  await sections.evaluate((view) => {
+    const row = view.querySelector('.chip-row').getBoundingClientRect()
+    if (Math.abs(row.left + row.right - innerWidth) > 2 || view.scrollWidth > view.clientWidth)
+      throw Error('Wide admin sections should center on the window without scrolling')
+  })
   await journey.setViewportSize({ width: 504, height: 540 })
+  await sections.evaluate((view) => {
+    const tools = view.closest('header').querySelector('.find-button')
+    if (view.scrollWidth <= view.clientWidth || getComputedStyle(view).maskImage === 'none' ||
+        view.getBoundingClientRect().right > tools.getBoundingClientRect().left)
+      throw Error('Narrow sections need a masked scrolling strip beside the fixed controls')
+  })
   const nav = await button('Inbox').elementHandle()
   const bar = await row.elementHandle()
   const startBox = await nav.boundingBox()

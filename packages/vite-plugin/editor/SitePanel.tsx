@@ -8,7 +8,7 @@ import { Section } from './FieldLayout'
 import { Input } from './Input'
 import { NativePicker } from './NativePicker'
 import { Choice, Toggle } from './Options'
-import { Segments } from './Segments'
+import { ScrollingSegments } from './ScrollingSegments'
 import { Sortable } from './Sortable'
 
 function Slider({ label, value, min, max, step, unit, original, onChange }: SliderProps) {
@@ -43,7 +43,7 @@ function Slider({ label, value, min, max, step, unit, original, onChange }: Slid
 
 const ui: PanelProps['ui'] = {
   Button, Sortable, Toggle, Slider, Choice,
-  Segments: props => <Segments {...props} compact={props.options.length > 4} />,
+  Segments: props => <ScrollingSegments {...props} compact={props.options.length > 4} />,
   Section: props => <Section {...props} lazy />,
   Text: ({ label, value, changed, onChange }) => <label className="group">
     <span>{label}<ChangeDot changed={!!changed} /></span>

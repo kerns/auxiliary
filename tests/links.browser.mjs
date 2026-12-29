@@ -50,6 +50,13 @@ test('link fields stage changes, preserve labels and project stable addresses ev
   }
   await page.goto('/?aux_editor=panel')
   await button(field('notes'), 'Add row').waitFor()
+  for (const key of ['notes', 'links', 'site']) {
+    await field(key).evaluate(group => {
+      const add = group.querySelector('.list-add').getBoundingClientRect()
+      if (Math.abs(add.left - group.getBoundingClientRect().left) > 1)
+        throw Error('Empty field action should start under ' + group.dataset.auxField)
+    })
+  }
   await button(links, 'Add link').click()
   const position = () => dialog.evaluate(node => {
     const trigger = node.closest('[data-aux-field]').querySelector('.list-add').getBoundingClientRect()

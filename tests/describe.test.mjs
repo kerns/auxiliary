@@ -236,6 +236,33 @@ test('the store checks a described value before it writes, for every caller', as
   assert.deepEqual(shown.data.tags, [])
 })
 
+test('a choice can name its empty state without adding a stored option', () => {
+  const arrange = (emptyLabel, required = false) => pageFields({
+    fields: { shape: { type: 'choice', options: ['Wide'], required } },
+    editor: { fields: [{ key: 'shape', emptyLabel }] },
+  })
+  const [shape] = arrange('Original').fields
+  assert.equal(shape.emptyLabel, 'Original')
+  assert.deepEqual(shape.choices, ['Wide'])
+  assert.throws(() => arrange('Original', true), /emptyLabel/)
+  for (const invalid of ['Wide', ' ', true]) assert.throws(() => arrange(invalid), /emptyLabel/)
+})
+
+test('dependent choices retain their options and cannot disable each other', () => {
+  const fields = {
+    hero: { type: 'pick', from: 'art' },
+    layout: { type: 'choice', options: ['Full row'] },
+    size: { type: 'choice', options: ['Small'] },
+  }
+  const size = { key: 'size', disabledWhen: { field: 'layout', equals: 'Full row' } }
+  const layout = { key: 'layout', disabledWhen: { field: 'hero', equals: '' } }
+  const arrange = (...entries) => pageFields({ fields, editor: { fields: entries } }).fields
+  assert.deepEqual(arrange(size)[0].choices, ['Small'])
+  assert.deepEqual(arrange(layout)[0].disabledWhen, layout.disabledWhen)
+  assert.throws(() => arrange(size, { key: 'layout', disabledWhen: { field: 'size', equals: 'Small' } }), /disabledWhen/)
+  assert.throws(() => arrange({ key: 'size', disabledWhen: { field: 'layout', equals: 'typo' } }), /disabledWhen/)
+})
+
 test('a description is checked once, and the arrangement cannot grant or rename anything', () => {
   const arrange = (key, expandable) => pageFields({
     fields: { ...fields, related: { type: 'pick', many: true, from: 'entries' } },

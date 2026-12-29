@@ -33,6 +33,8 @@ npm install -D vite-plugin-auxiliary@alpha
 
 Use [one heading](#make-one-heading-editable) for one Vite page, [client navigation](skills/auxiliary/templates/start/README.md#client-navigation) for TanStack Router, [plain HTML sites](#plain-html-sites) for several HTML files, [SvelteKit](#sveltekit) or [TanStack Start](skills/auxiliary/templates/start/README.md) for server-rendered pages, or the [collection accordion](skills/auxiliary/templates/collection/README.md) to edit an existing list. For a photo picker, see [Make an existing photo editable](#make-an-existing-photo-editable).
 
+With admin enabled, the sparkle opposite the sheet title copies context for the whole entry. Select **Unsaved** beside the title or in the footer to compare your edits with the saved file.
+
 Use the **Copy context** sparkle beside a record, section, expanded article block or media item to describe it to an agent. The list heading identifies the owning field. An entry row identifies the entry. In Media, the sparkle at the bottom left of a thumbnail copies the original’s context without selecting it. A placement identifies a particular use of an asset. Paste the result and add your request. The editor leaves draft text in the browser. See [group context and image previews](#group-context-and-image-previews) and [generate sharing cards](#generate-sharing-cards).
 
 ## Why Vite?
@@ -104,6 +106,10 @@ interface WindowEventMap {
 ### Inline Edit links
 
 The site can place a development-only Edit link beside an entry. Use the site router to open the entry’s registered page with `aux_editor=panel`. Preserve existing query parameters and the fragment. Give the link an accessible name such as `Edit North Head` and keep it separate from the card’s main link.
+
+On sites using `mountEditor(subscribe)`, mark the Edit anchor with `data-aux-edit`. **Page follows editor** is on by default. Turn it off in the badge menu to edit a linked entry or choose a public page in **Find content** while keeping the current page in view. The badge shows a pin and remembers the choice for this tab. Changing the switch affects the next selection. Regular links and modified clicks still navigate normally.
+
+Treat `aux_edit` as an editor parameter. Apply the full `auxiliary:navigate` destination, including panel-only replacements. Keep the visible pathname for the site’s content provider and clear `aux_edit` on ordinary navigation. Closing the panel clears the selection. A custom preview listener receives the visible page in `detail.parentPage` and the selected entry in `detail.page`.
 
 Auxiliary sets `data-aux-edit-buttons` on its iframe when **Show edit buttons** is on. Hide the links and any space reserved for them when the marker is absent. This includes **Hide all until reload** and routes without a mounted editor.
 
@@ -410,6 +416,8 @@ When a page has an editable heading, declare its existing `title` field and use 
 
 Set `admin: true` alongside `pages` to reserve `/admin` during development, or use a custom path such as `admin: '/desk'`. Only enable it on an unused path. The plugin checks fixed pages, collection routes and files at startup. Check client routes and custom middleware yourself. The editor currently requires Vite base `/`. Keep the development server private.
 
+Set `publicOrigin: 'https://example.org'` alongside `admin` to offer **Open on example.org** in the footer’s **Entry actions** (⋯) menu. Use an HTTP or HTTPS origin without a path, credentials, query or fragment. The link opens the saved public route in a new tab. Drafts, Trash and records without a public page have no link. The destination reflects the last deployment, so a newly published page may still be missing.
+
 A collection can expose selected records with no public page. For example, declare `routeFields: ['slug', 'publication']`, return a path or `'list'` only for published records, and add `draft: ({ data }) => data.publication === 'draft'`. Return false from this predicate for public entries. With publication controls enabled it must agree with the state on every entry. It receives the permanent ID and the same read-only metadata as the route function. Return false for trashed and other hidden records. Each editable record still needs editor fields. An editable `title` supplies the list label when present.
 
 - The horizontal bar lists Pages, collections and shared records. Give shared records the same `menu`, such as `menu: 'Components'`, to group them in one submenu. On a narrow screen, swipe to reveal more sections. Collection badges count their editable items. The **Media** count excludes saved Trash. **Unsaved** counts records with edits in this browser. Open one row at a time and choose its title again to collapse it.
@@ -530,7 +538,7 @@ title: Untitled
 ---
 ```
 
-Open the collection tab and choose **New entry**. To copy an existing entry, save or discard any pending changes first, then choose **Duplicate entry**. On phones, open **Entry actions** (⋮) in the footer. Each action immediately creates one private file at the top of the collection directory and opens it. The new UUID supplies both the permanent ID and the filename stem. Duplication copies the saved source, resetting only the ID and the declared route fields. Review other copied metadata, including dates and references. **Save** updates the draft. The site controls publication.
+Open the collection tab and choose **New entry**. To copy an existing entry, save or discard any pending changes first, then choose **Entry actions → Duplicate entry** in the footer. Each action immediately creates one private file at the top of the collection directory and opens it. The new UUID supplies both the permanent ID and the filename stem. Duplication copies the saved source, resetting only the ID and the declared route fields. Review other copied metadata, including dates and references. **Save** updates the draft. The site controls publication.
 
 If Auxiliary reports that the draft was written but the collection changed, check the collection directory and restart Vite. Look for the new entry before creating another copy.
 
@@ -549,11 +557,11 @@ draft: ({ data }) => data.state === 'private',
 
 Here the site uses IDs suitable for URL segments. Choose your own route rule. Use distinct state names, leave the state out of `fields` and start the template in the draft state. Keep the directory out of `public`. Supply the same publication and route rules for development and builds. Collections without these controls can continue using boolean flags or other site rules.
 
-On a saved draft, **Publish** replaces **Save** in the footer. Editing brings back **Save**. Publishing requires a separate confirmation. On phones, **Unpublish** is under **Entry actions** (⋮). Choose **Appears in** to review saved references. An incomplete check stops the change. Replace a required use before unpublishing. The action changes only the state in the local file. It leaves remembered positions, selections and internal link text intact. Publishing again can bring those uses back. Build and deploy separately.
+On a saved draft, **Publish** replaces **Save** in the footer. Editing brings back **Save**. Publishing requires a separate confirmation. Open **Entry actions** (⋯) in the footer to **Unpublish**. Choose **Appears in** to review saved references. An incomplete check stops the change. Replace a required use before unpublishing. The action changes only the state in the local file. It leaves remembered positions, selections and internal link text intact. Publishing again can bring those uses back. Build and deploy separately.
 
-To offer **Delete**, use `publication: { draft: 'private', trash: 'archived' }` with the same example. A third distinct value keeps the entry in its original file. Only the exact public state gets a path, returns `'list'` or appears in the site's pickers. Return false from `draft` for the trash state. Auxiliary checks these rules against the registered routes and draft predicate. Check the site's own lists and pickers too.
+To offer **Move to trash**, use `publication: { draft: 'private', trash: 'archived' }` with the same example. A third distinct value keeps the entry in its original file. Only the exact public state gets a path, returns `'list'` or appears in the site's pickers. Return false from `draft` for the trash state. Auxiliary checks these rules against the registered routes and draft predicate. Check the site's own lists and pickers too.
 
-**Delete** moves a saved draft or published entry to Trash. This removes the entry from public data and takes down its page if it has one. Replace any required uses first. Its ID stays reserved and its media stays in use. In **Trash**, choose **Restore as Draft** to edit it again. Repair incomplete reference checks before either action. Recovery copies stay in the browser that holds them. If another browser moves an entry while you're typing, keep the tab open and restore the entry before saving. There is no permanent delete.
+Choose **Entry actions → Move to trash** for a saved draft or published entry. This removes the entry from public data and takes down its page if it has one. Replace any required uses first. Its ID stays reserved and its media stays in use. In **Trash**, choose **Restore as Draft** to edit it again. Repair incomplete reference checks before either action. Recovery copies stay in the browser that holds them. If another browser moves an entry while you're typing, keep the tab open and restore the entry before saving. There is no permanent delete.
 
 With Vite, accept updates for each imported `virtual:aux/entries`, `virtual:aux/pages`, `virtual:aux/links` and `virtual:aux/records` module to update open views. A host without accepting importers or with a fixed client route table may need a fresh visit. Restart Vite after changing membership or routes by hand. If a change could not be confirmed, check the file and restart before retrying.
 
@@ -687,6 +695,10 @@ For a write, use the [revision flags](CLI.md) from the preview. The CLI edits ex
 
 `fields` is a list of names, or a description of each field: `text`, `switch`, `choice`, `list`, [`link`](#link-fields), `pick` and `markdown`, with `required` and `edit: false`. A described Markdown file may leave an optional key out of its front matter, hold text of several lines and hold lists. A JSON file takes descriptions of text, switches, choices, single links and picks for keys it already has. A `many` pick stores an array of strings. A list of names works as before, and `PageOptions` and `CollectionOptions` still type it. The described forms are `DescribedPageOptions` and `DescribedCollectionOptions`. Every described field is editable unless it says `edit: false`, and `editor.fields` arranges the controls. Put labels, options and `blocks` in the description. See the [site skill](skills/auxiliary/SKILL.md#choose-a-path) for examples of choosing a field and checking the saved file.
 
+For an optional `choice`, set `{ key: 'shape', emptyLabel: 'Original' }` in `editor.fields` to name the site's default. Selecting it clears the choice. The template supplies the fallback for an empty value. Omit `emptyLabel` to show **None**.
+
+Use `{ key: 'size', disabledWhen: { field: 'layout', equals: 'Full row' } }` to disable an optional choice while another choice determines the layout. Use `equals: ''` for an empty optional single pick. The editor keeps the value when disabled. The site decides when to apply it.
+
 For one featured entry, use a single `pick`. Return stable IDs and labels from the source, with an optional `poster` for a small thumbnail. The editor shows a searchable list with full titles and marks the current entry. If any entry has a poster, **List** and **Grid** switch the layout without changing the search or selection. A source that supplies `image` or a media `kind` uses the media grid.
 
 For a component with [light and dark posters](#light-and-dark-media), return its primary thumbnail as `poster` and forward `alternate` from the catalog. For example, return `{ id, label, poster: thumbnail, alternate }` from the source mapping. Omit `image` on these items. The contrast button previews the other appearance without changing the saved ID.
@@ -761,6 +773,8 @@ An empty optional color shows *Default* and a slashed swatch. To clear an overri
 ## Collection accordion
 
 Use the [gallery starter](skills/auxiliary/templates/collection/README.md) to add editable, reorderable rows in the sheet and full-screen admin. An entry can have a poster image or just a title. The grip sits beside the chevron in Manual. Open the row to edit its file. Collapse it to drag again, or use ↑ and ↓ on the grip. **Save entry** writes that entry. **Save page** writes the list.
+
+**Site-sorted entries.** When a page always shows the entries in source order, use `editor: { fields: ['title', 'intro'], collection: 'stories' }` on that page in `pages`. Return the entries in display order from `sources.stories` with the IDs, labels and edit paths described below. The **Collection** section opens each original entry inline. The site controls membership and order. The page needs no ID array, selector or drag handles. **Save entry** refreshes the list and keeps page edits separate.
 
 For a few hero slides or marketing widgets, start with a single array of stable IDs in the page file, such as `"heroIds": []`. Declare the field and the editor control on that page.
 

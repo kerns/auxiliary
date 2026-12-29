@@ -1,11 +1,13 @@
-import { hostPath, recordKey } from '../src/editor-host'
+import { editKey, hostPath, recordKey } from '../src/editor-host'
 import { parseJson, array, text, object } from '../src/json'
 import { useSyncExternalStore } from 'react'
 
 const host = window.parent
 const installed = location.pathname === '/__auxiliary/ui/'
 export const adminPath = window.frameElement?.getAttribute('data-aux-admin') ?? ''
+export const publicOrigin = window.frameElement?.getAttribute('data-aux-public-origin')
 const multi = window.frameElement?.hasAttribute('data-aux-page')
+export const router = !!window.frameElement?.hasAttribute('data-aux-router')
 export const sourcePrefix = 'source:'
 export const library = window.frameElement?.getAttribute('data-aux-library') ?? ''
 export const inboxLibrary = window.frameElement?.getAttribute('data-aux-inbox') ?? ''
@@ -39,6 +41,15 @@ function path(url: URL) {
   return multi ? hostPath(url) : undefined
 }
 
+function editing(url: URL) {
+  const key = router && editKey(url)
+  return key && key === window.frameElement?.getAttribute('data-aux-edit') ? key : undefined
+}
+
+function sameSelection(a: URL, b: URL) {
+  return path(a) === path(b) && selected(a) === selected(b) && (!router || editKey(a) === editKey(b))
+}
+
 function inAdmin(url: URL) {
   return !!adminPath && path(url) === adminPath
 }
@@ -48,12 +59,12 @@ function inAdmin(url: URL) {
 export function matchesHost(url: URL) {
   if (!installed || !multi || inAdmin(url)) return true
   const live = new URL(host.location.href)
-  return !live.pathname.includes('//') && path(url) === path(live) && selected(url) === selected(live)
+  return !live.pathname.includes('//') && sameSelection(url, live)
 }
 
 function adminKey(url: URL) {
   const record = selected(url)
-  if (!inAdmin(url)) return record ? '@' + record : path(url)
+  if (!inAdmin(url)) return record ? '@' + record : editing(url) ?? path(url)
   const p = url.searchParams
   const keys = ['aux_page', 'aux_record', 'aux_collection', 'aux_id']
   if (keys.some((key) => p.getAll(key).length > 1)) return ''
@@ -82,13 +93,7 @@ function subscribe(notify: () => void) {
   function traverse() {
     if (!installed) return
     const next = new URL(host.location.href)
-    if (
-      !inAdmin(next) &&
-      !inAdmin(current) &&
-      path(next) === path(current) &&
-      selected(next) === selected(current)
-    )
-      accept()
+    if (!inAdmin(next) && !inAdmin(current) && sameSelection(next, current)) accept()
   }
   host.addEventListener(changed, accept)
   host.addEventListener('popstate', traverse)
@@ -156,14 +161,20 @@ export function useEditorLocation() {
 }
 
 export function setView(mode: Mode, target?: Target, destination?: { page: string } | { record: string }) {
-  const page = destination && 'page' in destination ? destination.page : undefined
+  const requested = destination && 'page' in destination ? destination.page : undefined
+  const pinned = requested?.startsWith('/') && window.frameElement?.hasAttribute('data-aux-pinned')
+  const page = pinned ? undefined : requested
+  // Media and other shared records temporarily take precedence over the page.
+  // Keep the selected entry for Back, including while browsing individual items.
+  const edit = mode === 'closed' || page || requested === path(current) ? undefined : requested ?? editing(current)
   const key = destination && 'record' in destination ? destination.record : selected(current)
-  const record = !page && mode !== 'closed' && key ? key : undefined
+  const record = !requested && mode !== 'closed' && key ? key : undefined
   // Include absent keys so a client router can clear the previous destination.
   const focus = target && 'focus' in target ? target.focus : undefined
   const placement = target && 'use' in target ? target : undefined
   const search = {
     aux_editor: mode,
+    ...(router && { aux_edit: edit }),
     ...(recordLabels.size && { aux_record: record }),
     aux_item: target && 'item' in target ? target.item : undefined,
     aux_focus: focus,
@@ -177,7 +188,7 @@ export function setView(mode: Mode, target?: Target, destination?: { page: strin
   }
   // A mode change must never confirm a pending router transition.
   if (!page && !matchesHost(current)) return false
-  if ((record !== selected(current) || (page && page !== path(current))) && !canNavigate()) return false
+  if ((record !== selected(current) || edit !== editing(current) || (page && page !== path(current))) && !canNavigate()) return false
   const next = new URL(page ?? (installed ? host.location.href : current.href), current.href)
   for (const [key, value] of Object.entries(search)) {
     if (value === undefined) next.searchParams.delete(key)

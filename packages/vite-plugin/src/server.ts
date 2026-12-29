@@ -29,6 +29,7 @@ import { operation, record, withCaller } from './log.js'
 const base = '/__auxiliary/ui/'
 const loopback = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
 export type EditorPage = {
+  collection?: string
   panel?: import('./structured.js').PanelOptions
   store: Pick<ReturnType<typeof pageStore>, 'path' | 'id' | 'markdown' | 'read' | 'save'> & {
     pathId?: string
@@ -513,8 +514,9 @@ export async function mountEditor(
         if (body.action === 'read') {
           const { data, revision, newline, locked } = await store.read()
           // A library that can't be read closes its own fields, with the reason. The rest stay open.
-          const opened = fields.some(({ described }) => pickedFrom(described))
-            ? await openPicks(sources, fields.map(({ described }) => described))
+          const collection = page.collection
+          const opened = collection || fields.some(({ described }) => pickedFrom(described))
+            ? await openPicks(sources, fields.map(({ described }) => described), collection)
             : undefined
           const shut = { ...locked }
           // Identify recoverable entries without reading their files or listing the whole site.
@@ -568,6 +570,7 @@ export async function mountEditor(
             path: store.path,
             images: await images(page),
             ...(destinations && fields.some(({ key, described }) => key === linked || prose(key) || isLinkField(described)) && { links: await linkChoices() }),
+            ...(collection && { collection }),
             ...(opened && { picks: opened.picks, orders: opened.orders }),
             fields,
             ...(Object.keys(shut).length > 0 && { locked: shut }),

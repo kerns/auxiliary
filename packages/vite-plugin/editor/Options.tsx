@@ -18,6 +18,7 @@ export function Choice({
   value,
   options,
   optionLabel,
+  emptyLabel = 'None',
   clearable,
   disabled,
   onChange,
@@ -30,6 +31,7 @@ export function Choice({
   value: string
   options: readonly string[]
   optionLabel?: (key: string) => string
+  emptyLabel?: string | undefined
   onChange: (value: string) => void
 }) {
   const description = useId()
@@ -50,7 +52,7 @@ export function Choice({
         value={value}
         onChange={(event) => onChange(event.target.value)}
       >
-        {clearable && <option value="">None</option>}
+        {clearable && <option value="">{emptyLabel}</option>}
         {!options.includes(value) && !(clearable && !value) && (
           <option value={value} disabled>
             {value || '(empty)'} · unavailable

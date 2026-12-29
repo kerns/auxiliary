@@ -91,7 +91,7 @@ export default function Paint() {
           </div>
         </div>
         <code className="paint-code">{paint || 'unset'}</code>
-        <ChipTrack label="Samples" className="paint-samples">
+        <ChipTrack label="Samples" spacing="standard" className="paint-samples">
           {samples.map((sample) => (
             <button
               key={sample.label}

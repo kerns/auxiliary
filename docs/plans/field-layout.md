@@ -63,3 +63,9 @@ Next, inspect keyboard and touch interaction on actual devices, then evaluate co
 ## Formatted introductions
 
 Use a separate paragraphs format on a long string. Changing every wrapped field would reinterpret plain copy, and changing the existing inline format would break its single-paragraph fallback. The host chooses formatting and renders the paragraphs. The editor shares the selection toolbar and preserves empty paragraphs through Enter. Verify a last-paragraph link, undo, reload and unsupported source in the installed text tests.
+
+## Collections below page fields
+
+A chronological index needs an editor for each entry, but has no saved sequence. Use `editor.collection` to name a source in the site's display order. Reuse the accordion, route checks and entry sessions. A manual ID list would introduce a second order that could drift from the site's dates. Reserve the existing multi-pick control for a page that owns order or selection. Keep the source out of the page's editable keys, guard against opening another listing inside an entry and distinguish a failed read from an empty list.
+
+The installed Journal test changes a date with an unsaved page title and checks the new row order and both files. Plain fields align with the title. Nested cards retain their own inset. A page and its rows each have context, so the collection label needs no separate action. The site still chooses eligible entries, ordering and public presentation.

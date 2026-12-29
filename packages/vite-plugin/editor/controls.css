@@ -1,3 +1,5 @@
+@import './touch-target.css';
+
 :root,
 :host {
   color-scheme: light;
@@ -158,6 +160,12 @@ textarea[data-slot='input'] {
   align-items: center;
   column-gap: var(--button-group-gap);
 }
+.button-group[data-spacing='standard'] {
+  --button-group-gap: 6px;
+}
+.button-group[data-spacing='spacious'] {
+  --button-group-gap: 8px;
+}
 
 /* shadcn Base Nova button dimensions and inline icon markers. */
 .button {
@@ -259,6 +267,8 @@ textarea[data-slot='input'] {
 }
 
 .segments {
+  --segment-fill: light-dark(var(--background), var(--foreground));
+  --segment-ink: light-dark(var(--foreground), var(--background));
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
@@ -271,7 +281,7 @@ textarea[data-slot='input'] {
   position: absolute;
   inset-block: 0;
   border-radius: inherit;
-  background: var(--background);
+  background: var(--segment-fill);
   box-shadow:
     0 1px 2px #0001,
     0 1px 4px #0002;
@@ -283,14 +293,21 @@ textarea[data-slot='input'] {
   min-width: 56px;
   padding-inline: 13px;
   font-size: 13px;
+  font-weight: 550;
 }
 .segments[data-compact] .button {
   min-width: 40px;
   padding-inline: 8px;
   font-size: 12px;
 }
+.segments[data-compact] .button:not(:has(svg)) {
+  height: 24px;
+}
+.segments .button[aria-pressed='true'] {
+  color: var(--segment-ink);
+}
 .segments [aria-pressed='false'] {
-  color: var(--muted-foreground);
+  color: color-mix(in srgb, var(--foreground) 80%, var(--background));
 }
 @media (prefers-reduced-motion: no-preference) {
   .segments > span {
@@ -303,6 +320,8 @@ textarea[data-slot='input'] {
 @media (hover: hover) {
   .segments .button:enabled:hover {
     background: transparent;
+  }
+  .segments .button[aria-pressed='false']:enabled:hover {
     color: var(--foreground);
   }
 }
@@ -453,10 +472,10 @@ legend .change-dot,
   border: 1px solid var(--border);
   border-radius: 4px;
 }
-.field-chip[data-empty] {
+.color-input .field-chip[data-empty] {
   border-color: var(--empty-chip);
 }
-.field-chip[data-empty]::before {
+.color-input .field-chip[data-empty]::before {
   content: '';
   grid-area: 1 / 1;
   width: 100%;
@@ -547,6 +566,5 @@ legend .change-dot,
   color: var(--muted-foreground);
 }
 .site-panel, .site-panel .group { grid-template-columns: minmax(0, 1fr) }
-.site-panel .segments .button { min-width: 0; padding-inline: 5px }
 .site-panel [data-slot=input] { font-weight: 400 }
 .site-panel .slider-pair input:invalid { border-color: var(--error) }

@@ -219,7 +219,9 @@ export function FieldLayout({ session, controls }: Props) {
   const rows: [ResolvedField, ...ResolvedField[]][] = []
   for (const field of disk.fields) {
     const row = rows.at(-1)
-    if (row && row[0].group?.index === field.group?.index) row.push(field)
+    // Let a picker stack its own run of columns without stacking unrelated
+    // pairs elsewhere in a flat form. Keep explicit sections together.
+    if (row && row[0].group?.index === field.group?.index && (field.group || row[0].width === field.width)) row.push(field)
     else rows.push([field])
   }
   return rows.map((row) => {
@@ -231,6 +233,7 @@ export function FieldLayout({ session, controls }: Props) {
           {dark ? <ColorPair session={session} controls={controls} light={key} dark={dark} /> : controls.get(key)}
         </div>
       ))
+    if (!group && !children.length) return null
     if (!group)
       return (
         <div key={'fields-' + key} className="layout-grid">

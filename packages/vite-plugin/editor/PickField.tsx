@@ -78,11 +78,11 @@ function EntryPick({ label, rule, value, items, disabled, onChange, action }: Pr
             if (node) container.current = node.closest('dialog') ?? node.ownerDocument.body
           }}
           disabled={disabled}
-          aria-label={value ? 'Change ' + title + (gone ? ', not in the library' : '') : 'Choose ' + label}
+          aria-label={value ? 'Change ' + title + (gone ? ', not in the library' : '') : 'Select an item for ' + label}
         >
-          {!value ? <span className="field-chip" data-empty aria-hidden="true" /> :
-            poster && <img className="field-chip" src={poster} alt="" draggable={false} />}
-          {value && <span>{title}{gone && <small> Not in the library</small>}</span>}
+          {poster && <img className="field-chip" src={poster} alt="" draggable={false} />}
+          {value ? <span>{title}{gone && <small> Not in the library</small>}</span> :
+            <span className="entry-placeholder">Select an item</span>}
           {!clearable && !disabled && <ChevronDown size={16} aria-hidden="true" />}
         </Popover.Trigger>
         {action}

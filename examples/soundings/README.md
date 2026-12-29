@@ -16,7 +16,7 @@ Try `/journal/north-head/?aux_editor=panel&aux_focus=body` in development. Reloa
 
 ## Try it in the workspace
 
-From the repository root, run `pnpm install --frozen-lockfile`, `pnpm build`, then `pnpm --filter soundings dev`. This uses the workspace package’s compiled editor. Use the [checkout override](../../docs/README.md#try-the-title-editor) for live editor development. Save changes these example files. Start with a separate copy below if you want to experiment freely.
+From the repository root, run `pnpm install --frozen-lockfile`, `pnpm build`, then `pnpm --filter soundings dev`. This uses the workspace package’s compiled editor. For live editor development on macOS or Linux, run `AUXILIARY_DEV="$PWD" pnpm --filter soundings dev` from the repository root. This [checkout override](../../docs/README.md#try-the-title-editor) loads the editor from source. Rebuild and restart after server changes. Save changes these example files. Start with a separate copy below if you want to experiment freely.
 
 1. Open the cover. Under **Cover story**, choose **Change** and search by headline. Switch from **List** to **Grid** to browse the illustrations. The selected story supplies its title, introduction, illustration and link. Choose a cover layout. On a narrow screen, Picture right places the art below the text. Save and reload.
 2. Follow the story. Edit the headline, switch the collection, pick a different illustration and edit the Markdown. Save and visit Collections to check the move.
@@ -25,7 +25,7 @@ From the repository root, run `pnpm install --frozen-lockfile`, `pnpm build`, th
 
 ## Lay out a collection
 
-Open `/collections/islands/?aux_editor=panel`. Change **Story layout** from **List** to **Feature**. The first story gets the large illustration. Try **Grid** with the same stories. Layout and order are independent.
+Open `/collections/islands/?aux_editor=panel`. Find **Story layout** next to **Story order**. Change **List** to **Feature**. The first story gets the large illustration. Try **Grid** with the same stories. Layout and order are independent.
 
 Each listing uses the [collection accordion](../../packages/vite-plugin/skills/auxiliary/templates/collection/README.md). [The source](vite.config.ts) supplies a stable story ID, headline, registered editor page and optional `poster`. It computes the Newest first ID sequence with the same [date comparison](catalog.js) as the public page. Soundings uses the existing cover illustration as the poster. Omit it for a text-only row. The site owns [the public layout](public/paper.css).
 
@@ -36,7 +36,7 @@ Journal, Coast and Islands each store their own order. The Collections page draw
 
 **Previous and Next** on article pages follow the `sequence` values on the stories. Use equal-width strings such as `"01"` and `"10"` or leave the value as `""`. [The site](catalog.js) places unnumbered stories last, breaks ties by path and uses this order for equal dates. Changing a listing leaves these links alone.
 
-Open a row to edit its headline, summary, details, illustration or article. **Save entry** changes the original story everywhere it appears. Collapse the row to drag again. A dot marks an unsaved entry while you work on the list. The same controls are in `/admin?aux_page=%2Fcollections%2Fislands`.
+Open a row to edit its headline, summary, details, illustration or article. **Discard changes** in the row leaves the page draft intact. **Save entry** changes the original story everywhere it appears. Collapse the row to drag again. A dot marks an unsaved entry while you work on the list. The same controls are in `/admin?aux_page=%2Fcollections%2Fislands`.
 
 Journal includes every published story. Islands automatically includes every published story assigned to Islands under **Details → Collection**. Both append newly eligible stories after the manual sequence.
 

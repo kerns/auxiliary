@@ -760,7 +760,7 @@ export default function Sketch() {
                 <ChangeDot changed={changed('tags')} />
               </label>
               {story.tags.length > 0 && (
-                <ChipTrack ref={tagTrack} label="Tags" className="chips">
+                <ChipTrack ref={tagTrack} label="Tags" spacing="standard" className="chips">
                   {story.tags.map((x) => (
                     <Button
                       key={x}

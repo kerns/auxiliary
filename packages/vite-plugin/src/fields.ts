@@ -20,6 +20,10 @@ type FieldOptions = {
   key: string
   label?: string
   choices?: readonly string[]
+  /** Name the site's fallback for an unset optional choice. */
+  emptyLabel?: string
+  /** Temporarily disable an optional choice without clearing its value. */
+  disabledWhen?: { field: string; equals: string }
   /** Keep a plain text box and offer a native picker beside it. */
   input?: 'date' | 'color'
   /** Pair this color with the next described color for dark mode. */
@@ -81,7 +85,11 @@ export interface PageOptions {
   /** Public string, boolean or declared media fields. In Markdown, body selects the prose after the front matter. */
   fields: readonly string[]
   /** Edit an ordered subset of public fields on the local dev server. */
-  editor?: { field: string } | { fields: readonly (string | EditorField | EditorGroup)[] }
+  editor?: { field: string } | {
+    fields: readonly (string | EditorField | EditorGroup)[]
+    /** Show editable entries in source order below the page, without storing IDs. */
+    collection?: string
+  }
 }
 
 /**
@@ -204,6 +212,18 @@ export function pageFields(page: PageFields): {
   }
   const fields = arranged.map((field): ResolvedField => {
     const rule = rules.get(field.key)
+    if (field.emptyLabel !== undefined &&
+      (rule?.kind !== 'choice' || rule.required || rule.options.includes(field.emptyLabel)))
+      throw Error('Use a distinct emptyLabel on an optional choice: ' + field.key)
+    if (field.disabledWhen) {
+      const { field: source, equals } = field.disabledWhen
+      const selector = rules.get(source)
+      if (rule?.kind !== 'choice' || rule.required || source === field.key || readonly.has(source) ||
+        arranged.some(item => item.key === source && item.disabledWhen) ||
+        !(selector?.kind === 'choice' ? selector.options.includes(equals) :
+          selector?.kind === 'text' && selector.from && !selector.required && equals === ''))
+        throw Error('Use disabledWhen on an optional choice with another choice or an empty pick: ' + field.key)
+    }
     if (field.expandable && (rule?.kind !== 'list' || rule.from || field.key === 'body'))
       throw Error('Use expandable on an ordinary front matter list: ' + field.key)
     if (field.orderBy) {
@@ -237,7 +257,12 @@ export function editorFields(page: { fields: readonly string[]; editor?: PageOpt
     if (!field || (typeof field !== 'string' && (typeof field !== 'object' || 'fields' in field)))
       throw Error('Use a field name or field options. Groups cannot be nested')
     if (typeof field !== 'string' && 'format' in field) throw Error('Describe inline text in fields')
-    const { key, label, choices, width, input, dark, wrap, blocks, orderBy, curated, expandable } = typeof field === 'string' ? { key: field } : field
+    const disabledWhen = typeof field === 'string' ? undefined : field.disabledWhen
+    if (disabledWhen !== undefined && (!editable || !object(disabledWhen) || !text(disabledWhen.field) || !text(disabledWhen.equals)))
+      throw Error('Use a field and equals with disabledWhen')
+    const { key, label, emptyLabel, choices, width, input, dark, wrap, blocks, orderBy, curated, expandable } = typeof field === 'string' ? { key: field } : field
+    if (emptyLabel !== undefined && (!editable || !text(emptyLabel) || !emptyLabel.trim() || /[\r\n]/.test(emptyLabel)))
+      throw Error('Use a nonempty single-line emptyLabel on a described choice')
     if (typeof key !== 'string' || (label !== undefined && (typeof label !== 'string' || !label.trim())))
       throw Error('Use a field key and a nonempty label')
     if (width !== undefined && !['full', 'half', 'third'].includes(width))
@@ -256,6 +281,8 @@ export function editorFields(page: { fields: readonly string[]; editor?: PageOpt
       ...(input !== undefined && { input }),
       ...(curated && { curated }),
       ...(expandable && { expandable }),
+      ...(emptyLabel !== undefined && { emptyLabel }),
+      ...(disabledWhen && { disabledWhen: { field: disabledWhen.field, equals: disabledWhen.equals } }),
       ...(label !== undefined && { label }),
       ...(choices && { choices }),
       ...(orderBy && { orderBy }),

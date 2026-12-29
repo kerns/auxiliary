@@ -2,10 +2,10 @@ import { pushLayout } from '../src/push'
 import { fallbackName } from '../src/page-name'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { EyeOff, PanelLeft, PanelRight, Pencil } from 'lucide-react'
+import { EyeOff, PanelLeft, PanelRight, Pencil, Pin } from 'lucide-react'
 import { ChangeDot } from './ChangeDot'
 import { listAdmin } from './Admin'
-import { adminPath, useEditorLocation, recordLabels } from './location'
+import { adminPath, useEditorLocation, recordLabels, router, setView } from './location'
 import { draftRoutes, type DraftPage } from './recovery'
 import { auxiliaryMark } from './mark'
 import { Button } from './Button'
@@ -75,6 +75,15 @@ type Props = {
   stayOnPage?: boolean | undefined
 }
 
+const followKey = 'auxiliary:page-follows-editor'
+function followsPage() {
+  try {
+    return !router || sessionStorage.getItem(followKey) !== 'off'
+  } catch {
+    return true
+  }
+}
+
 export function Badge({ panel, theme, context, editLinks, dirty, draftPages, stayOnPage }: Props) {
   const [root] = useState(() => {
     const node = doc.createElement('auxiliary-badge')
@@ -83,6 +92,18 @@ export function Badge({ panel, theme, context, editLinks, dirty, draftPages, sta
   })
   usePointerFocus(root.host)
   const [mode, setMode] = useState(previewMode)
+  const [follow, setFollow] = useState(followsPage)
+  useLayoutEffect(() => {
+    const frame = window.frameElement
+    if (!frame || follow) return
+    const edit = (event: Event) => setView('panel', undefined, { page: (event as CustomEvent<string>).detail })
+    window.addEventListener('auxiliary:edit', edit)
+    frame.setAttribute('data-aux-pinned', '')
+    return () => {
+      frame.removeAttribute('data-aux-pinned')
+      window.removeEventListener('auxiliary:edit', edit)
+    }
+  }, [follow])
   const [supportsPush, setSupportsPush] = useState(false)
   const { open, mobile, settings, configure, disk } = panel
   const { edge, offset, buttons, push } = settings
@@ -199,10 +220,11 @@ export function Badge({ panel, theme, context, editLinks, dirty, draftPages, sta
           data-editor-open={open || undefined}
           aria-label="Auxiliary menu"
           aria-description={marked ? 'Unsaved changes' : undefined}
-          title="Auxiliary · Drag to move"
+          title={follow ? 'Auxiliary · Drag to move' : 'Auxiliary · Page pinned · Drag to move'}
           popoverTarget="options"
         >
           <SiteIcon />
+          {!follow && <span className="page-pin" aria-hidden="true"><Pin size={12} /></span>}
           <ChangeDot changed={marked} />
         </Disk>
       </div>
@@ -270,6 +292,16 @@ export function Badge({ panel, theme, context, editLinks, dirty, draftPages, sta
             />
           </div>
           <Toggle label="Show edit buttons" value={buttons} onChange={(buttons) => configure({ buttons })} />
+          {router && (
+            <Toggle label="Page follows editor" value={follow} onChange={(next) => {
+              setFollow(next)
+              try {
+                sessionStorage.setItem(followKey, next ? 'on' : 'off')
+              } catch {
+                // Still works until reload when tab storage is unavailable.
+              }
+            }} />
+          )}
           {editLinks && <Toggle label="Show edit links" value={panel.links} onChange={panel.setLinks} />}
           {!mobile && (
             <div className="row">

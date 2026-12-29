@@ -30,8 +30,11 @@ test('an edit a described field can no longer take is kept, shown and never type
       configFile: false,
       plugins: [auxiliary({ pages: { '/': {
         file: 'post.md',
-        fields: { title: text, links: { type: 'list', of } },
-        editor: { fields: ['title', { key: 'links', expandable: true, width: 'third' }] },
+        fields: { title: text, byline: text, links: { type: 'list', of } },
+        editor: { fields: [
+          { key: 'title', width: 'half' }, { key: 'byline', width: 'half' },
+          { key: 'links', expandable: true, width: 'third' },
+        ] },
       } } })],
       server: { port, strictPort: port !== 0 },
       logLevel: 'error',
@@ -60,6 +63,10 @@ test('an edit a described field can no longer take is kept, shown and never type
   assert.ok(await frame.locator('.list-field').first().evaluate(el =>
     el.closest('[data-width]').clientWidth === el.closest('.layout-grid').clientWidth),
   'a list stacks before drag and remove leave no typing room')
+  const titleBox = await box('Title').boundingBox()
+  const bylineBox = await box('byline').boundingBox()
+  assert.equal(titleBox.y, bylineBox.y, 'stacking a list should leave the short fields paired')
+  assert.ok(bylineBox.x >= titleBox.x + titleBox.width)
   await button('Edit A').click()
   const expand = button('Expand links')
   const workspace = frame.getByRole('dialog', { name: 'links' })

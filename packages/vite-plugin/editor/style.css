@@ -186,6 +186,41 @@ body {
   font: inherit;
   font-weight: 550;
 }
+.entry-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: var(--control-height);
+  margin-block: -10px;
+  background: var(--background);
+}
+.entry-heading .context-token {
+  margin-inline: auto -8px;
+}
+.entry-notice {
+  flex: none;
+}
+.entry-notice .button {
+  font-size: 12px;
+  padding-inline: 8px;
+  background: color-mix(in srgb, var(--unsaved) 10%, var(--background));
+}
+.entry-notice .button:hover {
+  background: color-mix(in srgb, var(--unsaved) 18%, var(--background));
+}
+.entry-heading[data-unsaved] {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+.shell > main:has(.entry-heading[data-unsaved]) {
+  --pin-top: var(--control-height);
+  scroll-padding-top: var(--pin-top);
+}
+.shell > main:has(.entry-heading[data-unsaved]):has(.field-section) {
+  scroll-padding-top: calc(var(--pin-top) + var(--row-height));
+}
 .shell > header strong {
   font-weight: 550;
 }

@@ -7,6 +7,7 @@ import { Button } from './Button'
 import { Segments } from './Segments'
 import { SaveButton } from './SaveButton'
 import { StatusNote } from './StatusNote'
+import { EntryNotice } from './Shell'
 
 const layouts = ['Unified', 'Patch'] as const
 
@@ -35,6 +36,14 @@ export function ReviewChanges({
   }
   return (
     <>
+      <EntryNotice>
+        <Button variant="ghost" className="touch-target" aria-haspopup="dialog"
+          aria-label="Review unsaved changes" title="Review unsaved changes"
+          disabled={saving && !open} onClick={() => show(true)}>
+          <ChangeDot changed />
+          Unsaved
+        </Button>
+      </EntryNotice>
       <Button variant="ghost" className="review-button" aria-haspopup="dialog"
         aria-label="View changes" title="View changes" disabled={saving && !open}
         onClick={() => show(true)}>

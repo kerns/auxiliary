@@ -35,7 +35,7 @@ export function FolderShelf({
   const pan = useFolderPan(track, folders.size)
   return (
     <div className="folder-shelf" {...pan}>
-      <ChipTrack ref={track} label="Folders">
+      <ChipTrack ref={track} label="Folders" spacing="spacious">
         {Array.from(folders, ([id, label]) => {
           const n = totals.get(id) ?? 0
           const unit = filtered ? (n === 1 ? 'match' : 'matches') : n === 1 ? 'item' : 'items'

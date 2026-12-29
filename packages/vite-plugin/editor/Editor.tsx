@@ -29,7 +29,7 @@ import { Choice, Toggle } from './Options'
 import { NativePicker } from './NativePicker'
 import { Input } from './Input'
 import { SaveButton } from './SaveButton'
-import { Shell } from './Shell'
+import { EntryNotice, Shell } from './Shell'
 import type { useSession } from './session'
 
 function MissingUse({ session }: Props) {
@@ -221,14 +221,14 @@ export default function Editor({ session, layout, inline = false }: Props) {
       <ImageField session={session} view={images} inline={inline} />
     </Suspense>
   )
-  const discardChanges = disk && draft && (
+  const discardChanges = disk && (draft || (admin && !inline && disk.entry)) && (
     <ConfirmAction
       key={disk.id}
-      label={conflict ? 'Discard changes' : inline ? 'Discard entry edits' : 'Discard'}
+      label={conflict || inline ? 'Discard changes' : 'Discard'}
       question={record ? `Discard changes to ${recordLabels.get(record)}?` : 'Discard changes?'}
       description={<>All unsaved changes to <strong>{disk.path}</strong> will be lost.</>}
       confirm="Discard changes"
-      disabled={saving}
+      disabled={saving || !draft}
       onConfirm={() => {
         session.reconcile(false)
         if (queue) navigateAdmin(adminURL(page), true)
@@ -342,11 +342,13 @@ export default function Editor({ session, layout, inline = false }: Props) {
       if (!items) return noted(key, <p role="alert">This order is unavailable for {name}</p>)
       if (ids) return noted(key, (
         <Suspense fallback={null}>
-          <RecordOrder key={disk.id + ':' + key} name={key} label={name} items={items} entryPages={disk.entryPages}
-            orderField={orderBy === 'manual' ? undefined : orderBy.field} from={described.from}
-            curated={!!field.curated} saved={ids.filter((id) => typeof id === 'string')}
-            changed={changed} disabled={locked} manual={orderBy === 'manual' || values[orderBy.field] === orderBy.manual}
-            onChange={next => session.edit(key, listValue(next))}
+          <RecordOrder key={disk.id + ':' + key} label={name} items={items} entryPages={disk.entryPages}
+            from={described.from} order={{
+              name: key, orderField: orderBy === 'manual' ? undefined : orderBy.field,
+              curated: !!field.curated, saved: ids.filter((id) => typeof id === 'string'),
+              changed, disabled: locked, manual: orderBy === 'manual' || values[orderBy.field] === orderBy.manual,
+              onChange: next => session.edit(key, listValue(next)),
+            }}
             onBusy={setEntryBusy}
             render={entry => <Editor inline session={entry} />} />
         </Suspense>
@@ -436,6 +438,8 @@ export default function Editor({ session, layout, inline = false }: Props) {
         />,
       )
     if (choices && described) {
+      const condition = field.disabledWhen
+      const inactive = !!condition && values[condition.field] === condition.equals
       const lists = sequences.filter(({ orderBy }) => orderBy && orderBy !== 'manual' && orderBy.field === key)
       const available = (option: string) => !missingOrder(lists, key, option, disk.orders)
       return noted(
@@ -446,8 +450,9 @@ export default function Editor({ session, layout, inline = false }: Props) {
           changed={changed}
           value={current}
           options={choices.filter(available)}
+          emptyLabel={field.emptyLabel}
           clearable={described.kind === 'choice' && !described.required && available('')}
-          disabled={locked || (lists.length > 0 && (saving || entryBusy))}
+          disabled={locked || inactive || (lists.length > 0 && (saving || entryBusy))}
           onChange={(v) => select(key, v)}
         />,
         true,
@@ -653,6 +658,8 @@ export default function Editor({ session, layout, inline = false }: Props) {
   function save() {
     void session.save(checkArticle.current?.() === false ? 'Check the article in Markdown before saving' : undefined)
   }
+  const collection = !inline && session.ready && disk?.collection
+  const entries = collection && disk?.picks && Object.hasOwn(disk.picks, collection) && disk.picks[collection]
   const content = (
     <>
         {disk?.target && <MissingUse key={'usage:' + disk.id} session={session} />}
@@ -679,6 +686,13 @@ export default function Editor({ session, layout, inline = false }: Props) {
             </div>
           ))
         )}
+        {collection && disk && (entries ? (
+          <Suspense fallback={null}>
+            <RecordOrder key={disk.id} label="Collection" from={collection} items={entries}
+              entryPages={disk.entryPages} onBusy={setEntryBusy}
+              render={entry => <Editor inline session={entry} />} />
+          </Suspense>
+        ) : <p role="alert">Couldn’t load the collection</p>)}
         <StoredEdits
           copies={session.earlier}
           label="Earlier edits at this file path"
@@ -770,7 +784,10 @@ export default function Editor({ session, layout, inline = false }: Props) {
             {comparison}
           </ReviewChanges>
         ) : (
-          <span className="status">{conflict ? 'File changed' : <Unsaved />}</span>
+          <>
+            <EntryNotice><span className="status"><Unsaved /></span></EntryNotice>
+            <span className="status">{conflict ? 'File changed' : <Unsaved />}</span>
+          </>
         ))
       }
       actions={publish => (
@@ -778,7 +795,7 @@ export default function Editor({ session, layout, inline = false }: Props) {
           {!conflict && discardChanges}
           <SaveButton
             idleAction={!draft && publish}
-            action={sequences.length ? 'Save page' : 'Save'}
+            action={sequences.length || collection ? 'Save page' : 'Save'}
             saving={saving}
             saved={session.saved}
             disabled={!draft || conflict || !!error || !!session.blocked}

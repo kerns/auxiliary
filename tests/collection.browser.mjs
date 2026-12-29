@@ -153,6 +153,62 @@ test('a drag-only hero and a sortable gallery share entries but keep independent
   assert.equal(await rows.count(), 2)
 })
 
+test('source-ordered rows follow saved dates without writing IDs or losing page edits', async t => {
+  let server, browser
+  t.after(async () => {
+    await browser?.close()
+    await server?.close()
+  })
+  const { root, file, createServer } = await install(t)
+  const original = '{"title":"Journal","extra":true}'
+  await writeFile(file('content/index.json'), original)
+  await writeFile(file('content/a.json'), '{"title":"A","date":"2026-03-01"}')
+  await writeFile(file('content/b.json'), '{"title":"B","date":"2026-02-01"}')
+  await writeFile(file('index.html'), '<!doctype html><body></body>')
+  await writeFile(file('vite.config.mjs'), `
+    import { auxiliary } from 'vite-plugin-auxiliary'
+    import { readFile } from 'node:fs/promises'
+    const story = id => ({ file: 'content/' + id + '.json', fields: ['title', 'date'], editor: { fields: ['title', 'date'] } })
+    export default { plugins: [auxiliary({
+      pages: {
+        '/': { file: 'content/index.json', fields: ['title'], editor: { fields: ['title'], collection: 'stories' } },
+        '/a': story('a'), '/b': story('b'),
+      },
+      sources: { stories: async () => {
+        const rows = await Promise.all(['a','b'].map(async id => {
+          const data = JSON.parse(await readFile(import.meta.dirname + '/' + story(id).file, 'utf8'))
+          return { id, label: data.title, date: data.date, editPage: '/' + id }
+        }))
+        return rows.sort((a,b) => b.date.localeCompare(a.date))
+      } },
+    })] }
+  `)
+  server = await createServer({ root, logLevel: 'error' })
+  await server.listen()
+  browser = await chromium.launch()
+  const page = await browser.newPage({ baseURL: server.resolvedUrls.local[0], viewport: { width: 390, height: 844 }, hasTouch: true })
+  page.setDefaultTimeout(7000)
+  await page.goto('/?aux_editor=panel')
+  const frame = page.frameLocator('iframe')
+  const list = frame.getByRole('group', { name: 'Collection' })
+  const rows = list.locator('[data-entry]')
+  await rows.first().waitFor()
+  assert.deepEqual(await rows.allTextContents(), ['A', 'B'])
+  assert.equal(await list.locator('.sort-handle').count(), 0)
+  assert.equal(await list.locator('.context-token').count(), 2)
+  const title = frame.locator('input').first()
+  await title.fill('Still editing')
+  await rows.first().tap()
+  const inputs = list.locator('.entry-fields input')
+  await inputs.last().fill('2026-01-01')
+  assert.equal((await rows.first().locator('.admin-title').boundingBox()).x, (await inputs.first().boundingBox()).x)
+  await list.getByRole('button', { name: 'Save entry' }).click()
+  await rows.first().filter({ hasText: 'B' }).waitFor()
+  assert.equal(await title.inputValue(), 'Still editing')
+  assert.equal(await readFile(file('content/index.json'), 'utf8'), original)
+  assert.equal(await readFile(file('content/a.json'), 'utf8'), '{"title":"A","date":"2026-01-01"}')
+})
+
 test('an installed admin with no pages or entries can start its first draft', async t => {
   let server, browser
   t.after(async () => {
@@ -645,6 +701,116 @@ test('a confirmed route cannot save an inline draft from the previous host', asy
   await page.evaluate(() => window.stopEditor())
   assert.equal(await page.evaluate(() => window.stopped), true)
   assert.equal(await page.locator('iframe').count(), 0)
+})
+
+test('Page follows editor can keep a listing in place while previewing and saving different entries', async t => {
+  let browser, server
+  t.after(async () => { await browser?.close(); await server?.close() })
+  const { root, file, createServer } = await install(t)
+  for (const title of ['Home', 'First', 'Second', 'Site']) await writeFile(file(title + '.json'), JSON.stringify({ title }))
+  await writeFile(file('vite.config.mjs'), `
+    import { auxiliary } from 'vite-plugin-auxiliary'
+    const page = name => ({ file: name + '.json', fields: { title: { type: 'text' } } })
+    export default { plugins: [auxiliary({ editorMount: 'manual', pages: {
+      '/': page('Home'), '/first': page('First'), '/second': page('Second'),
+    }, records: { site: { ...page('Site'), label: 'Site settings' } } })] }
+  `)
+  await writeFile(file('index.html'), `<!doctype html><body style="height:3000px;padding-top:700px">
+    <a data-aux-edit href="/first?aux_editor=panel"><span>Edit first</span></a>
+    <a data-aux-edit href="/second?aux_editor=panel">Edit second</a>
+    <a href="/first?aux_editor=panel">Read first</a>
+    <output></output><script type="module" src="/main.js"></script>
+  </body>`)
+  await writeFile(file('main.js'), `
+    import { mountEditor } from 'virtual:aux/editor'
+    mountEditor((accept, canLeave) => {
+      window.canLeave = canLeave
+      window.addEventListener('auxiliary:navigate', event => {
+        event.preventDefault()
+        const { href } = event.detail
+        if (!canLeave(href)) return
+        history.replaceState(history.state, '', href)
+        accept(href)
+      })
+      return () => {}
+    })
+    window.addEventListener('auxiliary:preview', ({ detail }) => {
+      if (detail.parentPage === location.pathname)
+        document.querySelector('output').textContent = detail.page + ' ' + detail.values.title
+    })
+  `)
+  server = await createServer({ root, configFile: file('vite.config.mjs'), logLevel: 'error', server: { host: '127.0.0.1', port: 0 } })
+  await server.listen()
+  browser = await chromium.launch()
+  const page = await browser.newPage({ baseURL: server.resolvedUrls.local[0] })
+  page.setDefaultTimeout(6000)
+  await page.goto('/?view=grid&aux_editor=panel#here')
+  const panel = page.frameLocator('iframe')
+  const badge = page.getByRole('button', { name: 'Auxiliary menu' })
+  const follow = page.getByRole('switch', { name: 'Page follows editor' })
+  const first = page.getByText('Edit first', { exact: true })
+  const second = page.getByText('Edit second', { exact: true })
+  await badge.click()
+  assert.equal(await follow.getAttribute('aria-checked'), 'true')
+  await follow.click()
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => scrollTo(0, 500))
+  await first.click()
+  const field = panel.getByRole('textbox').first()
+  await panel.locator('input[value="First"]').waitFor()
+  await field.fill('First draft')
+  await page.getByText('/first First draft', { exact: true }).waitFor()
+  // The host keeps the original return position in history through panel replacements.
+  await page.evaluate(() => {
+    history.replaceState({ auxOrigin: { href: location.href, top: 0, y: 200 } }, '')
+  })
+  // A detour through a shared record must return to the entry, not the listing.
+  await panel.getByRole('button', { name: 'Site settings', exact: true }).click()
+  await panel.locator('input[value="Site"]').waitFor()
+  await panel.getByRole('button', { name: 'Back to page' }).click()
+  await panel.locator('input[value="First draft"]').waitFor()
+  await field.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  assert.equal(await page.evaluate(() => scrollY), 500)
+  await second.click()
+  await panel.locator('input[value="Second"]').waitFor()
+  assert.equal(await page.evaluate(() => scrollY), 500)
+  const url = new URL(page.url())
+  assert.equal(url.pathname, '/')
+  assert.equal(url.searchParams.get('view'), 'grid')
+  assert.equal(url.hash, '#here')
+  await panel.getByRole('button', { name: 'Full screen', exact: true }).click()
+  await panel.getByRole('button', { name: 'Exit full screen' }).click()
+  await field.fill('Second saved')
+  await panel.getByRole('button', { name: 'Save', exact: true }).click()
+  await panel.getByRole('button', { name: 'Save', exact: true, disabled: true }).waitFor()
+  assert.equal(await readFile(file('Second.json'), 'utf8'), '{"title":"Second saved"}')
+  assert.equal(await readFile(file('First.json'), 'utf8'), '{"title":"First"}')
+  assert.equal(await readFile(file('Home.json'), 'utf8'), '{"title":"Home"}')
+  await first.click()
+  await panel.locator('input[value="First draft"]').waitFor()
+  await field.evaluate(() => { window.restore = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw Error('Storage full') } })
+  await field.fill('Only copy')
+  await panel.getByText(/Recovery unavailable/).first().waitFor()
+  await second.click()
+  assert.equal(await page.evaluate(() => window.canLeave('/?aux_editor=panel')), false)
+  assert.equal(await field.inputValue(), 'Only copy')
+  await field.evaluate(() => { Storage.prototype.setItem = window.restore })
+  await field.fill('First draft')
+  await panel.getByText(/Recovery unavailable/).first().waitFor({ state: 'hidden' })
+  await page.reload()
+  await panel.locator('input[value="First draft"]').waitFor()
+  await second.click()
+  await panel.locator('input[value="Second saved"]').waitFor()
+  await panel.getByRole('button', { name: 'Close editor' }).click()
+  await page.waitForURL(url => !url.searchParams.has('aux_edit'))
+  await page.getByText('Read first').click()
+  await page.waitForURL('**/first?aux_editor=panel')
+  await badge.click()
+  assert.equal(await follow.getAttribute('aria-checked'), 'false')
+  await follow.click()
+  await page.keyboard.press('Escape')
+  await second.click()
+  await page.waitForURL('**/second?aux_editor=panel')
 })
 
 test('automatic injection refuses edits and saves after an unconfirmed navigation', async t => {

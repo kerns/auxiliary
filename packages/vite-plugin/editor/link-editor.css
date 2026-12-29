@@ -6,7 +6,7 @@
   gap: 6px;
 }
 .link-field > .list-add {
-  justify-self: center;
+  justify-self: start;
 }
 .link-row {
   flex: 1;

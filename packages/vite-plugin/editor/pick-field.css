@@ -8,6 +8,12 @@
 .pick-field .placement-label small {
   color: var(--muted-foreground);
 }
+@container layout (min-width: 500px) {
+  [data-width='half'] > .pick-field > .media-collection {
+    min-height: var(--control-height);
+    align-content: center;
+  }
+}
 .entry-control {
   border: 1px solid var(--field-border);
   border-radius: var(--radius);
@@ -31,13 +37,8 @@
   text-align: start;
   overflow-wrap: anywhere;
 }
-.entry-trigger:has(> .field-chip[data-empty]) {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 0;
-}
-.entry-trigger > .field-chip[data-empty] {
-  grid-column: 2;
+.entry-placeholder {
+  color: var(--muted-foreground);
 }
 .entry-control > .button.icon:last-child {
   margin-inline-end: calc(var(--control-inset) - 1px);

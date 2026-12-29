@@ -270,7 +270,15 @@ function Prose({
       const before = schema.nodeFromJSON(start)
       const raw = doc.eq(before) ? original : write(doc, row.type, before, original, paragraphs)
       const parsed = inline ? readField(raw, paragraphs) : read(raw, row.type)
-      const safe = !!parsed && doc.eq(schema.nodeFromJSON(parsed))
+      const restored = parsed && schema.nodeFromJSON(parsed)
+      // CommonMark keeps extra paragraph breaks as spacing in the source.
+      // Compare every nonempty paragraph, including its marks, without rewriting raw.
+      let safe = !!restored && doc.eq(restored)
+      if (!safe && restored && !inline && row.type === 'paragraph' && doc.childCount > restored.childCount) {
+        const written = doc.content.content.filter(node => node.content.size > 0)
+        safe = written.length === restored.childCount &&
+          written.every((node, i) => node.eq(restored.child(i)))
+      }
       change(raw, doc.firstChild?.textContent ?? '', safe)
     },
   })

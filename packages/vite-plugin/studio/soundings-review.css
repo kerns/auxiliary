@@ -45,9 +45,6 @@
   font-size: 13px;
   border-bottom: 1px solid var(--border);
 }
-.review-trial .segments {
-  color: var(--foreground);
-}
 .review-trial .trial-scroll {
   overflow: auto;
   overscroll-behavior: contain;

@@ -153,12 +153,14 @@ export async function readPicks(sources: PickSources | undefined, rules: Iterabl
  * The same for an editor that is opening: a source that can't be read keeps its own fields
  * from being edited, and says why. The rest of the file stays editable.
  */
-export async function openPicks(sources: PickSources | undefined, rules: Iterable<Described | undefined>) {
+export async function openPicks(sources: PickSources | undefined, rules: Iterable<Described | undefined>, collection?: string) {
   const picks: Picks = {}
   const orders: Orders = {}
   const broken: Record<string, string> = {}
+  const names = sourcesOf(rules)
+  if (collection) names.add(collection)
   await Promise.all(
-    [...sourcesOf(rules)].map(async (name) => {
+    [...names].map(async (name) => {
       try {
         const result = await readSource(sources, name)
         Object.assign(picks, result.picks)

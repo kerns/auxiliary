@@ -92,7 +92,9 @@ for (const [group, path] of Object.entries({ Journal: '/journal', ...sections })
     },
     editor: {
       fields: [
-        'title', 'intro', 'layout', 'order',
+        'title', 'intro',
+        { key: 'layout', width: 'half' },
+        { key: 'order', width: 'half' },
         ...(!journal ? [{
           label: 'Sharing', fields: ['sharing'], contextFiles,
           preview: previewFor(group),
