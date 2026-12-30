@@ -22,7 +22,20 @@
 .fields:has(> .field-section) {
   padding-inline: var(--row-pad);
   padding-bottom: 16px;
-  gap: 8px;
+}
+/* Compact only stacks of cards. A form with plain fields keeps its normal row gap. */
+:is(.fields, .entry-fields):has(> .field-section):not(:has(> .layout-grid, > section[data-slot="field"], > .record-order)) {
+  gap: var(--card-gap, 8px);
+}
+/* The card inset already accounts for part of the parent header's padding. */
+:is([data-admin-item] .fields:has(> .field-section), .entry-fields) > :not(.field-section, .entry-actions) {
+  margin-inline: var(--section-pad);
+  &:first-child {
+    margin-top: calc(var(--panel-pad) - var(--section-gap));
+  }
+  &:last-child {
+    margin-bottom: calc(var(--panel-pad) - var(--section-gap));
+  }
 }
 .field-section:has(> .section-bar > [aria-expanded='true']) {
   background: var(--section-paper);

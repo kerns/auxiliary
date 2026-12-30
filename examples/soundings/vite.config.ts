@@ -15,9 +15,9 @@ const coverFields = [
   'coverCrop',
   'coverFocus',
   'coverBase',
-  { key: 'coverAlt', label: 'Alt text' },
-  { key: 'coverCaption', label: 'Caption' },
-]
+  { key: 'coverAlt', label: 'Alt text', width: 'half', wrap: true },
+  { key: 'coverCaption', label: 'Caption', width: 'half', wrap: true },
+] as const
 const coverKeys = coverFields.map((field) => (typeof field === 'string' ? field : field.key))
 const imageFields = images.assets.flatMap((asset) =>
   ['Crop', 'Focus', 'Base', 'Credit', 'Title'].map((suffix) => asset.key + suffix),
@@ -32,6 +32,15 @@ const pages: Record<string, PageOptions | DescribedPageOptions> = {
       season: { type: 'text', label: 'Season' },
       lead: { type: 'pick', required: true, label: 'Cover story', from: 'Journal' },
       layout: { type: 'choice', label: 'Cover layout', options: ['Picture left', 'Picture right', 'Wide'] },
+    },
+    editor: {
+      fields: [
+        'title',
+        { key: 'edition', width: 'half' },
+        { key: 'season', width: 'half' },
+        { key: 'lead', width: 'half' },
+        { key: 'layout', width: 'half' },
+      ],
     },
   },
   '/about': {
@@ -96,7 +105,8 @@ for (const [group, path] of Object.entries({ Journal: '/journal', ...sections })
         { key: 'layout', width: 'half' },
         { key: 'order', width: 'half' },
         ...(!journal ? [{
-          label: 'Sharing', fields: ['sharing'], contextFiles,
+          label: 'Sharing', collapsible: false,
+          fields: ['sharing'], contextFiles,
           preview: previewFor(group),
         }] : []),
         { key: 'storyIds', curated, orderBy: { field: 'order', manual: 'Manual' } },
@@ -114,25 +124,16 @@ const article = {
   fields: stories.fields,
   editor: {
     fields: [
+      { key: 'title', label: 'Headline', width: 'half' },
+      { key: 'date', label: 'Publication date', input: 'date', width: 'half' },
+      { key: 'intro', label: 'Summary', wrap: true },
+      { key: 'author', label: 'Byline', width: 'half' },
+      { key: 'collection', label: 'Collection', choices: Object.keys(sections), width: 'half' },
+      ...coverFields,
+      { key: 'body', blocks: true },
       {
-        label: 'Story',
-        fields: [
-          { key: 'title', label: 'Headline' },
-          { key: 'intro', label: 'Summary', wrap: true },
-        ],
-      },
-      {
-        label: 'Details',
-        fields: [
-          { key: 'author', label: 'Byline', width: 'half' },
-          { key: 'collection', label: 'Collection', choices: Object.keys(sections), width: 'half' },
-          { key: 'date', label: 'Publication date', input: 'date' },
-          ...coverFields,
-        ],
-      },
-      { label: 'Article', fields: [{ key: 'body', blocks: true }] },
-      {
-        label: 'Sharing', fields: [{ key: 'sharing', label: 'Template', choices: [inherit, ...designs] }],
+        label: 'Sharing', collapsible: false,
+        fields: [{ key: 'sharing', label: 'Template', choices: [inherit, ...designs] }],
         contextFiles: [...contextFiles, ...Object.values(sections).map(path => 'content' + path + '.json')],
         preview: previewFor('story'),
       },
@@ -216,7 +217,7 @@ export default defineConfig(({ command }) => ({
               ? {
                   fields: [
                     {
-                      label: 'Site name and titles',
+                      label: 'Site name and titles', collapsible: false,
                       fields: [
                         { key: 'siteName', width: 'half' },
                         { key: 'titleFormat', width: 'half' },
@@ -225,7 +226,7 @@ export default defineConfig(({ command }) => ({
                       ],
                     },
                     {
-                      label: 'Open Graph',
+                      label: 'Open Graph', collapsible: false,
                       card: { image: 'socialImage', description: 'description', title: 'siteName' },
                       fields: [
                         'description',
@@ -236,7 +237,7 @@ export default defineConfig(({ command }) => ({
                       ],
                     },
                     {
-                      label: 'Footer',
+                      label: 'Footer', collapsible: false,
                       contextFiles: ['Issue.jsx'],
                       fields: ['footerLabel'],
                     },

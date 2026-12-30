@@ -2,7 +2,7 @@
   "name": "vite-plugin-auxiliary",
   "description": "An agent-native, local-first CMS for Vite sites. Work with your coding agent to build an editing interface around your existing content.",
   "keywords": ["vite-plugin", "cms", "agent-native", "local-first", "markdown", "json"],
-  "version": "0.0.0-alpha.10",
+  "version": "0.0.0-alpha.11",
   "license": "MIT",
   "publishConfig": { "access": "public", "tag": "alpha" },
   "repository": {

@@ -18,7 +18,7 @@ Try `/journal/north-head/?aux_editor=panel&aux_focus=body` in development. Reloa
 
 From the repository root, run `pnpm install --frozen-lockfile`, `pnpm build`, then `pnpm --filter soundings dev`. This uses the workspace package’s compiled editor. For live editor development on macOS or Linux, run `AUXILIARY_DEV="$PWD" pnpm --filter soundings dev` from the repository root. This [checkout override](../../docs/README.md#try-the-title-editor) loads the editor from source. Rebuild and restart after server changes. Save changes these example files. Start with a separate copy below if you want to experiment freely.
 
-1. Open the cover. Under **Cover story**, choose **Change** and search by headline. Switch from **List** to **Grid** to browse the illustrations. The selected story supplies its title, introduction, illustration and link. Choose a cover layout. On a narrow screen, Picture right places the art below the text. Save and reload.
+1. Open the cover. Edit **Issue** and **Season** side by side. Under **Cover story**, select the current title and search by headline. Switch from **List** to **Grid** to browse the illustrations. The selected story supplies its title, introduction, illustration and link. Choose a cover layout. On a narrow screen, Picture right places the art below the text. Save and reload.
 2. Follow the story. Edit the headline, switch the collection, pick a different illustration and edit the Markdown. Save and visit Collections to check the move.
 3. Open [The long way north](content/stories/north-head.md) and edit the headline without saving. Follow **Journal** in the same tab. The story card should show the edited headline. In the floating Auxiliary menu, switch **Preview** to **Saved** to see the file version. Switch back to **Drafts** and reopen the story. The unsaved headline should still be in the form.
 4. Visit a different story in another tab, save there and reload the first story. Its draft should return. After a full reload, the editor rebuilds previews as you reopen records and recover their drafts.
@@ -30,15 +30,15 @@ Open `/collections/islands/?aux_editor=panel`. Find **Story layout** next to **S
 Each listing uses the [collection accordion](../../packages/vite-plugin/skills/auxiliary/templates/collection/README.md). [The source](vite.config.ts) supplies a stable story ID, headline, registered editor page and optional `poster`. It computes the Newest first ID sequence with the same [date comparison](catalog.js) as the public page. Soundings uses the existing cover illustration as the poster. Omit it for a text-only row. The site owns [the public layout](public/paper.css).
 
 - **Manual** lets you drag collapsed rows or press ↑ and ↓ on a grip. **Save page** writes the sequence to `storyIds`. For Journal and Islands, an empty Manual order starts with the visible stories. Switching back without moving or saving anything leaves it empty.
-- **Newest first** follows each story’s publication date in **Details** (`YYYY-MM-DD`). The card shows the date while you type and moves when you choose **Save entry**. Undated entries come last. Switch back to Manual to recover your previous sequence.
+- **Newest first** follows each story’s **Publication date** (`YYYY-MM-DD`). The card shows the date while you type and moves when you choose **Save entry**. Undated entries come last. Switch back to Manual to recover your previous sequence.
 
 Journal, Coast and Islands each store their own order. The Collections page draws its pairs from the first two stories of each collection. The cover draws its suggestions from the Journal and skips the cover story.
 
 **Previous and Next** on article pages follow the `sequence` values on the stories. Use equal-width strings such as `"01"` and `"10"` or leave the value as `""`. [The site](catalog.js) places unnumbered stories last, breaks ties by path and uses this order for equal dates. Changing a listing leaves these links alone.
 
-Open a row to edit its headline, summary, details, illustration or article. **Discard changes** in the row leaves the page draft intact. **Save entry** changes the original story everywhere it appears. Collapse the row to drag again. A dot marks an unsaved entry while you work on the list. The same controls are in `/admin?aux_page=%2Fcollections%2Fislands`.
+Open a row to edit the story in one continuous form. **Headline** and **Publication date** share a row when there is room. Try changing the headline and the page layout. Choose **Unsaved** in the row to review the story file, or **Unsaved** in the page footer to review the layout. From the story comparison, **Discard changes** leaves the page draft intact. **Save entry** changes the original story everywhere it appears. Collapse the row to drag again. A dot marks an unsaved entry while you work on the list. The same controls are in `/admin?aux_page=%2Fcollections%2Fislands`.
 
-Journal includes every published story. Islands automatically includes every published story assigned to Islands under **Details → Collection**. Both append newly eligible stories after the manual sequence.
+Journal includes every published story. Islands automatically includes every published story assigned to Islands under **Collection**. Both append newly eligible stories after the manual sequence.
 
 Coast is handpicked. Open `/collections/coast/?aux_editor=panel`, collapse any open story and choose **Add** to search published stories that aren't already on the page. A story from Islands can appear on both pages. Use the × to remove it from Coast. **Save page** changes only the selection and order on Coast. To write a new story, go to **Stories → New entry** and publish it before adding it. An empty selection stays empty in either order. IDs of unavailable stories stay in the file. They return to the view if the story becomes eligible again.
 
@@ -70,7 +70,7 @@ The [catalog](auxiliary.images.json) maps permanent IDs to full [SVG originals](
 
 ## Edit blocks in a story
 
-Open `/journal/last-boat/?aux_editor=panel` and expand **Article**. It starts in **Blocks**. Drag the evening heading above a paragraph. Try the heading settings to change it to a subheading. Add a quote, select a few words to format them and fill in Attribution. Switch to **Markdown** to see the same text. Edit the byline and save once for both changes.
+Open `/journal/last-boat/?aux_editor=panel` and scroll past the illustration to **Blocks**. Drag the evening heading above a paragraph. Try the heading settings to change it to a subheading. Add a quote, select a few words to format them and fill in Attribution. Switch to **Markdown** to see the same text. Edit the byline and save once for both changes.
 
 The [article configuration](vite.config.ts) opts into the [block view](../../packages/vite-plugin/README.md#edit-commonmark-as-blocks). Soundings still renders the body with micromark. The view adds no file format, extra content files or visitor scripts.
 
@@ -80,7 +80,7 @@ Select words in a paragraph or quote, choose **Link** and search by title. Selec
 
 Open `/journal/?aux_editor=panel` and change **Title** in a disposable copy. The heading and browser tab follow the draft. The navigation link stays **Journal**. Save and find the new title in **Pages**. The cover appears as **Front page** with the saved **Masthead** underneath. Search for either name.
 
-Open `/journal/?aux_editor=panel` and choose **Auxiliary**. In **Pages**, find Journal, Coast and Islands. In **Stories**, open **The long way north** and scroll through the article. Its title and Save stay in reach. Choose the title to collapse it. Try **Outer harbor** under Stories. It lives alongside the published stories in [outer-harbor.md](content/stories/outer-harbor.md) and has no public page. Editing it adds a dot beside its Draft badge. Save updates the Markdown file. Press Ctrl K or ⌘ K, type “Site settings” and press Enter. Expand **Open Graph** and choose **Replace** to browse the image library. Return to the journal with **Return to page**.
+Open `/journal/?aux_editor=panel` and choose **Auxiliary**. In **Pages**, find Journal, Coast and Islands. In **Stories**, open **The long way north** and scroll through the article. Its title and Save stay in reach. Choose the title to collapse it. Try **Outer harbor** under Stories. It lives alongside the published stories in [outer-harbor.md](content/stories/outer-harbor.md) and has no public page. Editing it adds a dot beside its Draft badge. Save updates the Markdown file. Press Ctrl K or ⌘ K, type “Site settings” and press Enter. Under **Open Graph**, choose **Replace** to browse the image library. Return to the journal with **Return to page**.
 
 Choose **Appears in** on **The long way north**. The cover requires North Head. Coast selects it and Journal remembers its position even when sorting by date. Compare the dialog with `./node_modules/.bin/aux refs stories "North Head" --json` in an installed copy. [The declaration](auxiliary.refs.json) also checks internal links in About and all story bodies, including private drafts. The CLI reports saved references. The editor also checks the Journal and Islands lists for automatic membership. Publish Outer harbor on a disposable copy to see both in **Appears in** without changing either list. Media and unsaved edits are outside this check. The site reads each story’s `state` to decide whether it has a public address. A duplicate starts in `draft`.
 
@@ -90,10 +90,10 @@ Choose **Find content** in the sheet and search for **Site settings**, or open `
 
 Try changing the footer link and reloading before saving. Follow Journal. The editor now follows the page. Reopen settings to resume the draft. Discard asks for confirmation. If the browser cannot store a draft, save or discard before leaving.
 
-The three cards in full-screen **Site settings** share one draft in the browser. Closing a card keeps its edits. Save writes them together to [site.json](content/site.json).
+The three sections in **Site settings** appear inline and share one draft in the browser. Save writes them together to [site.json](content/site.json).
 
 - **Site name and titles** stores the name separately from the home page's visible masthead. The home title and `og:site_name` use the site name. Other titles combine `{title}` (the headline) and `{site}` using a format from [catalog.js](catalog.js).
-  Try **Accent color** in the same card. Pick a color or type `hsl(165 65% 42%)` to change the lines below the masthead, above From the journal and above the footer, plus the bar beside quotations. The picker starts on the magazine’s current theme. The contrast button switches which theme you edit. Use the magazine’s footer toggle to preview that theme. Clear either color to restore that theme’s ink. The logo keeps its own colors.
+  Try **Accent color** in the same section. Pick a color or type `hsl(165 65% 42%)` to change the lines below the masthead, above From the journal and above the footer, plus the bar beside quotations. The picker starts on the magazine’s current theme. The contrast button switches which theme you edit. Use the magazine’s footer toggle to preview that theme. Clear either color to restore that theme’s ink. The logo keeps its own colors.
 - **Open Graph** shows a live card with that name and the default description. Choose **Replace** to search images, filter by type or saved folder, or add a public copy. Select a thumbnail, adjust the crop or focus, then save. Organize folders in Media. [The renderer](social.ts) fits the chosen frame to 1200 × 630 in development and at build. A page can supply its own introduction or one of the original six illustration covers. Other covers use the site default.
 - **Footer** changes the link text across the site. Its destination stays on the About page.
 
@@ -103,7 +103,7 @@ The sample uses `https://soundings.example`. Set `VITE_SOUNDINGS_ORIGIN` to your
 
 ## Sharing cards
 
-Open **Pages → Coast → Sharing**. **Folio** puts the headline beside the illustration. **Illustration** uses the image alone. A section uses the Site settings image. Stories use their original illustration when available, otherwise the site image. The story’s **Collection** decides which section template to inherit, even when another page features it.
+Open **Pages → Coast**. The **Sharing** preview and section template appear inline below the story layout and order. **Folio** puts the headline beside the illustration. **Illustration** uses the image alone. A section uses the Site settings image. Stories use their original illustration when available, otherwise the site image. The story’s **Collection** decides which section template to inherit, even when another page features it.
 
 To reuse the design, choose **Folio** on Islands and save the page. A story on **Section default** follows the saved choice. Choose a different template on a story to override it, or return to **Section default** to follow the section again. A preview includes unsaved fields from the open record only.
 
@@ -153,16 +153,16 @@ In that directory, run `npm run dev`. To test an upgrade, install a fresh archiv
 
 ## Try publication in the installed copy
 
-Open **Stories → Outer harbor**. Edit the headline and choose **Save**. The story stays private. **Publish** takes the place of Save on a saved draft. Choose **Publish**, confirm and visit `/journal/outer-harbor`. Check Journal and Islands in another tab. To return it to drafts, choose **Unpublish** under **Entry actions** (⋮) on phones or below the editor on desktop. Its ID and file stay in place. Try **Unpublish** on **The long way north**. The magazine needs a cover story, so change the cover first. These actions change a local file. They never deploy the magazine. Open a new page if the router was loaded before the address existed.
+Open **Stories → Outer harbor**. Edit the headline and choose **Save**. The story stays private. **Publish** takes the place of Save on a saved draft. Choose **Publish**, confirm and visit `/journal/outer-harbor`. Check Journal and Islands in another tab. To return it to drafts, choose **Entry actions → Unpublish** in the story footer. Its ID and file stay in place. Try **Unpublish** on **The long way north**. The magazine needs a cover story, so change the cover first. These actions change a local file. They never deploy the magazine. Open a new page if the router was loaded before the address existed.
 
-Choose **Delete** on **Outer harbor** and confirm. You can also delete a published story directly. Open **Trash** and choose **Restore as Draft**. The story is back under **Stories** with its original ID, still private. The file stays in place throughout.
+On **Outer harbor**, choose **Entry actions → Move to trash** and confirm. You can also move a published story to Trash directly. Open **Trash** and choose **Restore as Draft**. The story is back under **Stories** with its original ID, still private. The file stays in place throughout.
 
 ## Make it yours
 
-- Open **The long way north**. Change the byline and close **Details**. Its dot marks the hidden change. Save includes all changed groups in that story. Discard drops all its edits. All seven stories share one configuration. **Summary** wraps and expands for writing. If a paste spans several lines, **Join lines** keeps it a single value in the YAML header.
+- Open **The long way north**. Change **Byline** beside **Collection**. Select **Unsaved** at the top to review the change. The article and sharing preview follow the illustration in the same form. All seven stories share one configuration. **Summary** wraps and expands for writing. If a paste spans several lines, **Join lines** keeps it a single value in the YAML header.
 - Change field labels, group membership, widths and order in [vite.config.ts](vite.config.ts). Leave stored keys alone. A label change must leave every content file untouched.
 - Change the palette in [paper.css](public/paper.css), the rendering in [Issue.jsx](Issue.jsx) or the original SVGs in [public/prints](public/prints). [Print.jsx](Print.jsx) is the original drawing source. Review existing crops after replacing an illustration.
-- In **Stories**, choose **New entry** to start from [the template](content/story-template.md). Or open a saved story and choose **Duplicate entry**. On phones, open **Entry actions** (⋮) in the footer. Both make private Markdown drafts with new IDs. The cover and article controls follow the directory rules in [auxiliary.images.json](auxiliary.images.json). **Save** leaves the draft private.
+- In **Stories**, choose **New entry** to start from [the template](content/story-template.md). Or open a saved story and choose **Entry actions → Duplicate entry** in the footer. Both make private Markdown drafts with new IDs. The cover and article controls follow the directory rules in [auxiliary.images.json](auxiliary.images.json). **Save** leaves the draft private.
 - To add a story by hand, use a unique permanent ID and a fresh filename under `content/stories`. Copy [the template](content/story-template.md) and set its ID. Use `state: draft` to keep it private. With `state: published`, [the site](vite.config.ts) gives `content/stories/bay.md` the address `/journal/bay/`. Restart Vite after a direct membership or route change and verify the build.
 - The collection key in a story determines section eligibility. To rename a collection’s displayed heading, edit its [index file](content/collections). To change the key itself, review all its references first.
 
@@ -174,7 +174,7 @@ Open **Media** on a story. Save or discard any library changes first. Drop one J
 
 Drop directly on a saved folder to file the photo there. Dropping on the canvas or choosing a file uses the selected folder, if any. Choose **Save** to keep the folder assignment. Open **Info** to check **Folder**. If the destination changed or the import was interrupted, look for the photo in the library before trying again. **Discard** clears the folder edit and leaves the public copy in place.
 
-Give the photo a display title, open **Edit**, then save. Return to the story, choose **Replace** under Details, select the picture, check the alt text and caption, and save again. The same picture is available in Journal's media collection and in article media blocks. Share cards fall back to the site's social image for new photos.
+Give the photo a display title, open **Edit**, then save. Return to the story, choose **Replace** beside **Illustration**, select the picture, check the alt text and caption, and save again. The same picture is available in Journal's media collection and in article media blocks. Share cards fall back to the site's social image for new photos.
 
 ## Deliver a photo
 
@@ -190,7 +190,7 @@ In the media library open **Live → Tide table**. Under **Appears in** choose t
 
 [Voyage.jsx](Voyage.jsx) maps the [catalog’s](auxiliary.images.json) view IDs to components. Its build check rejects missing and undeclared bindings. The file checks can verify a stored ID, but only the site can verify what it renders.
 
-For a story, try `/journal/last-boat/?aux_editor=panel`. Open **Article**, use the **Media** pill and choose **Add media**. The list shares the story draft. A save writes an `aux-media` fence in the Markdown file. Existing stories keep their original bytes until you edit them.
+For a story, try `/journal/last-boat/?aux_editor=panel`. In **Blocks**, use the **Media** pill and choose **Add media**. The list shares the story draft. A save writes an `aux-media` fence in the Markdown file. Existing stories keep their original bytes until you edit them.
 
 [The catalog](auxiliary.images.json) registers the eligible fields and the optional still previews of the live components. [Issue.jsx](Issue.jsx) handles prose and media segments. [Voyage.jsx](Voyage.jsx) resolves those IDs in site code. It uses Embla for several items and a static frame for one. The same list can be passed with `layout="Grid"` or `layout="Stack"`. No layout choice goes into the collection itself.
 

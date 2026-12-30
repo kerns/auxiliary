@@ -623,13 +623,14 @@ A group can also show a PNG from the site's development server. The two options 
 ```ts
 {
   label: 'Sharing',
+  collapsible: false,
   fields: ['template'],
   contextFiles: ['src/sharing/design.ts', 'src/sharing/rules.ts'],
   preview: { path: '/render/sharing', fields: ['title', 'template'] },
 }
 ```
 
-Opening this group sends the current title and template, including unsaved edits, to the site's endpoint. Use editable keys from that record. Choose either `preview` or the placement `card` below. Use a same-origin path such as `/render/sharing` with no query or redirects.
+The inline preview sends the current title and template to the site's endpoint when the form opens and when either value changes, including unsaved edits. Use editable keys from that record. Choose either `preview` or the placement `card` below. Use a same-origin path such as `/render/sharing` with no query or redirects.
 
 The site must provide a read-only development handler. Accept an application/json POST with `X-Auxiliary: editor`, check the origin and local connection, limit the body size, validate the exact fields and return an uncached `image/png`. Never log draft values. Use the same renderer for public pages at build time and keep private drafts out of the output.
 
@@ -665,15 +666,20 @@ The CLI's `aux set --dry-run` previews a file edit. Rendering the image is part 
 
 ### Add a shared setting
 
-Put shared values in a site-owned file. For example, start with a site name, title format and description. Use the site name for `{site}` and the page heading for `{title}` in your renderer. Group all the fields to get collapsible sections in full-screen admin. They save together.
+Put shared values in a site-owned file. For example, start with a site name, title format and description. Use the site name for `{site}` and the page heading for `{title}` in your renderer. Use inline headings to keep related settings and their previews visible. All fields in the record save together.
 
 To choose a social image from the library, declare `"content/site.json": "socialImage"` under `placements` in `auxiliary.images.json`. Store a catalog ID in `socialImage` and start `socialImageCrop`, `socialImageFocus` and `socialImageBase` as empty strings. Include the following groups in `records.site.editor.fields` and list their keys in the record's development fields.
 
 ```ts
 [
-  { label: 'Site name and titles', fields: ['siteName', 'titleFormat'] },
+  {
+    label: 'Site name and titles',
+    collapsible: false,
+    fields: [{ key: 'siteName', width: 'half' }, { key: 'titleFormat', width: 'half' }],
+  },
   {
     label: 'Open Graph',
+    collapsible: false,
     card: { image: 'socialImage', description: 'description', title: 'siteName' },
     fields: ['description', 'socialImage', 'socialImageCrop', 'socialImageFocus', 'socialImageBase'],
   },
@@ -772,7 +778,9 @@ An empty optional color shows *Default* and a slashed swatch. To clear an overri
 
 ## Collection accordion
 
-Use the [gallery starter](skills/auxiliary/templates/collection/README.md) to add editable, reorderable rows in the sheet and full-screen admin. An entry can have a poster image or just a title. The grip sits beside the chevron in Manual. Open the row to edit its file. Collapse it to drag again, or use ↑ and ↓ on the grip. **Save entry** writes that entry. **Save page** writes the list.
+Use the [gallery starter](skills/auxiliary/templates/collection/README.md) to add editable, reorderable rows in the sheet and full-screen admin. An entry can have a poster image or just a title. The grip sits beside the chevron in Manual. Open the row to edit its file. Collapse it to drag again, or use ↑ and ↓ on the grip.
+
+Choose **Unsaved** in the open row to review that entry’s changes. You can save or discard them from the comparison. **Save entry** writes that entry. **Save page** writes the list.
 
 **Site-sorted entries.** When a page always shows the entries in source order, use `editor: { fields: ['title', 'intro'], collection: 'stories' }` on that page in `pages`. Return the entries in display order from `sources.stories` with the IDs, labels and edit paths described below. The **Collection** section opens each original entry inline. The site controls membership and order. The page needs no ID array, selector or drag handles. **Save entry** refreshes the list and keeps page edits separate.
 
@@ -816,19 +824,16 @@ Keep the site's existing `file` and public `fields`. For a page that already exp
 editor: {
   fields: [
     'title',
-    {
-      label: 'Details',
-      fields: [
-        { key: 'author', label: 'Byline', width: 'half' },
-        { key: 'featured', label: 'Featured', width: 'half' },
-      ],
-    },
+    { key: 'author', label: 'Byline', width: 'half' },
+    { key: 'featured', label: 'Featured', width: 'half' },
     'body',
   ],
 }
 ```
 
-Groups start open in the sheet and on individual pages. In full-screen admin, a shared record made entirely of groups starts with a collapsed card for each group. A focused field opens its card. Use each key once. Widths are `full`, `half` or `third`. Treat widths as preferences. Pickers and lists stack earlier to leave typing room. Save and Discard include changes in closed groups. With fields listed by name, use `{ key: 'intro', wrap: true }` for long single-line text without choices.
+Start with a flat form so opening a collection row reveals the entry’s fields directly. Use each key once. Widths are `full`, `half` or `third`. Treat widths as preferences. Pickers and lists stack earlier to leave typing room. In flat forms, consecutive pairs of half-width fields reflow independently. With fields listed by name, use `{ key: 'intro', wrap: true }` for long single-line text without choices.
+
+For a heading or preview, use an [inline group](#group-context-and-image-previews) with `collapsible: false`. Omit that option to make the group collapsible. Collapsible preview groups and grouped settings in full-screen admin start closed. Other groups start open. A focused field opens its group. Save and Discard include edits in closed groups.
 
 **Upgrading a Markdown layout?** Remove `half` or `third` from the body or set its width to `full`. This applies in both Blocks and source mode. An ordinary JSON key named `body` can still share a row. TypeScript rejects a narrow width with explicit `blocks: true`. Start Vite with the editor enabled to check layouts that depend on the file format or a separate field description. The CLI checks files without loading the site's Vite configuration.
 

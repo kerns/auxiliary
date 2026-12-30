@@ -115,6 +115,7 @@
   --parent-band: var(--band);
 }
 [data-admin-item] .document-body, .entry-fields {
+  --card-gap: var(--section-gap);
   --pin-gap: var(--section-gap);
   --backing: var(--section-body);
 }
@@ -431,10 +432,7 @@
 .shell[data-admin] [data-admin-item] .fields:has(> .field-section) {
   --backing: var(--background);
   padding: var(--section-gap) var(--card-inset);
-  gap: var(--section-gap);
 }
-/* Plain headings need the same clearance as controls inside a card. */
-[data-admin-item] .fields:has(> .field-section) > section[data-slot="field"],
 .editor-document .fields:has(> .settings-group) > section[data-slot="field"] {
   padding-inline: var(--section-pad);
 }
@@ -501,6 +499,10 @@
 }
 .shell[data-mobile][data-admin] .fields {
   padding-inline: 10px;
+}
+/* Leave the inline context button's touch target inside the settings form. */
+.shell[data-mobile][data-admin] .editor-document:not([data-admin-item]) .fields:has(> section[data-slot="field"]) {
+  padding-inline: var(--row-pad);
 }
 .shell[data-mobile] .admin-row {
   display: grid;

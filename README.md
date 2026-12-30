@@ -77,7 +77,7 @@ Start the site’s Vite dev server and open `/?aux_editor=panel`. Change **Headi
 
 ![An unsaved headline in the Auxiliary editor and the same headline on the Soundings story page](docs/soundings/preview.png)
 
-[Watch a headline change in Soundings (15 seconds)](https://github.com/kerns/auxiliary/releases/download/v0.0.0-alpha.7/headline.mp4)
+[Watch a headline change in Soundings (Alpha 7, 15 seconds)](https://github.com/kerns/auxiliary/releases/download/v0.0.0-alpha.7/headline.mp4)
 
 For other setups, see [Vue](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#vue), [Svelte and Solid](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#svelte-and-solid), [SvelteKit](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#sveltekit), [TanStack Start](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/skills/auxiliary/templates/start/README.md) and [plain HTML](https://github.com/kerns/auxiliary/blob/main/packages/vite-plugin/README.md#plain-html-sites).
 

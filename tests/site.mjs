@@ -56,3 +56,23 @@ export async function install(t, example = 'vanilla') {
   const { createServer } = await import(pathToFileURL(local.resolve('vite')))
   return { root, file, npm, flags, createServer }
 }
+
+// Exercise nested sections in disposable installs without imposing them on the magazine.
+export async function groupedSoundings(t) {
+  const site = await install(t, 'soundings')
+  const config = site.file('vite.config.ts')
+  const source = await readFile(config, 'utf8')
+  const marker = 'const origin = process.env.AUXILIARY_PREVIEW_ORIGIN'
+  assert.ok(source.includes(marker))
+  await writeFile(config, source.replaceAll('collapsible: false', 'collapsible: true').replace(marker, `
+    const fields = article.editor.fields
+    const field = key => fields.find(item => (typeof item === 'string' ? item : item.key) === key)
+    article.editor.fields = [
+      { label: 'Story', fields: [field('title'), field('intro')] },
+      { label: 'Details', fields: [field('author'), field('collection'), field('date'), ...coverFields] },
+      { label: 'Article', fields: [field('body')] },
+      fields.find(item => item.label === 'Sharing'),
+    ]
+    ${marker}`))
+  return site
+}

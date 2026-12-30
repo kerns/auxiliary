@@ -9,11 +9,13 @@ export function SaveButton({
   saved,
   disabled,
   idleAction,
-  action = 'Save',
+  saveEntry,
+  action: formAction = 'Save',
 }: {
   saving: boolean
   saved: boolean
   idleAction?: ReactNode
+  saveEntry?: (() => void) | undefined
   action?: string
   disabled: boolean
 }) {
@@ -37,19 +39,22 @@ export function SaveButton({
 
   const state = saving ? 'saving' : saved ? phase : 'idle'
   if (state === 'idle' && idleAction) return idleAction
-  const label = state === 'saving' ? 'Saving' : state === 'saved' ? 'Saved' : action
+  const action = saveEntry ? 'Save entry' : formAction
+  const done = saveEntry ? 'Entry saved' : 'Saved'
+  const label = state === 'saving' ? 'Saving' : state === 'saved' ? done : action
   return (
     <>
       <Button
         className="save"
-        type="submit"
+        type={saveEntry ? 'button' : 'submit'}
+        onClick={saveEntry}
         disabled={saving || disabled}
         aria-label={label}
         data-state={state}
       >
         {state === 'saved' && <Check aria-hidden="true" data-icon="inline-start" />}
         {state === 'saving' && <LoaderCircle aria-hidden="true" className="spinner" />}
-        <span>{state === 'saved' ? 'Saved' : action}</span>
+        <span>{state === 'saved' ? done : action}</span>
       </Button>
       <span role="status" className="sr-only">
         {state === 'idle' ? '' : label}

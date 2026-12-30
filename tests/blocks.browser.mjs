@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { chromium, webkit } from 'playwright'
-import { captureContext, install } from './site.mjs'
+import { captureContext, groupedSoundings, install } from './site.mjs'
 
 test('Markdown source keeps its custom name without drawing a label inside the block editor', async t => {
   delete process.env.AUXILIARY_DEV
@@ -431,7 +431,7 @@ test('article blocks and Markdown share one draft and preserve the rest of the s
 test('lifting a block from the phone toolbar keeps the nested story and its drop target still', async t => {
   let browser, server
   t.after(async () => { await browser?.close(); await server?.close() })
-  const { root, file, createServer } = await install(t, 'soundings')
+  const { root, file, createServer } = await groupedSoundings(t)
   // A site may name both the accordion and its Markdown field "Article".
   const config = file('vite.config.ts')
   await writeFile(config, (await readFile(config, 'utf8')).replace(

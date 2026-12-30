@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { chromium, webkit } from 'playwright'
-import { install } from './site.mjs'
+import { groupedSoundings } from './site.mjs'
 
 test('uploading a cover reopens the right entry without choosing or saving it', async t => {
   delete process.env.AUXILIARY_DEV
@@ -11,7 +11,7 @@ test('uploading a cover reopens the right entry without choosing or saving it', 
     await browser?.close()
     await server?.close()
   })
-  const { root, file, createServer } = await install(t, 'soundings')
+  const { root, file, createServer } = await groupedSoundings(t)
   const manifest = file('auxiliary.images.json')
   const catalog = async () => JSON.parse(await readFile(manifest, 'utf8'))
   const rules = await catalog()

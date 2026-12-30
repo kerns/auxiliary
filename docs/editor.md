@@ -30,7 +30,7 @@ While editing beside a page, [paired media and colors](../packages/vite-plugin/R
 
 ## What stays together
 
-Fields in a record share a draft. Mark collapsed groups with unsaved changes. Closing a group or hiding the editor keeps the work. In a [collection accordion](../packages/vite-plugin/README.md#collection-accordion), the page owns its selection and order. Each open entry owns its content, revision and recovery copy. Saving either must leave the other alone.
+Fields in a record share a draft. Mark collapsed groups with unsaved changes. Closing a group or hiding the editor keeps the work. In a [collection accordion](../packages/vite-plugin/README.md#collection-accordion), the page owns its selection and order. Each open entry owns its content, revision and recovery copy. With both drafts open, check that each **Unsaved** button shows its own file. Saving or discarding either draft from the comparison must leave the other alone.
 
 [Copy context](../packages/vite-plugin/skills/auxiliary/SKILL.md#find-the-owner) identifies the current record, group, field or placement. Use project-relative paths and stable identities where available. Include change status and leave draft text in the browser. Keep copying independent of selection, dragging and opening the row.
 

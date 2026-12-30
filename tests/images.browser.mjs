@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { spawnSync } from 'node:child_process'
 import { readFile, writeFile, readdir } from 'node:fs/promises'
 import { chromium, webkit } from 'playwright'
-import { install } from './site.mjs'
+import { groupedSoundings, install } from './site.mjs'
 
 test('prepare a library image, reuse it and reframe one article in the installed editor', async (t) => {
   delete process.env.AUXILIARY_DEV
@@ -13,7 +13,7 @@ test('prepare a library image, reuse it and reframe one article in the installed
     await browser?.close()
     if (server?.httpServer.listening) await server.close()
   })
-  const { root, file, createServer, npm } = await install(t, 'soundings')
+  const { root, file, createServer, npm } = await groupedSoundings(t)
   browser = await (process.env.WEBKIT ? webkit : chromium).launch()
   server = await createServer({ root, server: { port: 0 }, logLevel: 'error' })
   await server.listen()
@@ -202,8 +202,8 @@ test('prepare a library image, reuse it and reframe one article in the installed
   if (!(await frame.locator('.framing').count())) await button('Adjust for this use').click()
   await button('3:4').click()
   await frame.locator('.focus-ring').press('ArrowDown')
-  await frame.getByLabel('Alt text').fill('A lighthouse on the coast')
-  await frame.getByLabel('Caption').fill('At the headland')
+  await frame.getByRole('textbox', { name: 'Alt text', exact: true }).fill('A lighthouse on the coast')
+  await frame.getByRole('textbox', { name: 'Caption', exact: true }).fill('At the headland')
   await page.waitForFunction(
     (style) => document.querySelector('article .print img')?.getAttribute('style') !== style,
     style,

@@ -742,6 +742,40 @@ export default function Editor({ session, layout, inline = false }: Props) {
   const context = session.ready && disk
     ? { id: disk.id, target: disk.target, revision: disk.revision, field: disk.images?.collection }
     : undefined
+  // Only the outer editor owns the form. Both entry buttons must save their own session.
+  const saveEntry = inline ? save : undefined
+  const disabled = !draft || conflict || !!error || !!session.blocked
+  const review =
+    draft &&
+    (!needsReview && disk && edits.length ? (
+      <ReviewChanges key={disk.id} path={disk.path} fields={edits.map(({ key }) => key)}
+        queue={queue} discard={discardChanges}
+        onClose={() => {
+          if (queue) navigateAdmin(adminURL(page), true)
+        }}
+        saving={saving} disabled={disabled} saveEntry={saveEntry}
+        error={error || session.saveError || (session.blocked ? 'Check the marked fields before saving' : '')}>
+        {comparison}
+      </ReviewChanges>
+    ) : (
+      <>
+        <EntryNotice><span className="status"><Unsaved /></span></EntryNotice>
+        <span className="status">{conflict ? 'File changed' : <Unsaved />}</span>
+      </>
+    ))
+  const actions = (publish?: ReactNode) => (
+    <>
+      {!conflict && discardChanges}
+      <SaveButton
+        idleAction={!draft && publish}
+        action={sequences.length || collection ? 'Save page' : 'Save'}
+        saveEntry={saveEntry}
+        saving={saving}
+        saved={session.saved}
+        disabled={disabled}
+      />
+    </>
+  )
   const editor = inline ? (
     <div className="entry-fields" onKeyDown={event => {
       if ((event.metaKey || event.ctrlKey) && event.key === 's') {
@@ -753,11 +787,9 @@ export default function Editor({ session, layout, inline = false }: Props) {
       }
     }}>
       {linked}
-      <div className="entry-actions button-group">
-        {!conflict && discardChanges}
-        <Button onClick={save} disabled={!draft || saving || conflict || !!error || !!session.blocked}>
-          {saving ? 'Saving' : session.saved ? 'Entry saved' : 'Save entry'}
-        </Button>
+      <div className="editor-actions entry-actions" role="group" aria-label="Entry changes">
+        {review}
+        <div className="actions button-group">{actions()}</div>
       </div>
     </div>
   ) : (
@@ -771,37 +803,8 @@ export default function Editor({ session, layout, inline = false }: Props) {
         if (queue && fromReview && disk && !saving) track({ id: disk.id, url })
         save()
       }}
-      apart={
-        draft &&
-        (!needsReview && disk && edits.length ? (
-          <ReviewChanges key={disk.id} path={disk.path} fields={edits.map(({ key }) => key)}
-            queue={queue} discard={discardChanges}
-            onClose={() => {
-              if (queue) navigateAdmin(adminURL(page), true)
-            }}
-            saving={saving} disabled={!!error || !!session.blocked}
-            error={error || session.saveError || (session.blocked ? 'Check the marked fields before saving' : '')}>
-            {comparison}
-          </ReviewChanges>
-        ) : (
-          <>
-            <EntryNotice><span className="status"><Unsaved /></span></EntryNotice>
-            <span className="status">{conflict ? 'File changed' : <Unsaved />}</span>
-          </>
-        ))
-      }
-      actions={publish => (
-        <>
-          {!conflict && discardChanges}
-          <SaveButton
-            idleAction={!draft && publish}
-            action={sequences.length || collection ? 'Save page' : 'Save'}
-            saving={saving}
-            saved={session.saved}
-            disabled={!draft || conflict || !!error || !!session.blocked}
-          />
-        </>
-      )}
+      apart={review}
+      actions={actions}
     >
       {linked}
     </Shell>

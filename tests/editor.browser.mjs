@@ -5,7 +5,7 @@ import { cp, mkdtemp, readFile, rm, writeFile, symlink } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { chromium } from 'playwright'
-import { captureContext, install } from './site.mjs'
+import { captureContext, groupedSoundings, install } from './site.mjs'
 
 test('installed → live checkout → installed, with an outside edit', { timeout: 60000 }, async (t) => {
   delete process.env.AUXILIARY_DEV
@@ -583,7 +583,7 @@ test('installed magazine keeps two tabs, saves and recovered fields on their own
     await browser.close()
     await server?.close()
   })
-  const { root, file, createServer } = await install(t, 'soundings')
+  const { root, file, createServer } = await groupedSoundings(t)
   server = await createServer({ root, server: { port: 0 }, logLevel: 'error' })
   await server.listen()
   const baseURL = server.resolvedUrls.local[0]
@@ -864,9 +864,8 @@ test('installed magazine keeps two tabs, saves and recovered fields on their own
   await menu.getByRole('menuitem', { name: 'Unpublish' }).waitFor()
   assert.equal(await menu.getByRole('menuitem', { name: /^Open on/ }).count(), 0)
   await menu.press('Escape')
-  await more.evaluate(button => {
-    if (button !== document.activeElement) throw Error('Return focus to the entry menu')
-  })
+  await menu.waitFor({ state: 'hidden' })
+  await more.and(frame.locator(':focus')).waitFor({ timeout: 1000 })
   // Scroll a block behind the pinned toolbar. Its text must not show through above Save.
   await frame.locator('.block-strip').waitFor()
   await main.evaluate((view) => {

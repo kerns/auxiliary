@@ -249,9 +249,11 @@ body {
   overflow: auto;
   overscroll-behavior: contain;
 }
-.fields {
+.fields, .entry-fields {
   display: grid;
   gap: 16px;
+}
+.fields {
   max-width: 620px;
   margin-inline: auto;
   padding: 24px var(--gutter);

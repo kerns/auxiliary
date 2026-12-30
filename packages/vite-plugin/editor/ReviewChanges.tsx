@@ -12,12 +12,13 @@ import { EntryNotice } from './Shell'
 const layouts = ['Unified', 'Patch'] as const
 
 export function ReviewChanges({
-  path, fields, queue, onClose, saving, disabled, error, discard, children,
+  path, fields, queue, onClose, saveEntry, saving, disabled, error, discard, children,
 }: {
   path: string
   fields: string[]
   queue: boolean
   onClose: () => void
+  saveEntry?: (() => void) | undefined
   saving: boolean
   disabled: boolean
   error: string
@@ -81,7 +82,7 @@ export function ReviewChanges({
             <div className="review-save button-group">
               {discard}
               {error && <StatusNote>{error}</StatusNote>}
-              <SaveButton saving={saving} saved={false} disabled={disabled}
+              <SaveButton saveEntry={saveEntry} saving={saving} saved={false} disabled={disabled}
                 action={queue ? 'Save and continue' : 'Save'} />
             </div>
           </Suspense>

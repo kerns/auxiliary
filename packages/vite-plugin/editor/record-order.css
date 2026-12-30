@@ -60,24 +60,24 @@
 }
 .record-order .entry-fields {
   --section-pad: calc(var(--entry-pad) - var(--card-inset));
-  display: grid;
-  gap: var(--section-gap);
   min-width: 0;
 }
-/* The outer inset frames nested cards. Plain fields line up with the row label. */
-.record-order .entry-fields:not(:has(> .field-section)) {
-  padding: calc(var(--panel-pad) - var(--section-gap)) var(--section-pad) 0;
-  gap: 16px;
-}
-.entry-fields:not(:has(> .field-section)) > .entry-actions {
-  padding-inline: 0;
-}
-.entry-fields:has(> .field-section) > .layout-grid {
-  padding: 8px var(--section-pad);
-}
-.entry-actions {
-  justify-content: flex-end;
+.editor-actions.entry-actions {
+  margin-inline: calc(-1 * var(--card-inset));
   row-gap: 8px;
-  padding: 8px var(--section-pad);
+  padding: 12px var(--entry-pad) calc(12px - var(--section-gap));
   flex-wrap: wrap;
+}
+@container layout (max-width: 359px) {
+  .entry-actions > .button.review-button {
+    padding-inline: 0;
+  }
+  .entry-actions > .actions > .ghost {
+    padding-inline: 6px;
+  }
+}
+@container layout (max-width: 324px) {
+  .entry-actions > .review-button > svg {
+    display: none;
+  }
 }
